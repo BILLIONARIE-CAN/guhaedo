@@ -1,0 +1,34 @@
+-- =============================================================
+--  시세 자동 갱신 — 설치 완료본 (2026-11-26 실행됨)
+--
+--  🔴 왜 만들었나
+--  build_metrics.sql 은 "손으로 SQL Editor 에 붙여넣고 Run" 구조였다.
+--  실거래 수집(api/warm.js)은 2~3시간마다 꼬박꼬박 도는데 시세 계산이 수동이라
+--  2026-10-18 에 멈춘 채 한 달 넘게 방치됐다. 핀박스 시세가 안 바뀐 이유가 이것.
+--  → DB 안에서 매일 새벽 4시(KST)에 혼자 돌게 바꿨다.
+--
+--  구조
+--   rebuild_metrics_chunk(chunk, total)  — kapt_code 해시로 1/total 만 재계산
+--   rebuild_metrics(total)               — 조각을 차례로 돌리고 마무리 정리까지
+--   cron job 'rebuild-metrics'           — 매일 UTC 19:00 = KST 04:00
+--
+--  확인
+--   select * from cron.job;
+--   select * from cron.job_run_details order by start_time desc limit 10;
+--   select max(updated_at) from apt_metrics;   -- 어제/오늘이면 정상
+--  중지
+--   select cron.unschedule('rebuild-metrics');
+--
+--  ⚠️ far/bcr 캐스팅 — apartments.far/bcr 은 **text** 다.
+--     numeric 컬럼에 그냥 넣으면 ERROR 42804. 반드시 regexp_replace + ::numeric.
+--     (이 함정에 2026-09, 2026-11 두 번 걸렸다)
+--
+--  ⚠️ 수동으로 전체를 돌릴 때는 SQL Editor 의 2분 게이트웨이 타임아웃 때문에
+--     rebuild_metrics(8) 한 방이 아니라 조각별로 돌려야 한다 (조각당 약 100초):
+--       select public.rebuild_metrics_chunk(0,8);  ... (7)까지
+--     그 뒤 마무리 3개 update. 크론으로 돌 때는 게이트웨이를 안 거치므로 한 방에 된다.
+--
+--  설치 SQL 본문은 Supabase 에 이미 적용돼 있다. 재설치가 필요하면
+--  scripts/build_metrics.sql 의 두 문장을 함수 본문으로 감싸고
+--  mod(abs(hashtext(t.kapt_code)), p_total) = p_chunk 조건을 넣으면 된다.
+-- =============================================================

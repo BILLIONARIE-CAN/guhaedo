@@ -1185,6 +1185,15 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
       <div class="field" style="margin-top:10px"><label>특이사항</label>
         <textarea id="m-memo" style="width:100%;height:64px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;font-family:inherit;resize:none;line-height:1.7" placeholder="예) 급매, 즉시입주, 인테리어 완료"></textarea>
       </div>
+      <!-- ⚠️ 개인정보 수집 동의 — 성함·연락처·동호수를 받으므로 법적으로 필요하다. 빼지 말 것. -->
+      <label id="m-agree-row" style="display:flex;align-items:flex-start;gap:7px;margin-top:12px;cursor:pointer;line-height:1.6">
+        <input type="checkbox" id="m-agree" style="margin-top:3px;flex:none;width:16px;height:16px;accent-color:var(--green)">
+        <span style="font-size:12px;color:var(--text2)">
+          <b style="color:var(--text1)">[필수]</b> 매물 접수를 위해 <b>성함·연락처·단지/동호수</b>를 수집합니다.
+          협력 중개사에게 전달되며, 접수 처리 후 파기합니다.
+          <a href="/privacy" target="_blank" style="color:var(--green);text-decoration:underline">개인정보처리방침</a>
+        </span>
+      </label>
       <button class="sell-submit" onclick="submitSellModal()">협력 중개사에게 내 매물 알리기</button>
     </div>
     <div id="sell-modal-confirm" style="display:none;text-align:center;padding:20px 0">
@@ -4542,7 +4551,7 @@ function countAptClick(){
 }
 
 // ===== 집내놓기 모달 =====
-function openSellModal(){ge('sell-modal').style.display='block';ge('sell-modal-form').style.display='block';ge('sell-modal-confirm').style.display='none';document.body.style.overflow='hidden';sellInitLoc();}
+function openSellModal(){ge('sell-modal').style.display='block';ge('sell-modal-form').style.display='block';ge('sell-modal-confirm').style.display='none';document.body.style.overflow='hidden';var _a=ge('m-agree');if(_a)_a.checked=false;/* ⚠️ 동의는 매번 새로 받는다 */sellInitLoc();}
 function closeSellModal(){ge('sell-modal').style.display='none';document.body.style.overflow='';}
 // 집내놓기 위치 드릴다운 (시도→시군구→읍면동→단지, allAptData 전국데이터)
 function sellSrc(){ if(typeof ensureAllApt==='function'&&(!allAptData||!allAptData.length)) ensureAllApt();
@@ -4586,6 +4595,13 @@ function sellPickComplex(){
 async function submitSellModal(){
   const name=gv('m-name'),tel=gv('m-tel'),complex=gv('m-complex'),ho=gv('m-ho');
   if(!name||!tel){toast('성함, 연락처를 입력해주세요.');return;}
+  // ⚠️ 개인정보 수집 동의 없이 보내면 안 된다 (개인정보 보호법 제15조·제22조)
+  var _ag=ge('m-agree');
+  if(!_ag||!_ag.checked){
+    toast('개인정보 수집·이용에 동의해주세요.');
+    var _r=ge('m-agree-row'); if(_r){_r.style.outline='2px solid #e44';_r.style.outlineOffset='3px';_r.style.borderRadius='6px';setTimeout(function(){_r.style.outline='';},2000);}
+    return;
+  }
   if(!complex){toast('단지를 지역부터 선택해주세요.');return;}
   if(!ho){toast('동/호수를 입력해주세요.');return;}
   // kapt_code 저장 → 나중에 broker_apts로 단지 담당 협력중개사에게 라우팅 가능
