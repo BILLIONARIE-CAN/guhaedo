@@ -276,9 +276,20 @@ async function saveState(cursor, calls_today, day, floor) {
   await fetch(`${SUPABASE_URL}/rest/v1/warm_state`, { method: 'POST', headers: { ...supaHeaders(), Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ id: 1, cursor, calls_today, day }), signal: AbortSignal.timeout(4000) }).catch(() => {});
 }
 
+// ⚠️ 2026-12-17 — 분양권이 4개월간 0건이던 수수께끼의 답이 여기 있었다.
+//    공공데이터포털은 '키 미등록' 을 { OpenAPI_ServiceResponse: { cmmMsgHeader: ... } } 라는
+//    **다른 모양의 봉투**로 돌려준다. resultCode 가 아예 없으니 아래 검사를 그냥 통과했고,
+//    parseItems 가 빈 배열을 내서 "그 달엔 거래가 없었다" 와 구분이 안 됐다.
+//    → 이제 keyErr 로 드러낸다. (분양권 RTMSDataSvcSilvTrade 는 활용신청이 안 돼 있다)
 const safeJ = (u, ms) => fetch(u, { signal: AbortSignal.timeout(ms) })
   .then(r => r.json())
-  .then(j => { const c = j?.response?.header?.resultCode; if (c && c !== '00' && c !== '000') return { items: [], err: true }; return { items: parseItems(j), err: false }; })
+  .then(j => {
+    const cm = j?.OpenAPI_ServiceResponse?.cmmMsgHeader;
+    if (cm) return { items: [], err: true, keyErr: String(cm.returnAuthMsg || cm.errMsg || '인증오류') };
+    const c = j?.response?.header?.resultCode;
+    if (c && c !== '00' && c !== '000') return { items: [], err: true };
+    return { items: parseItems(j), err: false };
+  })
   .catch(() => ({ items: [], err: true }));
 
 // 카운트 한 건 (PostgREST count=exact)
@@ -355,9 +366,9 @@ module.exports = async (req, res) => {
       const packs = [];
       for (const tg of targets) {
         packs.push(await Promise.all([
-          safeJ(`${buyBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 4500),
-          safeJ(`${rentBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 4500),
-          safeJ(`${preBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 4000),
+          safeJ(`${buyBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 9000),
+          safeJ(`${rentBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 9000),
+          safeJ(`${preBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 9000),
         ]));
         calls += 3;
       }
@@ -365,9 +376,14 @@ module.exports = async (req, res) => {
       const rRaw = [].concat(...packs.map(p => p[1].items));
       const pRaw = [].concat(...packs.map(p => p[2].items));
       if (packs.some(p => p[0].err || p[1].err)) {
-        res.status(200).json({ ok: true, stopped: 'API 오류 — 다음 호출에서 재개', lawd, next: i, saved, calls });
+        const ke = (packs.find(p => p[0].keyErr || p[1].keyErr) || {});
+        res.status(200).json({ ok: true, stopped: 'API 오류 — 다음 호출에서 재개', lawd, next: i, saved, calls,
+          keyErr: ke[0]?.keyErr || ke[1]?.keyErr || undefined });
         return;
       }
+      // 분양권은 실패해도 멈추지 않는다(매매·전월세가 본체). 다만 원인은 남긴다.
+      const preKeyErr = (packs.find(p => p[2].keyErr) || [])[2]?.keyErr;
+      if (preKeyErr) console.log('[warm] 분양권 API 사용 불가: ' + preKeyErr);
       if (!bRaw.length && !rRaw.length && !pRaw.length) empty++;
       const rows = [];
       for (const rec of complexes) {
@@ -415,9 +431,9 @@ module.exports = async (req, res) => {
     const packs = [];
     for (const tg of targets) {
       packs.push(await Promise.all([
-        safeJ(`${buyBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 4500),
-        safeJ(`${rentBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 4500),
-        safeJ(`${preBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 4000),
+        safeJ(`${buyBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 9000),
+        safeJ(`${rentBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 9000),
+        safeJ(`${preBase}?serviceKey=${GKEY}&LAWD_CD=${tg}&DEAL_YMD=${ym}&numOfRows=1000&_type=json`, 9000),
       ]));
       calls_today += 3;
     }

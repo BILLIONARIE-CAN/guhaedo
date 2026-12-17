@@ -24,8 +24,11 @@ const KEY    = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf
 const DIR    = path.join(__dirname, '..', 'split_output');
 const PROG   = path.join(__dirname, '.kapt_meta_progress.json');
 const BUDGET = parseInt(process.env.BUDGET || '9000', 10);
-const CONC   = parseInt(process.env.CONC   || '4', 10);   // 동시 호출 수
-const GAP    = parseInt(process.env.GAP    || '120', 10); // 호출 간 간격(ms)
+const CONC   = parseInt(process.env.CONC   || '2', 10);   // 동시 호출 수
+const GAP    = parseInt(process.env.GAP    || '600', 10); // 호출 간 간격(ms)
+// ⚠️ 2026-12-17 — 처음엔 CONC=4·GAP=120(초당 8건)으로 돌렸다가 6,759건 중 8건만 성공했다.
+//    data.go.kr 은 그 속도에서 연결을 끊는다. 1.5초 간격 진단에선 100% 성공했다.
+//    빠르게 해서 다 실패하느니 느리게 해서 다 되는 게 낫다. 올리지 말 것.
 
 const blank = v => v === undefined || v === null || v === '' || v === '-' ||
                    (typeof v === 'string' && !v.trim());
@@ -101,7 +104,7 @@ function mapItem(it) {
   const byFile = {};
   for (const t of targets) (byFile[t.f] = byFile[t.f] || []).push(t.code);
 
-  let filled = 0, missed = 0, stop = '';
+  let filled = 0, missed = 0, stop = '', noHeat = 0;
   for (const f of Object.keys(byFile)) {
     if (stop) break;
     const p = path.join(DIR, f);
@@ -119,9 +122,13 @@ function mapItem(it) {
       for (let k = 0; k < slice.length; k++) {
         const code = slice[k], it = items[k];
         if (it && it.quota) { stop = '한도도달'; break; }
-        prog.done[code] = 1;
+        // ⚠️ 2026-12-17 버그수정 — 예전엔 여기서 실패한 코드까지 done 으로 찍었다.
+        //    그래서 다시 돌려도 6,759개를 전부 건너뛰고 "대상 0개"로 끝나버렸다.
+        //    **응답을 받은 것만** done 이다. 실패는 다음 실행에서 다시 시도한다.
         if (!it) { missed++; continue; }
+        prog.done[code] = 1;
         const m = mapItem(it);
+        if (!m.heat) noHeat++;   // K-apt 원본에 난방이 빈 경우 (긁어와도 못 채우는 것)
         const a = arr[idx[code]];
         let any = false;
         for (const key of Object.keys(m)) {
@@ -141,7 +148,8 @@ function mapItem(it) {
   }
 
   fs.writeFileSync(PROG, JSON.stringify(prog), 'utf8');
-  console.log('\n채움 ' + filled + ' · K-apt에 없음 ' + missed + ' · 호출 ' + prog.spent +
+  console.log('\n채움 ' + filled + ' · 응답실패(다음에 재시도) ' + missed +
+              ' · 난방이 원본에 없음 ' + noHeat + ' · 호출 ' + prog.spent +
               (stop ? '  → ' + stop + ' (내일 다시 실행하세요)' : '  → 완료'));
   console.log('이제 scripts/rebuild_all_apt.js 를 실행하고 split_output/ 을 푸시하세요.');
 })();

@@ -1,0 +1,35 @@
+================ ① K-apt 단지 기본정보 ================
+
+[빈칸] A10023464 sk청암대아파트 (용산구)
+  HTTP 200 · 686bytes
+  {"response":{"body":{"item":{"kaptCode":"A10023464","kaptName":"sk청암대아파트","kaptAddr":"서울특별시 용산구 청암동 64-1 sk청암대아파트","codeSaleNm":"분양","codeHeatNm":"","kaptTarea":0.0,"kaptDongCnt":"1","kaptdaCnt":0.0,"kaptBcompany":" ","kaptAcompany":" ","kaptTel":"027066926","kaptUrl":" ","codeAptNm":"아파트","doroJuso":"서울특별시 용산구 삼개로 58","codeMgrNm":"","codeHallNm":"","kaptUsedate":"20010726","kaptFax":" ","hoCnt":0,"kaptMarea":0.0,"kaptMparea60":0.0,"kaptMparea85":0.0,"kaptMparea135":0.0,"kaptMparea136":27.0,"privArea":"6605.53","bjdCode":"1117011600","kaptTopFloor":1,"ktownFlrNo":14,"kaptBaseFloor":0,"kaptdEcn
+
+  >> 난방= / 분양=분양 / 준공=20010726 / 도로명=서울특별시 용산구 삼개로 58
+
+[빈칸] A10026719 아스테리움용산 (용산구)
+  HTTP 200 · 744bytes
+  {"response":{"body":{"item":{"kaptCode":"A10026719","kaptName":"아스테리움용산","kaptAddr":"서울특별시 용산구 한강로2가 419- 아스테리움용산","codeSaleNm":"분양","codeHeatNm":"","kaptTarea":89465.49,"kaptDongCnt":"1","kaptdaCnt":128.0,"kaptBcompany":"동부건설","kaptAcompany":"국제빌딩 주변제3구역조합","kaptTel":"027971690","kaptUrl":" ","codeAptNm":"주상복합","doroJuso":"서울특별시 용산구 한강로2가 한강대로30길 25","codeMgrNm":"위탁관리","codeHallNm":"기타","kaptUsedate":"20121214","kaptFax":"027972380","hoCnt":338,"kaptMarea":38430.74,"kaptMparea60":0.0,"kaptMparea85":0.0,"kaptMparea135":48.0,"kaptMparea136":80.0,"privArea":"18753.96","bjdCode":"1117012500","kap
+
+  >> 난방= / 분양=분양 / 준공=20121214 / 도로명=서울특별시 용산구 한강로2가 한강대로30길 25
+
+[정상] A10021295 경희궁의아침4단지 (종로구)
+  HTTP 200 · 727bytes
+  {"response":{"body":{"item":{"kaptCode":"A10021295","kaptName":"경희궁의아침4단지","kaptAddr":"서울특별시 종로구 내수동 73- 경희궁의아침4단지","codeSaleNm":"분양","codeHeatNm":"개별난방","kaptTarea":27557.0,"kaptDongCnt":"1","kaptdaCnt":120.0,"kaptBcompany":"쌍용건설","kaptAcompany":"군인공제회","kaptTel":"027324975","kaptUrl":" ","codeAptNm":"주상복합","doroJuso":"서울특별시 종로구 새문안로3길 23","codeMgrNm":"위탁관리","codeHallNm":"계단식","kaptUsedate":"20040517","kaptFax":"027324976","hoCnt":120,"kaptMarea":27557.1,"kaptMparea60":0.0,"kaptMparea85":0.0,"kaptMparea135":75.0,"kaptMparea136":45.0,"privArea":"16020.9","bjdCode":"1111011800","kaptTopFloor":1
+
+  >> 난방=개별난방 / 분양=분양 / 준공=20040517 / 도로명=서울특별시 종로구 새문안로3길 23
+
+================ ② 국토부 실거래 (워밍) ================
+
+[매매] 서울 종로구(11110) 202611
+  HTTP 200 · 1816bytes
+  {"response":{"header":{"resultCode":"000","resultMsg":"OK"},"body":{"items":{"item":[{"aptDong":" ","aptNm":"현대","buildYear":2000,"buyerGbn":"개인","cdealDay":"26.12.11","cdealType":"O","dealAmount":"128,990","dealDay":20,"dealMonth":11,"dealYear":2026,"dealingGbn":"중개거래","estateAgentSggNm":"서울 서초구","excluUseAr":84.92,"floor":5,"jibun":82,"landLeaseholdGbn":"N","rgstDate":" ","sggCd":11110,"slerGbn":"개인","umdNm":"무악동"},{"aptDong":" ","aptNm":"디팰리스","buildYear":2020,"buyerGbn":"개인","cdealDay":" ","cdealType":" ","dealAmount":"520,000","dealDay":5,"dealMonth":11,"dealYear":2026,"dealingGbn":"중개거래"
+
+[전월세] 서울 종로구(11110) 202611
+  HTTP 200 · 2370bytes
+  {"response":{"header":{"resultCode":"000","resultMsg":"OK"},"body":{"items":{"item":[{"aptNm":"광화문스페이스본(101동~105동)","aptSeq":"11110-2203","buildYear":2008,"contractTerm":"26.12~28.12","contractType":"신규","dealDay":5,"dealMonth":11,"dealYear":2026,"deposit":"20,000","excluUseAr":70.8,"floor":6,"jibun":9,"monthlyRent":240,"preDeposit":" ","preMonthlyRent":" ","roadnm":"사직로8길 4","roadnmbcd":0,"roadnmbonbun":"00004","roadnmbubun":"00000","roadnmcd":4100135,"roadnmseq":3,"roadnmsggcd":11110,"sggCd":11110,"umdNm":"사직동","useRRRight":" "},{"aptNm":"효자","aptSeq":"11110-204","buildYear":1999,"contractTe
+
+[분양권] 서울 종로구(11110) 202611
+  HTTP 403 · 192bytes
+  { "OpenAPI_ServiceResponse": { "cmmMsgHeader": { "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR", "returnAuthMsg": "등록되지 않은 서비스키", "returnReasonCode": "30" } } } 
+
+끝. 이 화면(또는 kapt_diag_result.txt)을 통째로 복사해서 Claude에게 붙여넣으세요.

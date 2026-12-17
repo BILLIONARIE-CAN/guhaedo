@@ -42,7 +42,7 @@ jobs:
           #    타임아웃도 30초는 짧았다(Vercel 콜드스타트 + 국토부 지연) → 60초.
           SECRET="${{ secrets.WARM_SECRET || '3c4fc034da972bac20f024ef003bf1ec' }}"
           URL="https://a99.co.kr/api/warm?secret=$SECRET"
-          OK=0; FAIL=0; STOP=""
+          OK=0; FAIL=0; STOP=""; SOFT=0
           for i in $(seq 1 150); do
             RES=$(curl -s --max-time 60 "$URL") || RES=""
             if [ -z "$RES" ]; then
@@ -56,8 +56,14 @@ jobs:
             echo "[$i] $RES"
             case "$RES" in
               *'"paused"'*)  echo "⏸ 오늘 국토부 호출 한도 도달 — 내일 이어서"; STOP="한도도달"; break ;;
-              *'"stopped"'*) echo "⚠️ 국토부 API 오류/한도 — 중단";              STOP="API오류";  break ;;
-              *'"ok":true'*) OK=$((OK+1)) ;;
+              # ⚠️ 2026-12-17 — 예전엔 여기서 즉시 break 했다. 그래서 국토부가 잠깐
+              #    느려진 것만으로 회차가 통째로 죽고(17초 만에 빨간불) 하루 호출이 6회에 그쳤다.
+              #    'stopped' 는 warm.js 가 "다음 호출에서 재개" 라고 말한 것이다. 바로 다시 부른다.
+              #    세 번 연속 그러면 그때 포기한다.
+              *'"stopped"'*) SOFT=$((SOFT+1)); echo "⚠️ 국토부 지연/오류 — 재시도 ($SOFT/3)"
+                             if [ "$SOFT" -ge 3 ]; then STOP="API오류"; break; fi
+                             sleep 20; continue ;;
+              *'"ok":true'*) OK=$((OK+1)); SOFT=0 ;;
               *'"error"'*)   echo "❌ 엔드포인트 오류";                          STOP="엔드포인트오류"; break ;;
             esac
             sleep 3
