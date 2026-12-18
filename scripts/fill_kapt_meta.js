@@ -24,11 +24,16 @@ const KEY    = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf
 const DIR    = path.join(__dirname, '..', 'split_output');
 const PROG   = path.join(__dirname, '.kapt_meta_progress.json');
 const BUDGET = parseInt(process.env.BUDGET || '9000', 10);
-const CONC   = parseInt(process.env.CONC   || '2', 10);   // 동시 호출 수
-const GAP    = parseInt(process.env.GAP    || '600', 10); // 호출 간 간격(ms)
-// ⚠️ 2026-12-17 — 처음엔 CONC=4·GAP=120(초당 8건)으로 돌렸다가 6,759건 중 8건만 성공했다.
-//    data.go.kr 은 그 속도에서 연결을 끊는다. 1.5초 간격 진단에선 100% 성공했다.
-//    빠르게 해서 다 실패하느니 느리게 해서 다 되는 게 낫다. 올리지 말 것.
+const CONC   = parseInt(process.env.CONC   || '1', 10);   // 동시 호출 수
+const GAP    = parseInt(process.env.GAP    || '1200', 10); // 호출 간 간격(ms)
+// ⚠️ 속도 조정 두 번의 기록 — 더 올리지 말 것.
+//  1차 (12/17) CONC=4·GAP=120 (초당 8건) → 6,759건 중 8건 성공 (0.1%)
+//  2차 (12/18) CONC=2·GAP=600            → 6,751건 중 1,179건 성공 (17%)
+//       왜 아직 느리지 않았나: 실패 시 fetchOne 이 **3번 재시도**해서
+//       GAP 로 벌어놓은 간격을 재시도가 도로 메웠다. 간격만 벌려선 소용없다.
+//  3차 (12,18) CONC=1·GAP=1200 + 재시도 백오프 2s/6s/15s
+//       진단(1.5초 간격 단건)은 100% 성공했다. 그 속도에 맞춘 것.
+//  전체 약 2시간. 느려도 다 되는 게 빠르게 해서 다 실패하는 것보다 낫다.
 
 const blank = v => v === undefined || v === null || v === '' || v === '-' ||
                    (typeof v === 'string' && !v.trim());
@@ -59,7 +64,8 @@ async function fetchOne(code) {
       const j = JSON.parse(txt);
       return j?.response?.body?.item || null;
     } catch (e) {
-      await new Promise(s => setTimeout(s, 800 * (t + 1)));
+      // 백오프를 크게 잡는다. 짧으면 재시도가 오히려 차단을 부른다.
+      await new Promise(s => setTimeout(s, [2000, 6000, 15000][t] || 15000));
     }
   }
   return null;

@@ -25,11 +25,11 @@
   {"response":{"header":{"resultCode":"000","resultMsg":"OK"},"body":{"items":{"item":[{"aptDong":" ","aptNm":"현대","buildYear":2000,"buyerGbn":"개인","cdealDay":"26.12.11","cdealType":"O","dealAmount":"128,990","dealDay":20,"dealMonth":11,"dealYear":2026,"dealingGbn":"중개거래","estateAgentSggNm":"서울 서초구","excluUseAr":84.92,"floor":5,"jibun":82,"landLeaseholdGbn":"N","rgstDate":" ","sggCd":11110,"slerGbn":"개인","umdNm":"무악동"},{"aptDong":" ","aptNm":"디팰리스","buildYear":2020,"buyerGbn":"개인","cdealDay":" ","cdealType":" ","dealAmount":"520,000","dealDay":5,"dealMonth":11,"dealYear":2026,"dealingGbn":"중개거래"
 
 [전월세] 서울 종로구(11110) 202611
-  HTTP 200 · 2370bytes
-  {"response":{"header":{"resultCode":"000","resultMsg":"OK"},"body":{"items":{"item":[{"aptNm":"광화문스페이스본(101동~105동)","aptSeq":"11110-2203","buildYear":2008,"contractTerm":"26.12~28.12","contractType":"신규","dealDay":5,"dealMonth":11,"dealYear":2026,"deposit":"20,000","excluUseAr":70.8,"floor":6,"jibun":9,"monthlyRent":240,"preDeposit":" ","preMonthlyRent":" ","roadnm":"사직로8길 4","roadnmbcd":0,"roadnmbonbun":"00004","roadnmbubun":"00000","roadnmcd":4100135,"roadnmseq":3,"roadnmsggcd":11110,"sggCd":11110,"umdNm":"사직동","useRRRight":" "},{"aptNm":"효자","aptSeq":"11110-204","buildYear":1999,"contractTe
+  HTTP 200 · 2371bytes
+  {"response":{"header":{"resultCode":"000","resultMsg":"OK"},"body":{"items":{"item":[{"aptNm":"동문A","aptSeq":"11110-208","buildYear":1996,"contractTerm":"26.11~31.11","contractType":"갱신","dealDay":26,"dealMonth":11,"dealYear":2026,"deposit":"27,000","excluUseAr":59,"floor":1,"jibun":545,"monthlyRent":0,"preDeposit":"22,500","preMonthlyRent":" ","roadnm":"보문로9길 53","roadnmbcd":0,"roadnmbonbun":"00053","roadnmbubun":"00000","roadnmcd":4100099,"roadnmseq":1,"roadnmsggcd":11110,"sggCd":11110,"umdNm":"숭인동","useRRRight":" "},{"aptNm":"광화문스페이스본(101동~105동)","aptSeq":"11110-2203","buildYear":2008,"cont
 
 [분양권] 서울 종로구(11110) 202611
-  HTTP 403 · 192bytes
-  { "OpenAPI_ServiceResponse": { "cmmMsgHeader": { "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR", "returnAuthMsg": "등록되지 않은 서비스키", "returnReasonCode": "30" } } } 
+  HTTP 200 · 121bytes
+  {"response":{"header":{"resultCode":"000","resultMsg":"OK"},"body":{"items":"","numOfRows":5,"pageNo":1,"totalCount":0}}}
 
 끝. 이 화면(또는 kapt_diag_result.txt)을 통째로 복사해서 Claude에게 붙여넣으세요.
