@@ -118,14 +118,21 @@ function feeSection(avgFee, useArea, units, areaBreak) {
 
 // 단지 소개 문단(단지마다 고유 본문 → 얇은 페이지 보강)
 function introText(a, tel) {
+  // ⚠️ 2026-12-17 — 공백 한 칸(' ')은 자바스크립트에서 '참' 이다.
+  //    K-apt 가 시공사를 ' ' 로 보내는 단지가 86곳 있어서
+  //    "시공사는  입니다." 라는 깨진 문장이 그대로 구글에 나갔다.
+  //    아래 txt() 로 공백만 든 값을 빈 값으로 취급한다.
+  const txt = v => { const t = (v === undefined || v === null) ? '' : String(v).trim(); return t && t !== '-' ? t : ''; };
   const region = [a.sido, a.sigungu, a.emd].filter(Boolean).join(' ');
   const y = a.built ? String(a.built).slice(0, 4) : '';
+  const builder = txt(a.builder), heat = txt(a.heat);
   const p = [];
   p.push('<b>' + esc(a.name) + '</b>은(는) ' + esc(region) + '에 위치한'
     + (a.units ? ' ' + esc(String(a.units)) + '세대' : '') + ' 규모의 ' + esc(a.aptType || '아파트') + ' 단지입니다.');
-  if (y) p.push(esc(y) + '년에 준공되었으며' + (a.builder ? ', 시공사는 ' + esc(a.builder) + '입니다.' : '.'));
+  if (y) p.push(esc(y) + '년에 준공되었으며' + (builder ? ', 시공사는 ' + esc(builder) + '입니다.' : '.'));
   const scale = [a.dongCnt ? esc(a.dongCnt) : '', a.topFloor ? '최고 ' + esc(String(a.topFloor)) + '층' : ''].filter(Boolean).join(', ');
-  if (scale) p.push('단지 규모는 ' + scale + '이며' + (a.heat ? ' 난방방식은 ' + esc(a.heat) + '입니다.' : '입니다.'));
+  // ⚠️ 난방이 없을 때 '…14층이며입니다.' 로 문장이 깨졌다(난방 결측 6,748단지 전부).
+  if (scale) p.push('단지 규모는 ' + scale + (heat ? '이며 난방방식은 ' + esc(heat) + '입니다.' : '입니다.'));
   p.push(tel ? ('관리사무소 전화번호는 ' + esc(tel) + '이며, 아래에서 실거래가·관리비·단지정보를 확인할 수 있습니다.')
              : '아래에서 관리사무소 전화번호·실거래가·관리비·단지정보를 확인할 수 있습니다.');
   return '<p class="intro">' + p.join(' ') + '</p>';
@@ -138,7 +145,8 @@ function faqSection(a, tel, fax, m) {
   if (tel) qa.push([nm + ' 관리사무소 전화번호는 몇 번인가요?', nm + ' 관리사무소 전화번호는 ' + esc(tel) + '입니다.' + (fax ? ' 팩스번호는 ' + esc(fax) + '입니다.' : '')]);
   if (a.units) qa.push([nm + '은(는) 몇 세대인가요?', nm + '은(는) 총 ' + esc(String(a.units)) + '세대입니다.']);
   if (y) qa.push([nm + '의 준공 연도는 언제인가요?', nm + '은(는) ' + esc(y) + '년에 준공되었습니다.']);
-  if (a.builder) qa.push([nm + '의 시공사는 어디인가요?', nm + '의 시공사는 ' + esc(a.builder) + '입니다.']);
+  const bld = String(a.builder || '').trim();   // ⚠️ ' ' 는 참이다 — 위 introText 주석 참고
+  if (bld && bld !== '-') qa.push([nm + '의 시공사는 어디인가요?', nm + '의 시공사는 ' + esc(bld) + '입니다.']);
   qa.push([nm + ' 관리비는 얼마인가요?', nm + '의 세대당 월 공용관리비는 이 페이지의 관리비 항목에서 확인할 수 있습니다. (K-apt 공개자료 기준)']);
   if (a.addr) qa.push([nm + '의 주소는 어디인가요?', nm + '의 도로명주소는 ' + esc(a.addr) + '입니다.']);
   const strip = s => s.replace(/<[^>]+>/g, '');
