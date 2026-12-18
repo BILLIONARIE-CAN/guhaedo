@@ -292,6 +292,18 @@ const safeJ = (u, ms) => fetch(u, { signal: AbortSignal.timeout(ms) })
   })
   .catch(() => ({ items: [], err: true }));
 
+// ⚠️ 2026-12-18 — 상태 페이지에 '시세 마지막 계산' 을 넣은 이유.
+//    시세 계산 cron 이 12/5 부터 매일 2분 timeout 으로 죽었는데 **두 달간 아무도 몰랐다.**
+//    이 페이지엔 워밍만 보였기 때문이다. 자동작업을 새로 만들면
+//    **반드시 여기에 '마지막으로 성공한 시각' 한 줄을 추가할 것.**
+async function latestAt(path) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: supaHeaders(), signal: AbortSignal.timeout(6000) });
+    const a = await r.json();
+    return (Array.isArray(a) && a[0] && a[0].updated_at) ? a[0].updated_at : null;
+  } catch { return null; }
+}
+
 // 카운트 한 건 (PostgREST count=exact)
 async function countOf(path) {
   try {
@@ -319,7 +331,7 @@ module.exports = async (req, res) => {
     const lap = done ? Math.floor((cursor - TOTAL_TASKS) / REFRESH_TASKS) + 1 : 0;
     const lapPct = done ? ((((cursor - TOTAL_TASKS) % REFRESH_TASKS) / REFRESH_TASKS) * 100).toFixed(1) : '0';
 
-    const [aptTotal, blank, newReports, discRow] = await Promise.all([
+    const [aptTotal, blank, newReports, discRow, metricsAt] = await Promise.all([
       countOf('apt_map?select=code'),
       countOf('apt_metrics?select=kapt_code&price_m=is.null'),
       // ⚠️ 내용은 안 보여준다 — 이 페이지는 비밀키 없이 열리는 공개 페이지다.
@@ -327,7 +339,23 @@ module.exports = async (req, res) => {
       countOf('apt_reports?select=id&status=eq.new'),
       fetch(`${SUPABASE_URL}/rest/v1/briefs?id=eq.disc_state&select=data`, { headers: supaHeaders(), signal: AbortSignal.timeout(6000) })
         .then(r => r.json()).then(a => (a && a[0] && a[0].data) || null).catch(() => null),
+      latestAt('apt_metrics?select=updated_at&order=updated_at.desc&limit=1'),
     ]);
+
+    // '며칠 전' 을 사람이 바로 읽게. 이틀 넘으면 빨간 경고.
+    const KST = t => new Date(new Date(t).getTime() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+    const daysAgo = t => (Date.now() - new Date(t).getTime()) / 86400000;
+    const stale = (t, limitDays) => t === null ? true : daysAgo(t) > limitDays;
+    const warn = txt => `<span style="color:#dc2626;font-weight:700"> ← ${txt}</span>`;
+
+    const metricsLine = metricsAt
+      ? `${KST(metricsAt)} (${Math.floor(daysAgo(metricsAt))}일 전)`
+        + (stale(metricsAt, 2) ? warn('이틀 넘게 안 돌았습니다. 확인 필요') : '')
+      : '조회실패' + warn('확인 필요');
+
+    const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const warmDay = (st && st.day) || '-';
+    const warmLine = warmDay + (warmDay !== today ? warn('오늘 한 번도 안 돌았습니다') : '');
     const d = discRow || {};
     const discLine = discRow
       ? `${d.i || 0} / ${d.total || 252} 시군구 · 누적 저장 ${d.saved || 0}개 · 갱신 ${d.at || '-'}`
@@ -338,7 +366,8 @@ module.exports = async (req, res) => {
       + `<h2>아구구 백그라운드 작업 상태</h2>`
       + `<p>실거래가 워밍(전국 24개월 백필): <b>${pct}%</b> (${Math.min(cursor, TOTAL_TASKS)} / ${TOTAL_TASKS} 태스크) — ${done ? '✅ 완료' : '⏳ 진행 중'}</p>`
       + (done ? `<p>최근 3개월 상시 갱신: <b>${lap}바퀴째</b> · 이번 바퀴 ${lapPct}% (${REFRESH_MONTHS.join(', ')})</p>` : '')
-      + `<p>오늘 국토부 호출: ${(st && st.calls_today) || 0} · 마지막 실행일: ${(st && st.day) || '-'}</p>`
+      + `<p>오늘 국토부 호출: ${(st && st.calls_today) || 0} · 마지막 실행일: ${warmLine}</p>`
+      + `<p><b>시세 계산</b>(매일 새벽 4시): ${metricsLine}</p>`
       + `<p>누락단지 탐색: ${discLine}</p>`
       + `<p>지도 단지 수(apt_map): ${aptTotal === null ? '조회실패' : aptTotal}</p>`
       + `<p>시세 없는 단지: ${blank === null ? '조회실패' : blank}</p>`
