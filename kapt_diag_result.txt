@@ -1,22 +1,16 @@
 ================ ① K-apt 단지 기본정보 ================
 
 [빈칸] A10023464 sk청암대아파트 (용산구)
-  HTTP 200 · 686bytes
-  {"response":{"body":{"item":{"kaptCode":"A10023464","kaptName":"sk청암대아파트","kaptAddr":"서울특별시 용산구 청암동 64-1 sk청암대아파트","codeSaleNm":"분양","codeHeatNm":"","kaptTarea":0.0,"kaptDongCnt":"1","kaptdaCnt":0.0,"kaptBcompany":" ","kaptAcompany":" ","kaptTel":"027066926","kaptUrl":" ","codeAptNm":"아파트","doroJuso":"서울특별시 용산구 삼개로 58","codeMgrNm":"","codeHallNm":"","kaptUsedate":"20010726","kaptFax":" ","hoCnt":0,"kaptMarea":0.0,"kaptMparea60":0.0,"kaptMparea85":0.0,"kaptMparea135":0.0,"kaptMparea136":27.0,"privArea":"6605.53","bjdCode":"1117011600","kaptTopFloor":1,"ktownFlrNo":14,"kaptBaseFloor":0,"kaptdEcn
-
-  >> 난방= / 분양=분양 / 준공=20010726 / 도로명=서울특별시 용산구 삼개로 58
+  HTTP 429 · 213bytes
+  { "OpenAPI_ServiceResponse": { "cmmMsgHeader": { "errMsg": "LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR", "returnAuthMsg": "일일 서비스 요청제한 횟수 초과 에러", "returnReasonCode": "22" } } } 
 
 [빈칸] A10026719 아스테리움용산 (용산구)
-  HTTP 200 · 744bytes
-  {"response":{"body":{"item":{"kaptCode":"A10026719","kaptName":"아스테리움용산","kaptAddr":"서울특별시 용산구 한강로2가 419- 아스테리움용산","codeSaleNm":"분양","codeHeatNm":"","kaptTarea":89465.49,"kaptDongCnt":"1","kaptdaCnt":128.0,"kaptBcompany":"동부건설","kaptAcompany":"국제빌딩 주변제3구역조합","kaptTel":"027971690","kaptUrl":" ","codeAptNm":"주상복합","doroJuso":"서울특별시 용산구 한강로2가 한강대로30길 25","codeMgrNm":"위탁관리","codeHallNm":"기타","kaptUsedate":"20121214","kaptFax":"027972380","hoCnt":338,"kaptMarea":38430.74,"kaptMparea60":0.0,"kaptMparea85":0.0,"kaptMparea135":48.0,"kaptMparea136":80.0,"privArea":"18753.96","bjdCode":"1117012500","kap
-
-  >> 난방= / 분양=분양 / 준공=20121214 / 도로명=서울특별시 용산구 한강로2가 한강대로30길 25
+  HTTP 429 · 213bytes
+  { "OpenAPI_ServiceResponse": { "cmmMsgHeader": { "errMsg": "LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR", "returnAuthMsg": "일일 서비스 요청제한 횟수 초과 에러", "returnReasonCode": "22" } } } 
 
 [정상] A10021295 경희궁의아침4단지 (종로구)
-  HTTP 200 · 727bytes
-  {"response":{"body":{"item":{"kaptCode":"A10021295","kaptName":"경희궁의아침4단지","kaptAddr":"서울특별시 종로구 내수동 73- 경희궁의아침4단지","codeSaleNm":"분양","codeHeatNm":"개별난방","kaptTarea":27557.0,"kaptDongCnt":"1","kaptdaCnt":120.0,"kaptBcompany":"쌍용건설","kaptAcompany":"군인공제회","kaptTel":"027324975","kaptUrl":" ","codeAptNm":"주상복합","doroJuso":"서울특별시 종로구 새문안로3길 23","codeMgrNm":"위탁관리","codeHallNm":"계단식","kaptUsedate":"20040517","kaptFax":"027324976","hoCnt":120,"kaptMarea":27557.1,"kaptMparea60":0.0,"kaptMparea85":0.0,"kaptMparea135":75.0,"kaptMparea136":45.0,"privArea":"16020.9","bjdCode":"1111011800","kaptTopFloor":1
-
-  >> 난방=개별난방 / 분양=분양 / 준공=20040517 / 도로명=서울특별시 종로구 새문안로3길 23
+  HTTP 429 · 213bytes
+  { "OpenAPI_ServiceResponse": { "cmmMsgHeader": { "errMsg": "LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR", "returnAuthMsg": "일일 서비스 요청제한 횟수 초과 에러", "returnReasonCode": "22" } } } 
 
 ================ ② 국토부 실거래 (워밍) ================
 

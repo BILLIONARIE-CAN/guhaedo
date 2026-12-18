@@ -47,6 +47,12 @@ function loadProgress() {
 }
 function today() { return new Date().toISOString().slice(0, 10); }
 
+// 실제로 날린 HTTP 요청 수. 재시도까지 포함해서 센다.
+// ⚠️ 예전엔 '단지 수' 만 셌다. 실패 시 3번 재시도하므로 실제 호출은 3배였고,
+//    그래서 모르는 사이에 포털 일일한도를 태워먹었다.
+let httpCalls = 0;
+let lastErr = '';
+
 async function fetchOne(code) {
   const url = 'https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/getAphusBassInfoV5'
             + '?serviceKey=' + encodeURIComponent(KEY) + '&kaptCode=' + code + '&_type=json';
@@ -54,17 +60,33 @@ async function fetchOne(code) {
     try {
       const ac = new AbortController();
       const to = setTimeout(() => ac.abort(), 15000);
+      httpCalls++;
       const r  = await fetch(url, { signal: ac.signal });
       clearTimeout(to);
       const txt = await r.text();
-      if (txt.trim().startsWith('<')) {           // XML = 에러/한도초과
-        if (/LIMITED_NUMBER|EXCEEDS/i.test(txt)) return { quota: true };
-        return null;
+
+      // ⚠️ 2026-12-18 — 포털은 오류를 '다른 모양의 봉투' 로 보낸다.
+      //    XML 일 때도 있고, _type=json 이면 { OpenAPI_ServiceResponse: { cmmMsgHeader } } 다.
+      //    예전엔 JSON 봉투를 못 알아보고 그냥 '응답 없음' 으로 세서,
+      //    한도를 다 태우고도 계속 두들기고 있었다. 반드시 둘 다 본다.
+      let msg = '';
+      if (txt.trim().startsWith('<')) {
+        msg = (txt.match(/<returnAuthMsg>([^<]*)<|<errMsg>([^<]*)</) || [])[1] || 'XML 오류';
+      } else {
+        const j = JSON.parse(txt);
+        const cm = j?.OpenAPI_ServiceResponse?.cmmMsgHeader;
+        if (cm) msg = String(cm.returnAuthMsg || cm.errMsg || '인증오류');
+        else {
+          const h = j?.response?.header;
+          if (h && h.resultCode && h.resultCode !== '00' && h.resultCode !== '000') msg = String(h.resultMsg || h.resultCode);
+          else return j?.response?.body?.item || null;
+        }
       }
-      const j = JSON.parse(txt);
-      return j?.response?.body?.item || null;
+      lastErr = msg;
+      if (/LIMIT|EXCEED|초과|한도/i.test(msg)) return { quota: true, msg };
+      return null;                                 // 그 외 오류는 재시도해도 같다
     } catch (e) {
-      // 백오프를 크게 잡는다. 짧으면 재시도가 오히려 차단을 부른다.
+      lastErr = e.message || String(e);
       await new Promise(s => setTimeout(s, [2000, 6000, 15000][t] || 15000));
     }
   }
@@ -110,7 +132,7 @@ function mapItem(it) {
   const byFile = {};
   for (const t of targets) (byFile[t.f] = byFile[t.f] || []).push(t.code);
 
-  let filled = 0, missed = 0, stop = '', noHeat = 0;
+  let filled = 0, missed = 0, stop = '', noHeat = 0, missRun = 0;
   for (const f of Object.keys(byFile)) {
     if (stop) break;
     const p = path.join(DIR, f);
@@ -120,18 +142,25 @@ function mapItem(it) {
     let changed = false;
 
     for (let i = 0; i < codes.length; i += CONC) {
-      if (prog.spent >= BUDGET) { stop = '한도도달'; break; }
+      if (prog.spent + httpCalls >= BUDGET) { stop = '오늘 예산 소진(실제 호출 기준)'; break; }
       const slice = codes.slice(i, i + CONC);
       const items = await Promise.all(slice.map(c => fetchOne(c)));
       prog.spent += slice.length;
 
       for (let k = 0; k < slice.length; k++) {
         const code = slice[k], it = items[k];
-        if (it && it.quota) { stop = '한도도달'; break; }
+        if (it && it.quota) { stop = '한도도달 — ' + (it.msg || ''); break; }
         // ⚠️ 2026-12-17 버그수정 — 예전엔 여기서 실패한 코드까지 done 으로 찍었다.
         //    그래서 다시 돌려도 6,759개를 전부 건너뛰고 "대상 0개"로 끝나버렸다.
         //    **응답을 받은 것만** done 이다. 실패는 다음 실행에서 다시 시도한다.
-        if (!it) { missed++; continue; }
+        if (!it) {
+          missed++; missRun++;
+          // ⚠️ 응답이 30건 연속 안 오면 그만둔다. 한도를 다 쓴 상태에서
+          //    계속 두들겨봐야 내일 몫까지 깎아먹을 뿐이다.
+          if (missRun >= 30) { stop = '연속 30건 실패 — 마지막 응답: ' + lastErr; break; }
+          continue;
+        }
+        missRun = 0;
         prog.done[code] = 1;
         const m = mapItem(it);
         if (!m.heat) noHeat++;   // K-apt 원본에 난방이 빈 경우 (긁어와도 못 채우는 것)
@@ -155,7 +184,7 @@ function mapItem(it) {
 
   fs.writeFileSync(PROG, JSON.stringify(prog), 'utf8');
   console.log('\n채움 ' + filled + ' · 응답실패(다음에 재시도) ' + missed +
-              ' · 난방이 원본에 없음 ' + noHeat + ' · 호출 ' + prog.spent +
+              ' · 난방이 원본에 없음 ' + noHeat + ' · 단지 ' + prog.spent + ' · 실제 HTTP 호출 ' + httpCalls +
               (stop ? '  → ' + stop + ' (내일 다시 실행하세요)' : '  → 완료'));
   console.log('이제 scripts/rebuild_all_apt.js 를 실행하고 split_output/ 을 푸시하세요.');
 })();

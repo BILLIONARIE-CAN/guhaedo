@@ -1,4 +1,6 @@
 @echo off
+rem 한글이 깨지지 않도록 콘솔을 UTF-8 로 (Node 출력이 UTF-8 이라서)
+chcp 65001 >nul
 cd /d "C:\Users\essoz\GitHub\guhaedo"
 
 echo === Aguagu : fill empty pin-box fields (heat / sale type / built / road address) ===
