@@ -153,7 +153,11 @@ function mapItem(it) {
     let changed = false;
 
     for (let i = 0; i < codes.length; i += CONC) {
-      if (prog.spent + httpCalls >= BUDGET) { stop = '오늘 예산 소진(실제 호출 기준)'; break; }
+      // ⚠️ 2026-12-19 버그수정 — 예전엔 prog.spent + httpCalls 로 쟀다.
+      //    단지 1개를 처리하면 spent 도 +1, httpCalls 도 +1 이라 **같은 일을 두 번 센다.**
+      //    그래서 9,000 한도에 절반(4,500단지)만에 닿고 강원·제주를 못 돌았다.
+      //    포털이 세는 것은 **실제 HTTP 요청** 뿐이다. httpCalls 만 본다.
+      if (httpCalls >= BUDGET) { stop = '오늘 예산 소진 (HTTP 호출 ' + httpCalls + '회)'; break; }
       const slice = codes.slice(i, i + CONC);
       const items = await Promise.all(slice.map(c => fetchOne(c)));
       prog.spent += slice.length;
@@ -184,7 +188,7 @@ function mapItem(it) {
       }
       if (stop) break;
       process.stdout.write('\r' + f + '  ' + Math.min(i + CONC, codes.length) + '/' + codes.length +
-                           '   채움 ' + filled + ' · 없음 ' + missed + ' · 사용 ' + prog.spent + '   ');
+                           '   채움 ' + filled + ' · 없음 ' + missed + ' · 호출 ' + httpCalls + '   ');
       await new Promise(s => setTimeout(s, GAP));
     }
 
