@@ -20,6 +20,17 @@
 const fs = require('fs');
 const path = require('path');
 
+// ⚠️ 2026-12-19 — 쓰는 도중에 GitHub Desktop 이 커밋하면 **잘린 JSON** 이 올라간다.
+//    그러면 그 시군구 지도가 통째로 깨진다. (사용자가 먼저 알아챘다)
+//    → 임시파일에 다 쓰고 rename 으로 바꿔치기한다. rename 은 같은 디스크 안에서 원자적이라
+//      어느 순간에 봐도 '예전 파일' 아니면 '새 파일' 이고, 반쪽짜리는 존재하지 않는다.
+//    ⚠️ 앞으로 JSON 을 저장하는 스크립트는 전부 이 함수를 쓸 것.
+function writeAtomic(file, text) {
+  const tmp = file + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, text, 'utf8');
+  fs.renameSync(tmp, file);
+}
+
 const KEY    = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf';
 const DIR    = path.join(__dirname, '..', 'split_output');
 const PROG   = path.join(__dirname, '.kapt_meta_progress.json');
@@ -177,12 +188,12 @@ function mapItem(it) {
       await new Promise(s => setTimeout(s, GAP));
     }
 
-    if (changed) fs.writeFileSync(p, JSON.stringify(arr), 'utf8');
-    fs.writeFileSync(PROG, JSON.stringify(prog), 'utf8');
+    if (changed) writeAtomic(p, JSON.stringify(arr));
+    writeAtomic(PROG, JSON.stringify(prog));
     console.log('');
   }
 
-  fs.writeFileSync(PROG, JSON.stringify(prog), 'utf8');
+  writeAtomic(PROG, JSON.stringify(prog));
   console.log('\n채움 ' + filled + ' · 응답실패(다음에 재시도) ' + missed +
               ' · 난방이 원본에 없음 ' + noHeat + ' · 단지 ' + prog.spent + ' · 실제 HTTP 호출 ' + httpCalls +
               (stop ? '  → ' + stop + ' (내일 다시 실행하세요)' : '  → 완료'));

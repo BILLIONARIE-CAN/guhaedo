@@ -21,6 +21,10 @@
 --   - price_prev_m : 그 이전 12개월(30~18개월 전) 대표평형 '평균' 매매가
 --   - chg_pct      : 변동률 % = (avg - prev) / prev * 100
 --   ⚠️ price_m(대표가)은 '최신 1건'이라 변동률 계산에 쓰면 저층 1건에 크게 튐.
+--  [2026-12-19] 전세가율·갭 = '평균 ÷ 평균' 으로 변경 (jeonse_avg_m, jeonse_cnt 추가)
+--   - 문제: j_rate 가 '최신 매매 1건 ÷ 최신 전세 1건' 이라 시점·층이 다른 두 건을 나눴다.
+--           2026-12-18 기준 **781단지가 전세가율 100% 초과** 였는데 대부분 이 탓이었다.
+--   - price_m / jeonse_m(최신 1건)은 화면의 '최근 매매/최근 전세' 표시용으로 유지.
 --      그래서 평균끼리 비교하도록 price_avg_m 을 따로 둔다. 핀·단지페이지는 기존 price_m 그대로.
 --   ⚠️ 랭킹에 올릴 땐 deal_cnt >= 3 AND deal_cnt_prev >= 3 조건을 반드시 걸 것.
 -- =============================================================
@@ -53,6 +57,9 @@ alter table apt_metrics add column if not exists price_prev_m  bigint;   -- 이�
 alter table apt_metrics add column if not exists deal_cnt_prev integer;  -- 이전 구간 거래건수(신뢰도)
 alter table apt_metrics add column if not exists chg_base_ym   integer;  -- 비교 기준 시작월(YYYYMM)
 alter table apt_metrics add column if not exists chg_pct       numeric;  -- 변동률 %
+-- [2026-12-19] 전세가율을 '평균 대 평균'으로 바꾸면서 추가
+alter table apt_metrics add column if not exists jeonse_avg_m  bigint;   -- 최근18개월 대표평형 평균 전세가
+alter table apt_metrics add column if not exists jeonse_cnt    integer;  -- 최근18개월 대표평형 전세 건수(신뢰도)
 
 -- =============================================================
 -- 1) 현재 지표
@@ -124,29 +131,47 @@ jeon as (
 repjeon as (
   select distinct on (j.kapt_code) j.kapt_code, j.p as jeonse_m
   from jeon j join repprice p on p.kapt_code=j.kapt_code and j.ar=p.rep_ar
-  order by j.kapt_code, j.ym desc, j.d desc nulls last  -- 대표평형 최신 전세
+  order by j.kapt_code, j.ym desc, j.d desc nulls last  -- 대표평형 최신 전세 (화면의 '최근 전세')
+),
+-- [2026-12-19] 전세가율·갭을 '최신 1건 ÷ 최신 1건' 으로 계산하던 걸 '평균 ÷ 평균' 으로 바꾼다.
+--  왜: 두 거래의 **시점도 층도 다르다.** 2년 전 1층 매매와 지난달 15층 전세를 나누면 176% 가 나온다.
+--      실측(A10027850 복대두진하트리움 60㎡): 최신1건 방식 176% / 평균 방식 97%(매매87건·전세49건).
+--      같은 18개월 창 안의 평균끼리 비교하면 시점·층 편차가 상쇄된다.
+--  ⚠️ price_m·jeonse_m(최신 1건)은 화면의 '최근 매매/최근 전세' 표시용으로 **그대로 둔다.**
+repjeonavg as (
+  select j.kapt_code, round(avg(j.p))::bigint as jeonse_avg_m, count(*)::int as jeonse_cnt
+  from jeon j join repprice p on p.kapt_code=j.kapt_code and j.ar=p.rep_ar
+  group by j.kapt_code
 )
-insert into apt_metrics (kapt_code, rep_area_m2, price_m, price_avg_m, py_m, jeonse_m, j_rate, gap_m, deal_cnt, turn_rate, updated_at)
+insert into apt_metrics (kapt_code, rep_area_m2, price_m, price_avg_m, py_m, jeonse_m, jeonse_avg_m, jeonse_cnt, j_rate, gap_m, deal_cnt, turn_rate, updated_at)
 select p.kapt_code,
        p.rep_ar,
        p.price_m,
        ra.price_avg_m,
        round(p.price_m / (p.rep_ar/0.75/3.3058))::int as py_m,
        rj.jeonse_m,
-       case when rj.jeonse_m is not null and p.price_m>0
-            then round(rj.jeonse_m::numeric/p.price_m*100)::int end as j_rate,
-       -- 음수 = 역전세(전세가 매매가보다 높음). 화면에서 지우지 말 것.
-       case when rj.jeonse_m is not null then p.price_m - rj.jeonse_m end as gap_m,
+       ja.jeonse_avg_m,
+       ja.jeonse_cnt,
+       -- 전세가율 = 평균 전세 ÷ 평균 매매. 양쪽 다 거래가 있어야 계산한다.
+       case when ja.jeonse_avg_m is not null and ra.price_avg_m > 0
+            then round(ja.jeonse_avg_m::numeric/ra.price_avg_m*100)::int end as j_rate,
+       -- 갭 = 평균 매매 − 평균 전세.
+       -- ⚠️ 음수 = 역전세(전세가 매매보다 높음). **실제로 존재한다. 화면에서 지우거나 숨기지 말 것.**
+       case when ja.jeonse_avg_m is not null and ra.price_avg_m is not null
+            then ra.price_avg_m - ja.jeonse_avg_m end as gap_m,
        p.deal_cnt,
        case when coalesce(p.units_ab,0) > 0
             then round(p.deal_cnt::numeric / p.units_ab * 100, 1) end as turn_rate,
        now()
 from repprice p
-left join repjeon rj on rj.kapt_code=p.kapt_code
-left join repavg  ra on ra.kapt_code=p.kapt_code
+left join repjeon    rj on rj.kapt_code=p.kapt_code
+left join repjeonavg ja on ja.kapt_code=p.kapt_code
+left join repavg     ra on ra.kapt_code=p.kapt_code
 on conflict (kapt_code) do update set
   rep_area_m2=excluded.rep_area_m2, price_m=excluded.price_m, price_avg_m=excluded.price_avg_m,
-  py_m=excluded.py_m, jeonse_m=excluded.jeonse_m, j_rate=excluded.j_rate, gap_m=excluded.gap_m,
+  py_m=excluded.py_m, jeonse_m=excluded.jeonse_m,
+  jeonse_avg_m=excluded.jeonse_avg_m, jeonse_cnt=excluded.jeonse_cnt,
+  j_rate=excluded.j_rate, gap_m=excluded.gap_m,
   deal_cnt=excluded.deal_cnt, turn_rate=excluded.turn_rate, updated_at=now();
 
 -- apt_area_break에 없던 단지는 apt_metrics.units(coords import)로 회전율 보완

@@ -17,6 +17,29 @@ const path = require('path');
 const KEY = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'; // api/apt.js와 동일
 const SPLIT = path.join(__dirname, '..', 'split_output');
 const OUT = path.join(SPLIT, 'kapt_tel.json');
+const OVERRIDE = path.join(SPLIT, 'kapt_tel_override.json');
+
+// ⚠️ 2026-12-19 — K-apt 원본이 틀린 단지가 있다.
+//    반월역 동문디이스트(A10020563)는 전화와 팩스가 서로 뒤바뀌어 있었고,
+//    손님 제보(2026-10-29) → 사용자가 직접 전화해 확인했다.
+//    수집기가 다시 돌면 K-apt 값으로 도로 덮어쓰므로, 저장 직전에 보정 목록을 다시 씌운다.
+//    **손님 제보로 고친 번호는 반드시 kapt_tel_override.json 에 적을 것.** 안 적으면 다음 수집 때 사라진다.
+function applyOverride(obj) {
+  let n = 0;
+  try {
+    const ov = JSON.parse(fs.readFileSync(OVERRIDE, 'utf8'));
+    for (const code of Object.keys(ov)) {
+      if (code.startsWith('_')) continue;          // _설명 같은 메모 줄은 건너뛴다
+      const v = ov[code] || {};
+      const cur = obj[code] || {};
+      if (v.tel) cur.tel = v.tel;
+      if (v.fax) cur.fax = v.fax;
+      obj[code] = cur; n++;
+    }
+    if (n) console.log(`수동 보정 ${n}건 적용 (kapt_tel_override.json)`);
+  } catch (e) { /* 보정 파일이 없으면 그냥 넘어간다 */ }
+  return obj;
+}
 const BUDGET = Number(process.env.BUDGET || 9000); // 이번 실행 최대 조회 수
 const CONC = 5;                                     // 동시 요청 수
 
@@ -45,7 +68,7 @@ if (fs.existsSync(OUT)) { try { done = JSON.parse(fs.readFileSync(OUT, 'utf8'));
     const t = fmtTel(done[c].tel), f = fmtTel(done[c].fax);
     if (t !== done[c].tel || f !== done[c].fax) { done[c] = { tel: t, fax: f }; fixed++; }
   }
-  if (fixed) { fs.writeFileSync(OUT, JSON.stringify(done)); console.log(`기존 ${fixed}개 항목 전화번호 형식 재정리 완료`); }
+  if (fixed) { fs.writeFileSync(OUT, JSON.stringify(applyOverride(done))); console.log(`기존 ${fixed}개 항목 전화번호 형식 재정리 완료`); }
 }
 
 // 전화번호를 지역번호에 맞춰 하이픈 포맷 (예: 041-000-0000, 02-000-0000, 1588-0000)
@@ -109,12 +132,12 @@ async function fetchTel(code) {
       }
     });
     if (n % 200 < CONC) {
-      fs.writeFileSync(OUT, JSON.stringify(done));
+      fs.writeFileSync(OUT, JSON.stringify(applyOverride(done)));
       console.log(`  진행 ${n}/${batch.length}  (전화번호 확보 누적 ${Object.values(done).filter(v => v.tel).length})`);
     }
   }
 
-  fs.writeFileSync(OUT, JSON.stringify(done));
+  fs.writeFileSync(OUT, JSON.stringify(applyOverride(done)));
   const withTel = Object.values(done).filter(v => v.tel).length;
   const remaining = todo.length - batch.length;
   console.log(`\n이번 실행 완료: ${n}개 조회. 전화번호 있는 단지 누적 ${withTel}개 / 전체 수집 ${Object.keys(done).length}개.`);

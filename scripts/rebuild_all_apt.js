@@ -33,7 +33,10 @@ for (const a of all) {
 }
 if (touched) {
   fs.copyFileSync(P, P + '.bak');
-  fs.writeFileSync(P, JSON.stringify(all), 'utf8');
+  // 임시파일 → rename (쓰는 도중 커밋되면 잘린 JSON 이 올라간다)
+  const tmp = P + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(all), 'utf8');
+  fs.renameSync(tmp, P);
 }
 console.log('보완된 단지 ' + touched + '개', byKey);
 console.log('단지수 ' + all.length + ' (유지되어야 21,718)');

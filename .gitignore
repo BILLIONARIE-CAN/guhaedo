@@ -23,3 +23,6 @@ api/aptpage.js.bak-*
 
 # Claude가 지우지 못한 잔여물 (수동 삭제용)
 _to_delete/
+
+# 원자적 저장용 임시파일 (프로세스가 죽었을 때 남는 잔여물)
+*.tmp-*
