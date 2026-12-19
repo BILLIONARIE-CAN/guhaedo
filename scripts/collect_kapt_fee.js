@@ -37,6 +37,35 @@ const KEY    = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf
 const SPLIT  = path.join(__dirname, '..', 'split_output');
 const TEL_F  = path.join(SPLIT, 'kapt_tel.json');
 const OUT    = path.join(SPLIT, 'kapt_info.json');
+const OVERRIDE = path.join(SPLIT, 'kapt_tel_override.json');
+
+// ⚠️ 2026-12-19 — api/aptpage.js 가 실제로 읽는 건 **kapt_info.json** 이다.
+//    (kapt_tel.json 은 구버전 폴백일 뿐이다. 이걸 몰라서 엉뚱한 파일만 고쳤다가
+//     사이트에 반영이 안 됐다. 반드시 두 파일 다 보정할 것.)
+//    손님 제보로 확인된 수동 보정은 K-apt 원본보다 우선한다.
+function applyOverride(obj) {
+  let n = 0;
+  try {
+    const ov = JSON.parse(fs.readFileSync(OVERRIDE, 'utf8'));
+    for (const code of Object.keys(ov)) {
+      if (code.startsWith('_')) continue;
+      const v = ov[code] || {};
+      const cur = obj[code] || {};
+      if (v.tel) cur.tel = v.tel;
+      if (v.fax) cur.fax = v.fax;
+      obj[code] = cur; n++;
+    }
+    if (n) console.log(`수동 보정 ${n}건 적용 (kapt_tel_override.json)`);
+  } catch (e) { /* 보정 파일 없으면 넘어간다 */ }
+  return obj;
+}
+
+// 쓰는 도중 커밋되면 잘린 JSON 이 올라간다 → 임시파일 + rename
+function writeAtomic(file, text) {
+  const tmp = file + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, text, 'utf8');
+  fs.renameSync(tmp, file);
+}
 const BUDGET = Number(process.env.BUDGET || 9000);
 const CONC   = 5;
 
@@ -106,7 +135,7 @@ function save() {
   for (const code in tel) {
     info[code] = { ...tel[code], ...(info[code] || {}) };
   }
-  fs.writeFileSync(OUT, JSON.stringify(info));
+  writeAtomic(OUT, JSON.stringify(applyOverride(info)));
 }
 
 (async () => {
