@@ -179,7 +179,40 @@ async function fromSpbd() {
     }
     if (c.note) console.log(`  ${c.name || c.addr}: ${c.note}`);
   }
-  return { buildings, target: target.name || target.addr, source: '브이월드 도로명주소 건물(LT_C_SPBD) + 건축HUB 표제부' };
+  return { buildings, targetPnu: target.pnu, target: target.name || target.addr, source: '브이월드 도로명주소 건물(LT_C_SPBD) + 건축HUB 표제부' };
+}
+
+
+// ---------- 건축물대장 전유부: 동·층·호·전용면적 ----------
+async function units(pnu) {
+  if (!HUB_KEY || !pnu) return null;
+  const out = {};
+  for (let page = 1; page <= 30; page++) {
+    const q = new URLSearchParams({
+      serviceKey: HUB_KEY, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10),
+      platGbCd: pnu[10] === '2' ? '1' : '0', bun: pnu.slice(11, 15), ji: pnu.slice(15, 19),
+      numOfRows: '1000', pageNo: String(page), _type: 'json',
+    });
+    const res = await fetch('https://apis.data.go.kr/1613000/BldRgstHubService/getBrExposPubuseAreaInfo?' + q);
+    const t = await res.text();
+    let body; try { body = JSON.parse(t).response?.body; } catch { console.log('  전유부 응답 확인 필요:', t.slice(0, 200)); break; }
+    let items = body?.items?.item; if (!items) break; if (!Array.isArray(items)) items = [items];
+    for (const it of items) {
+      if (!/전유/.test(it.exposPubuseGbCdNm || '')) continue;
+      if (!/주거|아파트|공동주택|오피스텔/.test((it.mainPurpsCdNm || '') + (it.etcPurps || ''))) continue;
+      const d = digits(it.dongNm), ho = String(it.hoNm || '').replace(/호$/, '').trim();
+      if (!d || !ho) continue;
+      const k = d + '|' + ho;
+      out[k] = out[k] || [d, ho, +it.flrNo || 0, 0];
+      out[k][3] += +it.area || 0;
+    }
+    if (page * 1000 >= +(body.totalCount || 0)) break;
+    await sleep(200);
+  }
+  // 동별로 정리: { '1101': [[호, 층, 전용면적], ...] }
+  const byDong = {};
+  Object.values(out).forEach(([d, ho, fl, ar]) => (byDong[d] = byDong[d] || []).push([ho, fl, Math.round(ar * 100) / 100]));
+  return byDong;
 }
 
 // ---------- 실행 ----------
@@ -188,7 +221,10 @@ async function fromSpbd() {
   let sp = null;
   try { sp = await fromSpbd(); } catch (e) { console.log('  ' + e.message); }
   if (sp && sp.buildings.some(b => b.inside)) {
-    const out = { name: NAME, matched: sp.target, center: [LON, LAT], radius: R, made: new Date().toISOString().slice(0, 10), source: sp.source, buildings: sp.buildings };
+    console.log('  전유부(호별)도 받는 중…');
+    let ho = null; try { ho = await units(sp.targetPnu); } catch (e) { console.log('  전유부 실패: ' + e.message); }
+    if (ho) console.log('  호 ' + Object.values(ho).reduce((s, a) => s + a.length, 0) + '개 · ' + Object.entries(ho).map(([d, a]) => d + '동 ' + a.length).join(', '));
+    const out = { name: NAME, matched: sp.target, center: [LON, LAT], radius: R, made: new Date().toISOString().slice(0, 10), source: sp.source + (ho ? ' + 전유부' : ''), units: ho, buildings: sp.buildings };
     const dir = OUT_DIR; fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, NAME.replace(/[\\/:*?"<>|]/g, '_') + '.json');
     fs.writeFileSync(file, JSON.stringify(out));
