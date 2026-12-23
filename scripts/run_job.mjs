@@ -1,0 +1,85 @@
+// =============================================================
+//  GitHub Actions 에서 백그라운드 작업을 직접 돌린다 (2026-12-23, Vercel 탈출)
+//    node scripts/run_job.mjs warm      실거래가 워밍
+//    node scripts/run_job.mjs indexnow  네이버·빙에 새 주소 알리기
+//
+//  예전: Actions → 우리 사이트 주소(/api/warm) 호출 → Vercel 이 계산 → 한도 초과로 사이트 정지
+//  지금: Actions 안에서 api/warm.js 를 바로 실행. 사이트는 전혀 거치지 않는다.
+//  수집·매칭 규칙은 api/warm.js 원본을 그대로 쓴다. 고칠 일이 있으면 거기만 고친다.
+//
+//  필요한 것: GitHub 저장소 Secret  SUPABASE_KEY (service_role). ⚠️ 코드에 절대 적지 말 것.
+// =============================================================
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire(import.meta.url);
+const job = process.argv[2];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+process.env.SUPABASE_URL ||= 'https://nqnbbccazjanjhktknyz.supabase.co';
+
+// 사이트 주소로 부르던 것과 똑같은 모양으로 함수를 부른다
+function call(handler, query) {
+  return new Promise((resolve, reject) => {
+    const res = {
+      statusCode: 200, setHeader() { return res; },
+      status(c) { res.statusCode = c; return res; },
+      json(o) { return res.end(JSON.stringify(o)); }, send(b) { return res.end(b); },
+      end(b) { resolve({ status: res.statusCode, body: String(b ?? '') }); return res; },
+    };
+    Promise.resolve(handler({ method: 'GET', query, headers: {} }, res)).catch(reject);
+  });
+}
+// 옛 비밀키 검사를 통과하기 위한 값. 이제 외부에 열린 주소가 없어 비밀이 아니다.
+const passOf = (file, name) => (fs.readFileSync(new URL(file, import.meta.url), 'utf8').match(new RegExp(`const ${name} = '([^']+)'`)) || [])[1];
+
+async function warm() {
+  if (!process.env.SUPABASE_KEY) { console.log('❌ GitHub Secret 에 SUPABASE_KEY 가 없습니다. 저장소 Settings → Secrets and variables → Actions 에서 넣어주세요.'); process.exit(1); }
+  const handler = require('../api/warm.js'), secret = passOf('../api/warm.js', 'WARM_SECRET');
+  const until = Date.now() + (Number(process.env.WARM_MINUTES) || 25) * 60000;
+  let ok = 0, soft = 0, stuck = 0, last = -1, stop = '정상완주';
+  while (Date.now() < until) {
+    let r; try { r = JSON.parse((await call(handler, { secret })).body); } catch (e) { r = { ok: false, reason: String(e) }; }
+    if (r.paused) { stop = '한도도달'; console.log('⏸ 오늘 국토부 호출 한도 도달. 내일 이어서'); break; }
+    if (r.error) { stop = '엔드포인트오류: ' + r.error; break; }
+    if (r.stopped || r.ok === false) {
+      console.log(`⚠️ ${r.stopped || r.reason} (${++soft}/5)`);
+      if (soft >= 5) { stop = 'API오류'; break; }
+      await sleep(20000); continue;
+    }
+    // ⚠️ warm.js 는 저장 실패를 조용히 넘긴다. 진행 위치가 안 움직이면 = 저장이 안 되고 있는 것(키가 틀렸거나 DB 장애).
+    if (r.cursor <= last) { if (++stuck >= 3) { ok = 0; stop = '저장 안 됨 — SUPABASE_KEY 가 service_role 키인지 확인'; break; } await sleep(5000); continue; }
+    last = r.cursor; stuck = 0; ok++; soft = 0;
+    if (ok % 10 === 1) console.log(`[${ok}] ${JSON.stringify(r).slice(0, 300)}`);
+    await sleep(1000);
+  }
+  console.log(`정상 처리: ${ok}회 / 종료사유: ${stop}`);
+  await saveStatus(handler);
+  // 빨간불은 진짜 문제일 때만: 한도 도달이 아닌데 한 건도 처리 못 했을 때
+  if (!ok && stop !== '한도도달') { console.log('❌ 이번 회차에 한 건도 처리하지 못했습니다.'); process.exit(1); }
+}
+
+// 상태 페이지(https://a99.co.kr/api/warm?status=1)가 보여줄 글을 DB 에 남긴다. 태그는 떼고 글자만.
+async function saveStatus(handler) {
+  try {
+    const { body } = await call(handler, { status: '1' });
+    const lines = body.replace(/<\/(p|h2)>/g, '\n').replace(/<title>.*?<\/title>/g, '').replace(/<[^>]*>/g, '').split('\n').map(s => s.trim()).filter(Boolean);
+    lines.forEach(l => console.log(l));
+    if (lines.length < 4) return;
+    const k = process.env.SUPABASE_KEY;
+    const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/briefs', {
+      method: 'POST', headers: { apikey: k, Authorization: 'Bearer ' + k, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ id: 'warm_status', data: { at: new Date().toISOString(), lines } }), signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.log('상태 저장 실패 ' + r.status);
+  } catch (e) { console.log('상태 저장 실패 ' + e); }
+}
+
+async function indexnow() {
+  const r = await call(require('../api/indexnow.js'), { secret: passOf('../api/indexnow.js', 'KEY') });
+  console.log(r.body);
+  const j = JSON.parse(r.body);
+  if (!j.batches.length || j.batches.some(b => !(b.status >= 200 && b.status < 300))) { console.log('❌ 제출 실패'); process.exit(1); }
+}
+
+if (job === 'warm') await warm(); else if (job === 'indexnow') await indexnow(); else { console.log('사용법: node scripts/run_job.mjs warm|indexnow'); process.exit(1); }
+process.exit(0);

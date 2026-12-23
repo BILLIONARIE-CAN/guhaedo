@@ -51,12 +51,30 @@ function run(handler, query, request) {
   });
 }
 
+// 백그라운드 작업 상태 (/api/warm?status=1) — GitHub Actions 가 DB 에 남긴 글을 보여주기만 한다.
+// 워밍 실행 주소는 없앴다. 이제 밖에서 워밍을 돌릴 방법은 없다.
+async function warmStatus() {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let html = '<p>아직 기록이 없습니다. 워밍이 한 번 돌면 여기에 나타납니다.</p>';
+  try {
+    const k = process.env.SUPABASE_KEY;
+    const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/briefs?id=eq.warm_status&select=data', { headers: { apikey: k, Authorization: 'Bearer ' + k }, signal: AbortSignal.timeout(6000) });
+    const d = (await r.json())[0]?.data;
+    if (d && Array.isArray(d.lines)) {
+      const hours = Math.floor((Date.now() - Date.parse(d.at)) / 3600000);
+      html = d.lines.map(l => '<p>' + esc(l) + '</p>').join('') + '<p>이 기록이 남은 때: ' + (hours < 1 ? '1시간 이내' : hours + '시간 전') + (hours >= 24 ? ' <b style="color:#dc2626">← 하루 넘게 안 돌았습니다. 확인 필요</b>' : '') + '</p>';
+    }
+  } catch { html = '<p>상태 조회 실패. 잠시 후 다시 확인하세요.</p>'; }
+  return new Response('<!doctype html><meta charset="utf-8"><title>아구구 작업 상태</title><body style="font-family:sans-serif;padding:20px;line-height:1.8">' + html + '</body>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
+
 const NOT_FOUND = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없습니다 | 아구구</title></head><body style="font-family:sans-serif;text-align:center;padding:60px"><h1>페이지를 찾을 수 없습니다</h1><p><a href="/">아구구 홈으로</a></p></body></html>';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     let path; try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
+    if (path === '/api/warm' && url.searchParams.get('status') === '1') return ctxStore.run({ env, ctx }, warmStatus);
     const hit = route(path);
     if (!hit) return new Response(NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
