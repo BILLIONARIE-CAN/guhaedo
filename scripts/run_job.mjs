@@ -81,7 +81,7 @@ async function saveStatus(handler) {
     if (lines.length < 4) return;
     const k = process.env.SUPABASE_KEY;
     const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/briefs', {
-      method: 'POST', headers: { apikey: k, Authorization: 'Bearer ' + k, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+      method: 'POST', headers: { apikey: k, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
       body: JSON.stringify({ id: 'warm_status', data: { at: new Date().toISOString(), lines } }), signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) console.log('상태 저장 실패 ' + r.status);

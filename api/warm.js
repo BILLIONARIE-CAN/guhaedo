@@ -256,7 +256,7 @@ const buyBase = 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSData
 const rentBase = 'https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent';
 const preBase = 'https://apis.data.go.kr/1613000/RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade';
 
-const supaHeaders = () => ({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' });
+const supaHeaders = () => ({ apikey: SUPABASE_KEY, 'Content-Type': 'application/json' });
 
 // ⚠️ 조회 실패와 '행이 아직 없음'을 반드시 구분해야 한다.
 //    예전엔 둘 다 null 을 돌려줘서, 슈파베이스가 한 번만 느려도 cursor 가 0 으로 리셋되고

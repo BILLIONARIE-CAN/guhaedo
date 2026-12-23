@@ -65,7 +65,7 @@ function claimScore(cand, mine) {
 }
 
 function supaHeaders() {
-  return { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
+  return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
 }
 
 // 거래가 하나도 없는 캐시 행인지.

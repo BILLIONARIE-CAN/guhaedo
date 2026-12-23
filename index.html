@@ -1306,7 +1306,7 @@ async function submitReport(){
   if(!name){toast('단지명을 입력해주세요');return;}
   var body={apt_name:name,addr:(ge('report-addr').value||'').trim(),memo:(ge('report-memo').value||'').trim(),status:'new'};
   try{
-    var r=await fetch(SUPABASE_URL+'/rest/v1/apt_reports',{method:'POST',headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+    var r=await fetch(SUPABASE_URL+'/rest/v1/apt_reports',{method:'POST',headers:{apikey:SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('HTTP '+r.status);
     closeReportModal();toast('제보 감사합니다! 확인 후 반영할게요 🙏');
   }catch(e){toast('전송 실패 — 잠시 후 다시 시도해주세요');}
@@ -1333,12 +1333,12 @@ let map=null, markers=[], infoWindows=[], curFilter='all';
 // 협력중개사 (수동 데이터)
 const BROKER_DATA=[];
 const SUPABASE_URL='https://nqnbbccazjanjhktknyz.supabase.co';
-const SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xbmJiY2Nhemphbmpoa3Rrbnl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTA5NDQsImV4cCI6MjA5NTA2Njk0NH0.rT_hIwTJyBnCDGyudmJYvN44G67WgZ9-bSVCzShiRjI';
+const SUPABASE_ANON='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
 // 단지별 평형대(공급면적 9구간) — apt_pyeong_blob 1회 로드. { kapt_code: [버킷...] } (0=10평미만 … 8=80평대~)
 var PYEONG_MAP={}, PYEONG_READY=false;
 (async function loadPyeong(){
   try{
-    var r=await fetch(SUPABASE_URL+'/rest/v1/apt_pyeong_blob?id=eq.1&select=data',{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}});
+    var r=await fetch(SUPABASE_URL+'/rest/v1/apt_pyeong_blob?id=eq.1&select=data',{headers:{apikey:SUPABASE_ANON}});
     if(r.ok){ var j=await r.json(); if(j&&j[0]&&j[0].data){ PYEONG_MAP=j[0].data; PYEONG_READY=true; if(typeof updateMarkersForZoom==='function'&&window.map) updateMarkersForZoom(); } }
   }catch(e){}
 })();
@@ -1348,7 +1348,7 @@ async function loadBrokers(){
     const today=new Date().toISOString().split('T')[0];
     const r=await fetch(
       SUPABASE_URL+'/rest/v1/brokers?select=id,name,phone,photo,lat,lng,addr,broker_apts(expires_at,active)&active=eq.true',
-      {headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}}
+      {headers:{apikey:SUPABASE_ANON}}
     );
     const data=await r.json();
     if(Array.isArray(data)){
@@ -1494,7 +1494,7 @@ let allBannersCache=[];
 
 async function loadBusinesses(){
   try{
-    var r=await fetch(SUPABASE_URL+'/rest/v1/businesses?select=*&active=eq.true',{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}});
+    var r=await fetch(SUPABASE_URL+'/rest/v1/businesses?select=*&active=eq.true',{headers:{apikey:SUPABASE_ANON}});
     bizData=await r.json();
     if(!Array.isArray(bizData))bizData=[];
   }catch(e){bizData=[];console.log('업체 로드 실패:',e);}
@@ -1502,7 +1502,7 @@ async function loadBusinesses(){
 
 async function loadBannersCache(){
   try{
-    var r=await fetch(SUPABASE_URL+'/rest/v1/banners?select=*&active=eq.true',{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}});
+    var r=await fetch(SUPABASE_URL+'/rest/v1/banners?select=*&active=eq.true',{headers:{apikey:SUPABASE_ANON}});
     allBannersCache=await r.json();
     if(!Array.isArray(allBannersCache))allBannersCache=[];
   }catch(e){allBannersCache=[];console.log('배너 로드 실패:',e);}
@@ -1834,7 +1834,7 @@ async function fetchAptFromServer(sigunguCode){
       +'top_floor,dong_cnt,total_park,heat,builder,entrance,apt_type,mgr_type,sale,use_area,area_break';
     const r=await fetch(SUPABASE_URL+'/rest/v1/apt_map?select='+sel
       +'&sigungu_code=eq.'+encodeURIComponent(sigunguCode)+'&limit=5000',
-      {headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}});
+      {headers:{apikey:SUPABASE_ANON}});
     if(!r.ok) return null;
     const rows=await r.json();
     if(!Array.isArray(rows)||!rows.length) return null;
@@ -2009,7 +2009,7 @@ var REGION_POP=null, _rpPromise=null;
 function loadRegionPop(){
   if(REGION_POP) return Promise.resolve(REGION_POP);
   if(!_rpPromise) _rpPromise=fetch(SUPABASE_URL+'/rest/v1/briefs?id=eq.region_pop&select=data',
-      {headers:{apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON}})
+      {headers:{apikey:SUPABASE_ANON}})
     .then(function(r){ return r.json(); })
     .then(function(a){ REGION_POP=(a&&a[0]&&a[0].data)||{ym:'',sido:{},sigungu:{},dong:{}}; return REGION_POP; })
     .catch(function(){ REGION_POP={ym:'',sido:{},sigungu:{},dong:{}}; return REGION_POP; });
@@ -2440,7 +2440,7 @@ async function loadSpecialists(kaptCode, aptName){
   sec.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:6px 0">전문중개사 불러오는 중...</div>';
   try {
     const today = new Date().toISOString().split('T')[0];
-    const hdrs = {apikey:SUPABASE_ANON, Authorization:'Bearer '+SUPABASE_ANON};
+    const hdrs = {apikey:SUPABASE_ANON};
     // broker_apts에서 해당 단지 가입 rows 조회
     const r = await fetch(
       `${SUPABASE_URL}/rest/v1/broker_apts?select=broker_id&kapt_code=eq.${encodeURIComponent(kaptCode)}&active=eq.true`,
@@ -2995,7 +2995,7 @@ async function refreshMetricFilter(){
     if(st[1]<cfg.max) q.push(cfg.col+'=lte.'+(st[1]*cfg.mul));
   });
   try{
-    var r=await fetch(SUPABASE_URL+'/rest/v1/apt_metrics?'+q.join('&'),{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}});
+    var r=await fetch(SUPABASE_URL+'/rest/v1/apt_metrics?'+q.join('&'),{headers:{apikey:SUPABASE_ANON}});
     if(seq!==MSET_SEQ) return;
     var rows=await r.json();
     MSET=new Set((rows||[]).map(function(x){return x.kapt_code;}));
@@ -3032,7 +3032,7 @@ async function refreshPinMetrics(){
   var seq=++MPIN_SEQ, b=map.getBounds(), sw=b.getSouthWest(), ne=b.getNorthEast();
   var box=['limit=2000','lat=gte.'+sw.getLat(),'lat=lte.'+ne.getLat(),'lng=gte.'+sw.getLng(),'lng=lte.'+ne.getLng()];
   var url=function(sel){ return SUPABASE_URL+'/rest/v1/apt_metrics?select='+sel+'&'+box.join('&'); };
-  var hdr={headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}};
+  var hdr={headers:{apikey:SUPABASE_ANON}};
   try{
     var r=await fetch(url(PIN_SEL),hdr);
     // build_metrics.sql 재실행 전이면 turn_rate/far/bcr 컬럼이 없어 400 → 기본 컬럼으로 1회 폴백
@@ -3921,7 +3921,7 @@ async function doShareLink(){
   let url=longUrl;
   const id=Math.random().toString(36).slice(2,9);
   try{
-    const r=await fetch(SUPABASE_URL+'/rest/v1/briefs',{method:'POST',headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:id,data:obj})});
+    const r=await fetch(SUPABASE_URL+'/rest/v1/briefs',{method:'POST',headers:{apikey:SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:id,data:obj})});
     if(r.ok) url=location.origin+'/b/'+id;
   }catch(e){}
   if(navigator.share){ navigator.share({title:'매물 안내서 '+items.length+'건',text:'추천 매물 보내드려요',url:url}).catch(function(){}); }
@@ -4368,7 +4368,7 @@ async function _fetchAllAptFromServer(){
   const out=[];
   for(let off=0; off<40000; off+=1000){
     const r=await fetch(SUPABASE_URL+'/rest/v1/apt_map?select='+sel+'&order=code.asc&limit=1000&offset='+off,
-      {headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON}});
+      {headers:{apikey:SUPABASE_ANON}});
     if(!r.ok) throw new Error('HTTP '+r.status);
     const d=await r.json();
     for(const x of d) out.push({code:x.code,name:x.name,sido:x.sido,sigungu:x.sigungu,emd:x.emd,
@@ -4611,7 +4611,7 @@ async function submitSellModal(){
     deal_type:gv('m-deal')||'',price_sale:gv('m-price')||'',price_jeonse:gv('m-jeonse')||'',price_monthly:gv('m-monthly')||'',
     memo:gv('m-memo')||'',status:'new'};
   try{
-    var r=await fetch(SUPABASE_URL+'/rest/v1/sell_leads',{method:'POST',headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+    var r=await fetch(SUPABASE_URL+'/rest/v1/sell_leads',{method:'POST',headers:{apikey:SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('HTTP '+r.status);
     ge('sell-modal-form').style.display='none';ge('sell-modal-confirm').style.display='block';
   }catch(e){toast('전송 실패 — 잠시 후 다시 시도해주세요');}

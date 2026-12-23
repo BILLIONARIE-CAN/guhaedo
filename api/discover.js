@@ -73,7 +73,7 @@ export default async function handler(req, res) {
     while (true) {
       const r = await fetch(
         `${SUPABASE_URL}/rest/v1/apartments?select=name&sigungu=eq.${encodeURIComponent(sigungu)}&limit=1000&offset=${offset}`,
-        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        { headers: { apikey: SUPABASE_KEY } }
       );
       const data = await r.json();
       if (!Array.isArray(data) || data.length === 0) break;
@@ -155,7 +155,6 @@ export default async function handler(req, res) {
           method: 'POST',
           headers: {
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json',
             Prefer: 'return=minimal,resolution=ignore-duplicates',
           },

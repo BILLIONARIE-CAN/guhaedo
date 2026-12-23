@@ -10,7 +10,7 @@ const POP_SECRET = '3c4fc034da972bac20f024ef003bf1ec';
 const API_KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
 
 function supaHeaders(extra) {
-  return Object.assign({ 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }, extra || {});
+  return Object.assign({ 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, extra || {});
 }
 
 function parseItems(json) {

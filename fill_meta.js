@@ -6,14 +6,13 @@
 import fs from 'fs';
 
 const SUPABASE_URL = 'https://nqnbbccazjanjhktknyz.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xbmJiY2Nhemphbmpoa3Rrbnl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTA5NDQsImV4cCI6MjA5NTA2Njk0NH0.rT_hIwTJyBnCDGyudmJYvN44G67WgZ9-bSVCzShiRjI';
+const SUPABASE_KEY = 'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
 const API_KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
 const PROGRESS_FILE = 'progress_meta.json';
 const DAILY_LIMIT = 9000; // 하루 처리 한도 (K-apt 1만건 여유분 포함)
 
 const supaHeaders = {
   apikey: SUPABASE_KEY,
-  Authorization: `Bearer ${SUPABASE_KEY}`,
   'Content-Type': 'application/json',
 };
 

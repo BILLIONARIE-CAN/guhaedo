@@ -8,7 +8,7 @@
 //          카카오 지오코더로 좌표를 붙여 apt_map 에 src='discover' 로 넣는다.
 //          중복 판정은 (정규화한 단지명) 또는 (법정동+지번) 둘 중 하나라도 걸리면 '이미 있음'.
 window.RUN={}; const R=window.RUN;
-R.H={apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON};
+R.H={apikey:SUPABASE_ANON};
 R.MONTHS=(function(){const a=[],d=new Date();for(let k=1;k<=6;k++){const t=new Date(d.getFullYear(),d.getMonth()-k,1);
   a.push(''+t.getFullYear()+String(t.getMonth()+1).padStart(2,'0'));}return a;})();
 R.norm=s=>String(s||'').replace(/[\s()（）·\-\/,，]/g,'').replace(/아파트$/,'').replace(/(\d+)차/g,'$1단지');

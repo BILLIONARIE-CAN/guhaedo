@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   }
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/apt_transactions?select=ym&limit=1`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      headers: { apikey: SUPABASE_KEY },
       signal: AbortSignal.timeout(5000),
     });
     res.status(200).json({ ok: true, status: r.status, at: new Date().toISOString() });

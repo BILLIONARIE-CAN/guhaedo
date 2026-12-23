@@ -179,7 +179,7 @@
 
 <script>
 var SUPA_URL='https://nqnbbccazjanjhktknyz.supabase.co';
-var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xbmJiY2Nhemphbmpoa3Rrbnl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTA5NDQsImV4cCI6MjA5NTA2Njk0NH0.rT_hIwTJyBnCDGyudmJYvN44G67WgZ9-bSVCzShiRjI';
+var SUPA_KEY='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
 var TRADE_CDN='https://cdn.jsdelivr.net/gh/BILLIONARIE-CAN/guhaedo-data@main/trades/';
 var PRESALE_URL='https://cdn.jsdelivr.net/gh/BILLIONARIE-CAN/guhaedo-data@main/presale.json';
 var FIELDS=['units','built','dong_cnt','top_floor','heat','builder','entrance','total_park','addr'];
@@ -196,7 +196,7 @@ document.getElementById('form').addEventListener('input',function(e){ if(e.targe
 
 function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},1800); }
 function showErr(msg){ document.getElementById('errMsg').textContent=msg; document.getElementById('errModal').style.display='flex'; }
-function supaHeaders(extra){ var h={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'}; if(extra)for(var k in extra)h[k]=extra[k]; return h; }
+function supaHeaders(extra){ var h={apikey:SUPA_KEY,'Content-Type':'application/json'}; if(extra)for(var k in extra)h[k]=extra[k]; return h; }
 function pnorm(s){ return String(s||'').replace(/[\s()\-·]/g,'').replace(/아파트$/,'').toUpperCase(); }
 function presaleToApt(it){ return {code:'PS_'+pnorm(it.n), name:it.n||'(이름없음)', lat:it.lat, lng:it.lng, source:'presale', units:'', built:'', dongCnt:'', topFloor:'', heat:'', builder:'', entrance:'', totalPark:'', addr:it.addr||'', bjdCode:''}; }
 

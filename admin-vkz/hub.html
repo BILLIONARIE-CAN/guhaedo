@@ -210,8 +210,8 @@ function showTab(i,btn){
 function toggleAll(el){ document.querySelectorAll('.ag').forEach(c=>c.checked=el.checked); }
 // ===== 사무소 관리 =====
 const SB_URL='https://nqnbbccazjanjhktknyz.supabase.co';
-const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xbmJiY2Nhemphbmpoa3Rrbnl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTA5NDQsImV4cCI6MjA5NTA2Njk0NH0.rT_hIwTJyBnCDGyudmJYvN44G67WgZ9-bSVCzShiRjI';
-const SBH={'apikey':SB_ANON,'Authorization':'Bearer '+SB_ANON,'Content-Type':'application/json'};
+const SB_ANON='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
+const SBH={'apikey':SB_ANON,'Content-Type':'application/json'};
 let ofPw='';
 function ge2(i){return document.getElementById(i);}
 async function rpc(fn,body){

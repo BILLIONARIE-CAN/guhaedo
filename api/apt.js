@@ -23,7 +23,7 @@ const MGMT_OPS = [
 ];
 function mgmtHeaders() {
   const k = process.env.SUPABASE_KEY;
-  return { 'apikey': k, 'Authorization': `Bearer ${k}`, 'Content-Type': 'application/json' };
+  return { 'apikey': k, 'Content-Type': 'application/json' };
 }
 async function mgmtReadCache(code) {
   const U = process.env.SUPABASE_URL, K = process.env.SUPABASE_KEY;
@@ -134,7 +134,7 @@ async function handleBrief(req, res) {
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
   let data = null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/briefs?id=eq.${encodeURIComponent(id)}&select=data`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, signal: AbortSignal.timeout(4000) });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/briefs?id=eq.${encodeURIComponent(id)}&select=data`, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(4000) });
     const rows = await r.json();
     if (Array.isArray(rows) && rows[0]) data = rows[0].data;
   } catch (e) {}
@@ -176,7 +176,7 @@ export default async function handler(req, res) {
       while(true) {
         const r = await fetch(
           `${SUPABASE_URL}/rest/v1/apartments?select=sido,units&sido=not.is.null&limit=${limit}&offset=${offset}`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Range-Unit': 'items' } }
+          { headers: { apikey: SUPABASE_KEY, 'Range-Unit': 'items' } }
         );
         const data = await r.json();
         if (!Array.isArray(data) || data.length === 0) break;
@@ -201,7 +201,7 @@ export default async function handler(req, res) {
       while(true) {
         const r = await fetch(
           `${SUPABASE_URL}/rest/v1/apartments?select=sido,sigungu,units,lat,lng${sidoFilter}&limit=1000&offset=${offset2}`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+          { headers: { apikey: SUPABASE_KEY } }
         );
         const chunk = await r.json();
         if (!Array.isArray(chunk) || chunk.length === 0) break;
@@ -233,7 +233,7 @@ export default async function handler(req, res) {
       while(true) {
         const r = await fetch(
           `${SUPABASE_URL}/rest/v1/apartments?select=sido,sigungu,dong,units,lat,lng${sigunguFilter}&dong=not.is.null&limit=1000&offset=${offset3}`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+          { headers: { apikey: SUPABASE_KEY } }
         );
         const chunk = await r.json();
         if (!Array.isArray(chunk) || chunk.length === 0) break;
@@ -262,7 +262,7 @@ export default async function handler(req, res) {
       const filter = code ? `&sigungu=eq.${encodeURIComponent(code)}` : '';
       const r = await fetch(
         `${SUPABASE_URL}/rest/v1/apartments?select=kapt_code,name,addr,lat,lng,units,built_year,type${filter}&limit=500`,
-        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        { headers: { apikey: SUPABASE_KEY } }
       );
       const data = await r.json();
       return res.status(200).json(data);
@@ -282,7 +282,7 @@ export default async function handler(req, res) {
       // 1. Supabase 캐시 확인
       const cacheRes = await fetch(
         `${SUPABASE_URL}/rest/v1/apartments?kapt_code=eq.${code}&select=far,bcr,heat_name,use_date,sale_name&limit=1`,
-        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        { headers: { apikey: SUPABASE_KEY } }
       );
       const cacheData = await cacheRes.json();
       const cached = Array.isArray(cacheData) && cacheData[0];
@@ -379,7 +379,6 @@ export default async function handler(req, res) {
           method: 'PATCH',
           headers: {
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
             'Content-Type': 'application/json',
             Prefer: 'return=minimal',
           },

@@ -2,8 +2,8 @@
 // 실행: cd C:\Users\essoz\GitHub\guhaedo && node check_bjdcode.js
 
 const SUPABASE_URL = 'https://nqnbbccazjanjhktknyz.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xbmJiY2Nhemphbmpoa3Rrbnl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTA5NDQsImV4cCI6MjA5NTA2Njk0NH0.rT_hIwTJyBnCDGyudmJYvN44G67WgZ9-bSVCzShiRjI';
-const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+const SUPABASE_KEY = 'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
+const headers = { apikey: SUPABASE_KEY };
 
 async function main() {
   // 컬럼 존재 여부 + 값 채움 현황 확인

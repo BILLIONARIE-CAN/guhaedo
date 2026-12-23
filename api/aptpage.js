@@ -27,7 +27,7 @@ for (const a of APTS) {
 const BASE = 'https://a99.co.kr';
 const MAP = 'https://a99.co.kr';
 const SUPABASE_URL = 'https://nqnbbccazjanjhktknyz.supabase.co';
-const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xbmJiY2Nhemphbmpoa3Rrbnl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTA5NDQsImV4cCI6MjA5NTA2Njk0NH0.rT_hIwTJyBnCDGyudmJYvN44G67WgZ9-bSVCzShiRjI';
+const SUPABASE_ANON = 'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
 const AD_UNIT = 'DAN-VVNFKrpvthFpw6PS'; // 애드핏 광고단위(300x250, 하단)
 const AD_UNIT_SIDE = 'DAN-6hzBUhx1qcJKOIsS'; // 애드핏 광고단위(160x600, PC 우측 사이드)
 const AD_UNIT_SIDE_L = 'DAN-A9WnwICFDEl16jU1'; // 애드핏 광고단위(160x600, PC 좌측 사이드)
@@ -161,7 +161,7 @@ function wonMan(man){man=Math.round(Number(man)||0);if(man===0)return '-';var ne
 // apt_metrics 단건 조회 (렌더당 1회 — 페이지 CDN 1일 캐시라 부담 없음)
 async function fetchMetrics(code){
   try{
-    const r=await fetch(SUPABASE_URL+'/rest/v1/apt_metrics?kapt_code=eq.'+encodeURIComponent(code)+'&select=rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt',{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON},signal:AbortSignal.timeout(2500)});
+    const r=await fetch(SUPABASE_URL+'/rest/v1/apt_metrics?kapt_code=eq.'+encodeURIComponent(code)+'&select=rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt',{headers:{apikey:SUPABASE_ANON},signal:AbortSignal.timeout(2500)});
     if(!r.ok) return false;
     const rows=await r.json();
     if(!Array.isArray(rows)) return false;
@@ -402,13 +402,13 @@ function hubHtml(title, desc, canonical, body) {
 async function fetchOffice() {
   try {
     const r = await fetch(SUPABASE_URL + '/rest/v1/offices?select=*&is_primary=is.true&limit=1',
-      { headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON }, signal: AbortSignal.timeout(3000) });
+      { headers: { apikey: SUPABASE_ANON }, signal: AbortSignal.timeout(3000) });
     if (!r.ok) return null;
     const rows = await r.json();
     if (Array.isArray(rows) && rows.length) return rows[0];
     // 대표 지정이 없으면 가장 먼저 등록된 사무소를 쓴다
     const r2 = await fetch(SUPABASE_URL + '/rest/v1/offices?select=*&order=id.asc&limit=1',
-      { headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON }, signal: AbortSignal.timeout(3000) });
+      { headers: { apikey: SUPABASE_ANON }, signal: AbortSignal.timeout(3000) });
     if (!r2.ok) return null;
     const rows2 = await r2.json();
     return (Array.isArray(rows2) && rows2.length) ? rows2[0] : null;
@@ -529,7 +529,7 @@ async function rankQuery(filters, order, limit) {
   const run = async (sel) => {
     const q = ['select=' + sel, 'order=' + order, 'limit=' + limit].concat(filters).join('&');
     const r = await fetch(SUPABASE_URL + '/rest/v1/apt_metrics?' + q, {
-      headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON },
+      headers: { apikey: SUPABASE_ANON },
       signal: AbortSignal.timeout(4000)
     });
     return r;
@@ -884,7 +884,7 @@ async function aptSitemapXml() {
       for (let i = 0; i < WAVE; i++) {
         const off = (w * WAVE + i) * PAGE;
         reqs.push(fetch(SUPABASE_URL + '/rest/v1/apt_metrics?select=kapt_code&price_m=not.is.null&order=kapt_code&limit=' + PAGE + '&offset=' + off,
-          { headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON }, signal: AbortSignal.timeout(6000) })
+          { headers: { apikey: SUPABASE_ANON }, signal: AbortSignal.timeout(6000) })
           .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
       }
       const pages = await Promise.all(reqs);

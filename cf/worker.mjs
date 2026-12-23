@@ -58,7 +58,7 @@ async function warmStatus() {
   let html = '<p>아직 기록이 없습니다. 워밍이 한 번 돌면 여기에 나타납니다.</p>';
   try {
     const k = process.env.SUPABASE_KEY;
-    const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/briefs?id=eq.warm_status&select=data', { headers: { apikey: k, Authorization: 'Bearer ' + k }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/briefs?id=eq.warm_status&select=data', { headers: { apikey: k }, signal: AbortSignal.timeout(6000) });
     const d = (await r.json())[0]?.data;
     if (d && Array.isArray(d.lines)) {
       const hours = Math.floor((Date.now() - Date.parse(d.at)) / 3600000);
