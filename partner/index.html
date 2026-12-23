@@ -43,233 +43,332 @@
   .kv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:13.5px}
   .kv div{display:flex;justify-content:space-between;padding:5px 0}
   .kv span:first-child{color:var(--mut)}
+  .msg{white-space:pre-line}
+  .filebox{border:1.5px dashed #c9ced4;border-radius:10px;padding:12px;background:#fafafa;margin-top:6px}
+  .filebox.on{border-style:solid;border-color:var(--g);background:#f0fdf8}
+  .filebox input{border:0;padding:0;background:none;font-size:13px}
+  .docrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .sbtn{padding:7px 12px;border:1px solid var(--g2);color:var(--g2);background:#fff;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .btn.sub{background:#fff;color:var(--g2);border:1px solid var(--g2);margin-top:10px}
+  .addr{display:flex;gap:8px}.addr input{flex:1;min-width:0}
+  .state p{white-space:pre-line}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="brand"><h1>아구<span>구</span> 파트너스</h1><p>공인중개사 전용</p></div>
 
-  <div class="brand">
-    <h1>아구<span>구</span> 파트너스</h1>
-    <p>공인중개사 전용</p>
-  </div>
-
-  <div class="card" id="card">
-
-    <!-- 로그인 / 가입 -->
+  <div class="card">
     <div id="authBox">
-      <div class="tabs" role="tablist">
-        <button id="tabLogin"  role="tab" aria-selected="true"  onclick="showTab('login')">로그인</button>
-        <button id="tabSignup" role="tab" aria-selected="false" onclick="showTab('signup')">가입 신청</button>
+      <div class="tabs" role="tablist" id="tabs">
+        <button id="tabLogin" role="tab" aria-selected="true" type="button" onclick="showTab('login')">로그인</button>
+        <button id="tabSignup" role="tab" aria-selected="false" type="button" onclick="showTab('signup')">가입 신청</button>
       </div>
 
       <form id="loginForm" onsubmit="doLogin(event)">
-        <label for="li-email">이메일 (아이디) <span class="req">*</span></label>
-        <input id="li-email" type="email" autocomplete="username" required>
-        <label for="li-pw">비밀번호 <span class="req">*</span></label>
+        <label for="li-id">아이디</label>
+        <input id="li-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디 또는 이메일" required>
+        <label for="li-pw">비밀번호</label>
         <input id="li-pw" type="password" autocomplete="current-password" required>
         <button class="btn" type="submit" id="liBtn">로그인</button>
-        <button class="link" type="button" onclick="doReset()">비밀번호를 잊으셨나요?</button>
+        <button class="link" type="button" onclick="forgot()">아이디·비밀번호를 잊으셨나요?</button>
       </form>
 
-      <form id="signupForm" onsubmit="doSignup(event)" style="display:none">
-        <label for="su-email">이메일 (아이디) <span class="req">*</span></label>
-        <input id="su-email" type="email" autocomplete="username" required>
-        <div class="hint">비밀번호를 잊었을 때 이 주소로 재설정 메일이 갑니다.</div>
+      <form id="findForm" onsubmit="event.preventDefault();mail('recover')" style="display:none">
+        <label for="fi-email">가입한 이메일</label>
+        <input id="fi-email" type="email" autocomplete="email" required>
+        <div class="hint">비밀번호를 새로 정하는 메일을 보내드립니다. 아이디를 잊으셨으면 이메일과 비밀번호로 로그인하면 화면에 나옵니다.</div>
+        <button class="btn" type="submit">메일 받기</button>
+        <button class="link" type="button" onclick="showTab('login')">로그인으로</button>
+      </form>
 
-        <label for="su-pw">비밀번호 <span class="req">*</span></label>
-        <input id="su-pw" type="password" autocomplete="new-password" minlength="8" required>
-        <div class="hint">8자 이상</div>
+      <form id="newPwForm" onsubmit="saveNewPw(event)" style="display:none">
+        <label for="np">새 비밀번호 <span class="opt">(8자 이상)</span></label>
+        <input id="np" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" type="submit">새 비밀번호 저장</button>
+      </form>
 
-        <label for="su-name">성함 <span class="req">*</span></label>
-        <input id="su-name" type="text" autocomplete="name" required>
+      <div id="sentBox" style="display:none">
+        <div class="state"><div class="ico" aria-hidden="true">✉️</div><h2>메일을 확인해 주세요</h2><p><b id="sentTo"></b>
+으로 인증 메일을 보냈습니다.
+메일 속 버튼을 누르면 서류를 올리는 화면이 열립니다.</p></div>
+        <div class="hint" style="text-align:center">안 보이면 스팸함도 확인해 주세요. 이미 가입한 이메일이면 메일이 오지 않으니 로그인해 주세요.</div>
+        <button class="btn sub" type="button" onclick="mail('resend')">메일 다시 보내기</button>
+        <button class="link" type="button" onclick="showTab('login')">로그인으로</button>
+      </div>
 
+      <form id="signupForm" onsubmit="doSubmit(event)" style="display:none">
+        <div id="idPart">
+          <label for="su-id">아이디 <span class="req">*</span></label>
+          <div class="addr"><input id="su-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="영문 소문자·숫자 4~20자" aria-describedby="idMsg" required><button class="sbtn" type="button" onclick="checkId()">중복 확인</button></div>
+          <div class="hint" id="idMsg" role="status" aria-live="polite">나중에 바꿀 수 없습니다.</div>
+        </div>
+        <div id="acctPart">
+          <label for="su-pw">비밀번호 <span class="req">*</span> <span class="opt">(8자 이상)</span></label>
+          <input id="su-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <label for="su-email">이메일 <span class="req">*</span></label>
+          <input id="su-email" type="email" autocomplete="email" required>
+          <div class="hint">인증 메일을 받습니다. 비밀번호를 잊었을 때도 이 이메일로 찾습니다.</div>
+        </div>
+
+        <label for="su-name">대표 공인중개사 성함 <span class="req">*</span></label>
+        <input id="su-name" type="text" autocomplete="name" maxlength="50" required>
         <label for="su-phone">연락처 <span class="req">*</span></label>
-        <input id="su-phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" required>
-
+        <input id="su-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="041-000-0000" required>
+        <div class="hint">승인되면 지도에 이 번호가 보입니다.</div>
         <label for="su-office">사무소명 <span class="req">*</span></label>
-        <input id="su-office" type="text" placeholder="○○공인중개사사무소" required>
-
+        <input id="su-office" type="text" maxlength="80" placeholder="○○공인중개사사무소" required>
         <label for="su-reg">중개사무소 등록번호 <span class="req">*</span></label>
-        <input id="su-reg" type="text" placeholder="예: 41550-2024-00001" required>
-        <div class="hint">확인용입니다. 등록증에 적힌 번호를 그대로 적어주세요.</div>
+        <input id="su-reg" type="text" maxlength="50" placeholder="등록증에 적힌 번호 그대로" required>
 
-        <label for="su-addr">사무소 주소 <span class="opt">(선택)</span></label>
-        <input id="su-addr" type="text" autocomplete="street-address">
-
+        <label for="su-addr">사무소 주소 <span class="req">*</span></label>
+        <div class="addr"><input id="su-addr" type="text" maxlength="200" placeholder="주소 찾기를 눌러주세요" required><button class="sbtn" type="button" onclick="findAddr()">주소 찾기</button></div>
+        <input id="su-addr2" type="text" maxlength="100" placeholder="상세 주소 (동·층·호)" aria-label="상세 주소" style="margin-top:8px">
         <label for="su-biz">사업자등록번호 <span class="opt">(선택)</span></label>
-        <input id="su-biz" type="text" placeholder="000-00-00000">
+        <input id="su-biz" type="text" maxlength="30" placeholder="000-00-00000">
 
-        <div class="agree">
-          <div class="row">
-            <input type="checkbox" id="ag1">
-            <label for="ag1" style="margin:0;font-weight:500">
-              <b>[필수]</b> 개인정보 수집·이용 동의 ·
-              <a href="/privacy" target="_blank" rel="noopener">전문 보기</a><br>
-              <span class="hint">수집 항목: 이메일, 성함, 연락처, 사무소명, 중개사무소 등록번호, 사무소 주소, 사업자등록번호 ·
-              목적: 중개사 회원 확인 및 서비스 제공 · 보유: 회원 탈퇴 시까지. 동의를 거부하실 수 있으나 가입이 제한됩니다.</span>
-            </label>
-          </div>
-          <div class="row">
-            <input type="checkbox" id="ag2">
-            <label for="ag2" style="margin:0;font-weight:500">
-              <b>[선택]</b> 마케팅 정보 수신 동의
-              <span class="hint">서비스 소식·혜택 안내. 미동의해도 가입에 문제없습니다.</span>
-            </label>
-          </div>
+        <div class="hint" id="nextHint" style="margin-top:14px">서류 사진은 이메일 인증을 마친 뒤 다음 화면에서 올립니다. (중개사무소 개설등록증 필수, 사업자등록증 선택)</div>
+        <div id="filePart" style="display:none">
+          <label for="f-reg">중개사무소 개설등록증 <span class="req">*</span></label>
+          <div class="filebox"><input id="f-reg" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+          <label for="f-biz">사업자등록증 <span class="opt">(선택)</span></label>
+          <div class="filebox"><input id="f-biz" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+          <div class="hint">사진 또는 PDF. 주민등록번호 뒷자리가 보이면 가리고 찍어주세요. 서류는 본인과 담당자만 볼 수 있습니다.</div>
+        </div>
+
+        <div class="agree" id="agreePart">
+          <div class="row"><input type="checkbox" id="ag1">
+            <label for="ag1" style="margin:0;font-weight:500"><b>[필수]</b> 개인정보 수집·이용 동의 · <a href="/privacy" target="_blank" rel="noopener">전문 보기</a><br>
+              <span class="hint">항목: 아이디, 이메일, 성함, 연락처, 사무소명, 등록번호, 사무소 주소·위치, 사업자등록번호(선택), 개설등록증·사업자등록증(선택) 사본 · 목적: 중개사 확인 및 서비스 제공 · 보유: 회원 탈퇴 시까지. 거부하실 수 있으나 가입이 제한됩니다.</span></label></div>
+          <div class="row"><input type="checkbox" id="ag3">
+            <label for="ag3" style="margin:0;font-weight:500"><b>[필수]</b> 승인되면 사무소명·연락처·주소·위치가 아구구 지도에 공개되는 것에 동의합니다.</label></div>
+          <div class="row"><input type="checkbox" id="ag2">
+            <label for="ag2" style="margin:0;font-weight:500"><b>[선택]</b> 서비스 소식·혜택 안내 받기</label></div>
         </div>
 
         <button class="btn" type="submit" id="suBtn">가입 신청</button>
-        <div class="hint" style="text-align:center;margin-top:10px">
-          신청 후 등록번호 확인을 거쳐 승인됩니다.
-        </div>
+        <button class="btn sub" type="button" id="suCancel" style="display:none" onclick="load()">취소</button>
       </form>
-
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
     </div>
-
-    <!-- 로그인 후 -->
     <div id="stateBox" style="display:none"></div>
-
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
   </div>
 
   <div class="foot">
-    <a href="/">아구구 지도</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a> · <a href="/contact">문의</a><br>
-    © 2026 아구구
+    <a href="/">아구구 지도</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a><br>© 2026 아구구
   </div>
 </div>
 
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=a7a67059ffadc0b7c6e4318639cdedeb&libraries=services&autoload=false" async></script>
 <script>
-/* 아구구 파트너스 — 중개사 로그인·가입
-   · Supabase Auth 를 브라우저에서 직접 부른다 → Vercel 서버리스 함수를 안 쓴다(12개 한도 보호).
-   · 가입하면 DB 트리거(handle_new_broker)가 brokers 행을 status='pending' 으로 만든다.
-   · 아래 키는 공개용 anon 키다. index.html 에도 이미 들어있다. 비밀키가 아니다. */
-var SUPA_URL = 'https://nqnbbccazjanjhktknyz.supabase.co';
-var SUPA_KEY = 'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
-var AGREE_VERSION = '2026-11-27';   // privacy.html 시행일. 약관을 고치면 이 값도 올릴 것.
-
-var H = { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' };
+/* 아구구 파트너스 — 중개사 가입·로그인·서류 (규칙은 scripts/broker_accounts.sql)
+   · 로그인·저장은 전부 슈파베이스가 확인한다. 여기 키는 공개용이다.
+   · 신청 내용은 broker_accounts(비공개)에, 서류는 broker-docs(비공개 보관함)에 들어간다.
+   · 로그인 정보는 이 탭을 닫으면 사라진다. */
+var SUPA_URL='https://nqnbbccazjanjhktknyz.supabase.co', SUPA_KEY='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
+var AGREE_VERSION='2026-12-24';   // privacy.html 시행일. 방침을 고치면 같이 올릴 것.
+var STORE='agugu_partner', ses=null, app=null, addrPos=null, addrFor='';
+try{ ses=JSON.parse(sessionStorage.getItem(STORE)||'null'); }catch(e){}
 function el(id){ return document.getElementById(id); }
-function show(kind, text){ var m=el('msg'); m.className='msg '+kind; m.textContent=text; }
-function clearMsg(){ var m=el('msg'); m.className='msg'; m.textContent=''; }
+function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
+function show(kind,text){ var m=el('msg'); m.className='msg '+kind; m.textContent=text; if(kind==='err') m.scrollIntoView({block:'nearest'}); }
+function clearMsg(){ el('msg').className='msg'; el('msg').textContent=''; }
+function val(id){ return el(id).value.trim(); }
+function keep(j){
+  ses=j&&j.access_token?{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:(j.user&&j.user.id)||(ses&&ses.uid)}:null;
+  try{ ses?sessionStorage.setItem(STORE,JSON.stringify(ses)):sessionStorage.removeItem(STORE); }catch(e){}
+}
+function friendly(e){
+  var s=String((e&&e.message)||e||'');
+  if(/Invalid login credentials/i.test(s)) return '아이디 또는 비밀번호가 맞지 않습니다.';
+  if(/Database error saving/i.test(s)) return '가입하지 못했습니다. 아이디 중복 확인을 다시 눌러주세요.';
+  if(/Email not confirmed/i.test(s)) return '이메일 인증이 아직 안 됐습니다. 받은 메일의 버튼을 눌러주세요.';
+  if(/already registered|already been registered/i.test(s)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
+  if(/Password should|weak_password/i.test(s)) return '비밀번호가 너무 쉽습니다. 8자 이상으로 다르게 정해주세요.';
+  if(/not authorized|sending confirmation/i.test(s)) return '지금은 이 이메일로 가입할 수 없습니다. kurim4487@gmail.com 으로 알려주세요.';
+  if(/rate limit|too many|429/i.test(s)) return '요청이 많습니다. 잠시 후 다시 시도해 주세요.';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(s)) return '인터넷 연결을 확인해 주세요.';
+  if(/exceeded the maximum|too large|413/i.test(s)) return '파일이 너무 큽니다. 5MB 이하로 올려주세요.';
+  return s.slice(0,160)||'알 수 없는 오류가 발생했습니다.';
+}
+async function auth(path,body){
+  var r=await fetch(SUPA_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var j=await r.json().catch(function(){return {};});
+  if(!r.ok) throw new Error(j.msg||j.error_description||j.message||j.error_code||j.error||('오류 '+r.status));
+  return j;
+}
+async function call(path,opt){   // 로그인한 상태로 부르기 (만료 전에 연장)
+  if(!ses) throw new Error('로그인이 필요합니다.');
+  if(ses.exp-Date.now()<60000){ try{ keep(await auth('token?grant_type=refresh_token',{refresh_token:ses.rt})); }catch(e){ keep(null); load(); throw new Error('로그인이 만료됐습니다. 다시 로그인해 주세요.'); } }
+  opt=opt||{}; var h=Object.assign({apikey:SUPA_KEY,Authorization:'Bearer '+ses.at},opt.headers||{});
+  var r=await fetch(SUPA_URL+path,Object.assign({},opt,{headers:h}));
+  var t=await r.text(), j=null; try{ j=t?JSON.parse(t):null; }catch(e){}
+  if(!r.ok) throw new Error((j&&(j.message||j.msg||j.error))||('오류 '+r.status));
+  return j;
+}
+function rpc(fn,body){ return call('/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); }
 
 function showTab(which){
-  var login = which==='login';
-  el('tabLogin').setAttribute('aria-selected', login);
-  el('tabSignup').setAttribute('aria-selected', !login);
-  el('loginForm').style.display  = login ? '' : 'none';
-  el('signupForm').style.display = login ? 'none' : '';
-  clearMsg();
+  var login=which==='login';
+  el('tabLogin').setAttribute('aria-selected',login); el('tabSignup').setAttribute('aria-selected',!login);
+  el('loginForm').style.display=login?'':'none'; el('signupForm').style.display=login?'none':''; ['newPwForm','sentBox','findForm'].forEach(function(i){ el(i).style.display='none'; }); el('tabs').style.display=''; clearMsg();
 }
-
-function friendly(e){
-  var s = String(e || '');
-  if (/Invalid login credentials/i.test(s)) return '이메일 또는 비밀번호가 맞지 않습니다.';
-  if (/Email not confirmed/i.test(s))      return '이메일 인증이 아직 안 됐습니다. 받은 메일의 링크를 눌러주세요.';
-  if (/User already registered|already been registered/i.test(s)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
-  if (/Password should be/i.test(s))       return '비밀번호는 8자 이상이어야 합니다.';
-  if (/rate limit|too many/i.test(s))      return '잠시 후 다시 시도해 주세요.';
-  return s.slice(0, 160) || '알 수 없는 오류가 발생했습니다.';
+// 주소 찾기 → 지도 위치도 같이 구한다. 못 구하면 비워두고 담당자가 지도에서 찍는다.
+function findAddr(){
+  if(!(window.daum&&daum.Postcode)){ show('err','주소 찾기 창을 못 열었습니다. 주소를 직접 적어주세요.'); el('su-addr').focus(); return; }
+  new daum.Postcode({oncomplete:function(d){ var a=d.roadAddress||d.jibunAddress||d.address; el('su-addr').value=a; locate(a); el('su-addr2').focus(); }}).open();
 }
+function locate(a){
+  return new Promise(function(ok){
+    addrPos=null; addrFor=a; var done=false; function end(){ if(!done){ done=true; ok(); } } setTimeout(end,3000);
+    try{ kakao.maps.load(function(){ new kakao.maps.services.Geocoder().addressSearch(a,function(r,st){ if(st===kakao.maps.services.Status.OK&&r[0]&&addrFor===a) addrPos={lat:+r[0].y,lng:+r[0].x}; end(); }); }); }catch(e){ end(); }
+  });
+}
+// 서류 사진은 줄여서 올린다 (촬영 위치 같은 사진 속 숨은 정보도 이때 사라진다)
+function prepare(f){
+  return new Promise(function(ok,no){
+    if(f.type==='application/pdf'){ if(f.size>5242880) return no(new Error('PDF 는 5MB 이하로 올려주세요.')); return ok(f); }
+    var u=URL.createObjectURL(f), im=new Image();
+    im.onerror=function(){ URL.revokeObjectURL(u); no(new Error('사진을 열 수 없습니다. JPG 나 PNG 사진으로 올려주세요.')); };
+    im.onload=function(){
+      var k=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u);
+      c.toBlob(function(b){ b?ok(b):no(new Error('사진을 처리하지 못했습니다.')); },'image/jpeg',0.86);
+    };
+    im.src=u;
+  });
+}
+async function upload(kind,blob){
+  await call('/storage/v1/object/broker-docs/'+ses.uid+'/'+kind,{method:'POST',headers:{'Content-Type':blob.type,'x-upsert':'true','cache-control':'no-store'},body:blob});
+}
+['reg','biz'].forEach(function(k){ el('f-'+k).addEventListener('change',function(){ this.parentNode.classList.toggle('on',!!this.files.length); }); });
 
-async function doSignup(ev){
+// 아이디: 영문 소문자로 시작, 소문자·숫자 4~20자. 진짜 중복 검사는 저장할 때 DB 가 한 번 더 한다.
+async function pub(fn,body){ var r=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}); var j=await r.json().catch(function(){return null;}); if(!r.ok) throw new Error((j&&j.message)||('오류 '+r.status)); return j; }
+async function checkId(){
+  var v=el('su-id').value=val('su-id').toLowerCase(), m=el('idMsg'), r; m.style.color='';
+  try{ r=v?await pub('check_login_id',{p_id:v}):'bad'; }catch(e){ m.style.color='var(--red)'; m.textContent=friendly(e); return false; }
+  m.style.color=r==='ok'?'var(--g2)':'var(--red)';
+  m.textContent=r==='ok'?'쓸 수 있는 아이디입니다.':r==='used'?'이미 쓰는 아이디입니다. 다른 아이디를 적어주세요.':'영문 소문자로 시작해서 소문자·숫자 4~20자로 적어주세요.';
+  if(r!=='ok') el('su-id').focus(); return r==='ok';
+}
+el('su-id').addEventListener('input',function(){ el('idMsg').style.color=''; el('idMsg').textContent='나중에 바꿀 수 없습니다.'; });
+
+async function doSubmit(ev){
   ev.preventDefault(); clearMsg();
-  if (!el('ag1').checked){ show('err','[필수] 개인정보 수집·이용 동의가 필요합니다.'); return; }
-  var btn = el('suBtn'); btn.disabled = true; btn.textContent = '신청 중…';
+  var fresh=!ses, needFile=el('filePart').style.display!=='none', fr=el('f-reg').files[0], fb=el('f-biz').files[0];
+  if(needFile&&!fr){ show('err','중개사무소 개설등록증 사진을 올려주세요.'); return; }
+  if(el('agreePart').style.display!=='none'&&(!el('ag1').checked||!el('ag3').checked)){ show('err','[필수] 동의 두 가지를 확인해 주세요.'); return; }
+  var btn=el('suBtn'), was=btn.textContent; btn.disabled=true; btn.textContent='보내는 중…';
   try{
-    var r = await fetch(SUPA_URL + '/auth/v1/signup', {
-      method:'POST', headers:H,
-      body: JSON.stringify({
-        email: el('su-email').value.trim(),
-        password: el('su-pw').value,
-        data: {
-          signup_type: 'broker',          /* ← 트리거가 이것만 처리한다 */
-          name:        el('su-name').value.trim(),
-          phone:       el('su-phone').value.trim(),
-          office_name: el('su-office').value.trim(),
-          reg_no:      el('su-reg').value.trim(),
-          biz_no:      el('su-biz').value.trim(),
-          addr:        el('su-addr').value.trim(),
-          agree_version: AGREE_VERSION,
-          marketing_agreed: el('ag2').checked
-        }
-      })
-    });
-    var j = await r.json();
-    if (!r.ok || j.error || j.msg) throw new Error(j.msg || j.error_description || j.error || ('HTTP '+r.status));
-    show('ok', '가입 신청이 접수되었습니다.\n등록번호 확인 후 승인되면 알려드립니다.');
-    el('signupForm').reset();
-  }catch(e){ show('err', friendly(e.message)); }
-  finally{ btn.disabled=false; btn.textContent='가입 신청'; }
+    if(el('idPart').style.display!=='none'&&!await checkId()) return;
+    var br=fr&&needFile?await prepare(fr):null, bb=fb&&needFile?await prepare(fb):null;   // 사진이 잘못됐으면 가입 전에 알려준다
+    if(addrFor!==val('su-addr')) await locate(val('su-addr'));
+    var d={name:val('su-name'),phone:val('su-phone'),office_name:val('su-office'),reg_no:val('su-reg'),biz_no:val('su-biz'),addr:val('su-addr'),addr_detail:val('su-addr2'),
+      lat:addrPos&&addrPos.lat,lng:addrPos&&addrPos.lng,agree_version:AGREE_VERSION,marketing_agreed:el('ag2').checked};
+    if(el('idPart').style.display!=='none') d.login_id=val('su-id');
+    if(fresh){
+      var j=await auth('signup?redirect_to='+encodeURIComponent(BACK),{email:val('su-email'),password:el('su-pw').value,data:Object.assign({signup_type:'broker'},d)});
+      if(!j.access_token){ sent(val('su-email')); return; }
+      keep(j); el('su-pw').value='';
+    } else await rpc('save_my_application',{p:d});
+    var bad='';
+    try{ if(br) await upload('reg',br); if(bb) await upload('biz',bb); if(br||bb) await rpc('sync_broker_docs',{}); }catch(e){ bad='신청은 저장됐지만 서류가 안 올라갔습니다. 아래에서 다시 올려주세요.\n('+friendly(e)+')'; }
+    await load(); if(bad) show('err',bad);
+  }catch(e){ show('err',friendly(e)); }
+  finally{ btn.disabled=false; btn.textContent=was; }
 }
-
+// 메일로 인증·비밀번호 재설정 (메일은 슈파베이스가 보낸다)
+var BACK=location.origin+'/partner/', mailTo='';
+function sent(to){ mailTo=to; el('su-pw').value=''; el('signupForm').style.display='none'; el('tabs').style.display='none'; el('sentTo').textContent=to; el('sentBox').style.display=''; }
+function forgot(){ showTab('login'); el('tabs').style.display='none'; el('loginForm').style.display='none'; el('findForm').style.display=''; if(val('li-id').indexOf('@')>0) el('fi-email').value=val('li-id'); el('fi-email').focus(); }
+async function mail(kind){
+  var to=kind==='recover'?val('fi-email'):mailTo; clearMsg();
+  try{ await auth((kind==='recover'?'recover':'resend')+'?redirect_to='+encodeURIComponent(BACK),kind==='recover'?{email:to}:{type:'signup',email:to}); show('ok',(kind==='recover'?'가입된 이메일이면 비밀번호 재설정 메일이 갑니다.':'메일을 다시 보냈습니다.')+' 스팸함도 확인해 주세요.'); }
+  catch(e){ show('err',friendly(e)); }
+}
+async function saveNewPw(ev){
+  ev.preventDefault(); clearMsg();
+  try{ await call('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:el('np').value})}); el('np').value=''; el('newPwForm').style.display='none'; await load(); show('ok','새 비밀번호로 바꿨습니다.'); }
+  catch(e){ show('err',/different|same/i.test(e.message)?'지금과 다른 비밀번호를 넣어주세요.':friendly(e)); }
+}
+// 메일 속 버튼을 누르고 돌아온 경우: 주소 뒤에 붙어 온 로그인 표를 받고 주소에서 바로 지운다
+async function fromMail(){
+  var q=new URLSearchParams(location.hash.slice(1)); if(!q.get('access_token')&&!q.get('error')) return false;
+  history.replaceState(null,'',location.pathname);
+  if(q.get('error')){ keep(null); load(); show('err','메일 링크가 만료됐거나 이미 쓰였습니다. 로그인해 보시고, 안 되면 메일을 다시 받아주세요.'); return true; }
+  try{
+    var r=await fetch(SUPA_URL+'/auth/v1/user',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+q.get('access_token')}}), u=await r.json(); if(!r.ok||!u.id) throw new Error('메일 링크를 확인하지 못했습니다. 로그인해 주세요.');
+    keep({access_token:q.get('access_token'),refresh_token:q.get('refresh_token'),expires_in:+q.get('expires_in')||3600,user:u});
+    if(q.get('type')==='recovery'){ el('tabs').style.display='none'; el('loginForm').style.display='none'; el('newPwForm').style.display=''; el('np').focus(); }
+    else { await load(); if(app&&!app.doc_reg_at) show('ok','이메일 인증이 끝났습니다. 이제 서류를 올려주세요.'); }
+  }catch(e){ keep(null); load(); show('err',friendly(e)); }
+  return true;
+}
 async function doLogin(ev){
-  ev.preventDefault(); clearMsg();
-  var btn = el('liBtn'); btn.disabled = true; btn.textContent = '확인 중…';
+  ev.preventDefault(); clearMsg(); var btn=el('liBtn'); btn.disabled=true; btn.textContent='확인 중…';
   try{
-    var r = await fetch(SUPA_URL + '/auth/v1/token?grant_type=password', {
-      method:'POST', headers:H,
-      body: JSON.stringify({ email: el('li-email').value.trim(), password: el('li-pw').value })
-    });
-    var j = await r.json();
-    if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || j.error || '로그인 실패');
-    sessionStorage.setItem('agugu_partner_token', j.access_token);
-    await renderState(j.access_token, j.user && j.user.id);
-  }catch(e){ show('err', friendly(e.message)); }
+    var id=val('li-id'), pw=el('li-pw').value;
+    if(id.indexOf('@')<0){   // 아이디 → 비밀번호가 맞으면 DB 가 이메일을 알려준다
+      id=await pub('broker_login_email',{p_id:id.toLowerCase(),p_pw:pw});
+      if(id==='LOCK') throw new Error('비밀번호를 여러 번 틀렸습니다. 15분 뒤에 다시 해주세요.');
+      if(!id) throw new Error('Invalid login credentials');
+    }
+    keep(await auth('token?grant_type=password',{email:id,password:pw})); el('li-pw').value=''; await load();
+  }
+  catch(e){ show('err',friendly(e)); }
   finally{ btn.disabled=false; btn.textContent='로그인'; }
 }
-
-async function doReset(){
-  var email = el('li-email').value.trim();
-  if (!email){ show('err','비밀번호를 재설정할 이메일을 먼저 적어주세요.'); el('li-email').focus(); return; }
-  clearMsg();
-  try{
-    await fetch(SUPA_URL + '/auth/v1/recover', { method:'POST', headers:H, body: JSON.stringify({ email: email }) });
-    show('ok', email + ' 으로 재설정 메일을 보냈습니다. 받은편지함(스팸함도)을 확인해 주세요.');
-  }catch(e){ show('err','메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.'); }
+function openForm(a){   // 로그인한 사람이 신청서를 쓰거나 고칠 때
+  el('stateBox').style.display='none'; el('authBox').style.display=''; el('tabs').style.display='none'; el('loginForm').style.display='none'; el('signupForm').style.display=''; clearMsg();
+  el('acctPart').style.display='none'; el('idPart').style.display=a&&a.login_id?'none':''; el('su-id').required=!(a&&a.login_id); ['su-email','su-pw'].forEach(function(i){ el(i).required=false; });
+  el('nextHint').style.display='none'; el('filePart').style.display=a?'none':''; el('agreePart').style.display=a?'none':''; el('suCancel').style.display=a?'':'none'; el('suBtn').textContent=a?'저장':'중개사 가입 신청';
+  if(a){ el('su-name').value=a.name; el('su-phone').value=a.phone; el('su-office').value=a.office_name; el('su-reg').value=a.reg_no; el('su-biz').value=a.biz_no; el('su-addr').value=a.addr; el('su-addr2').value=a.addr_detail; el('ag2').checked=a.marketing_agreed; addrFor=a.addr; addrPos=a.lat?{lat:a.lat,lng:a.lng}:null; }
 }
-
-async function renderState(token, uid){
-  var hdr = { 'apikey':SUPA_KEY, 'Authorization':'Bearer '+token };
-  var rows = [];
-  try{
-    var r = await fetch(SUPA_URL + '/rest/v1/brokers?select=*&user_id=eq.' + encodeURIComponent(uid), {headers:hdr});
-    rows = await r.json();
-  }catch(e){}
-  var b = Array.isArray(rows) && rows[0];
-  el('authBox').style.display = 'none';
-  var box = el('stateBox'); box.style.display = '';
-
-  if (!b){
-    box.innerHTML = '<div class="state"><div class="ico">❓</div><h2>중개사 정보를 찾을 수 없습니다</h2>'
-      + '<p>가입 신청이 정상 처리되지 않았을 수 있습니다. 문의해 주세요.</p></div>'
-      + '<button class="btn" onclick="logout()">로그아웃</button>';
-    return;
-  }
-  var esc = function(s){ return String(s==null?'':s).replace(/[<>&"]/g, function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); };
-  var info = '<div class="kv">'
-    + '<div><span>성함</span><b>'+esc(b.name)+'</b></div>'
-    + '<div><span>사무소</span><b>'+esc(b.office_name)+'</b></div>'
-    + '<div><span>등록번호</span><b>'+esc(b.reg_no)+'</b></div>'
-    + '<div><span>이메일</span><b>'+esc(b.email)+'</b></div>'
-    + '</div>';
-
-  if (b.status === 'pending'){
-    box.innerHTML = '<div class="state"><div class="ico">⏳</div><h2>승인 대기 중입니다</h2>'
-      + '<p>등록번호 확인 후 승인됩니다.<br>승인되면 담당 단지를 설정할 수 있습니다.</p></div>'
-      + info + '<button class="btn" onclick="logout()">로그아웃</button>';
-  } else if (b.status === 'rejected'){
-    box.innerHTML = '<div class="state"><div class="ico">⚠️</div><h2>가입이 반려되었습니다</h2>'
-      + '<p>'+ esc(b.reject_memo || '사유가 기재되지 않았습니다. 문의해 주세요.') +'</p></div>'
-      + info + '<button class="btn" onclick="logout()">로그아웃</button>';
-  } else {
-    box.innerHTML = '<div class="state"><div class="ico">✅</div><h2>'+esc(b.name)+' 중개사님</h2>'
-      + '<p>승인된 계정입니다.</p></div>' + info
-      + '<div class="hint" style="margin-top:16px;text-align:center">담당 단지·집내놓기 문의 화면은 준비 중입니다.</div>'
-      + '<button class="btn" onclick="logout()">로그아웃</button>';
-  }
+async function load(){
+  if(!ses){ el('authBox').style.display=''; el('tabs').style.display=''; el('stateBox').style.display='none'; el('acctPart').style.display=''; el('idPart').style.display=''; el('su-id').required=true; el('filePart').style.display='none'; el('nextHint').style.display=''; el('agreePart').style.display=''; el('suCancel').style.display='none'; el('suBtn').textContent='가입 신청'; ['su-email','su-pw'].forEach(function(i){ el(i).required=true; }); showTab('login'); return; }
+  clearMsg(); var rows;
+  try{ rows=await call('/rest/v1/broker_accounts?select=*&user_id=eq.'+encodeURIComponent(ses.uid)); }catch(e){ show('err',friendly(e)); return; }
+  app=rows&&rows[0]; if(!app){ openForm(null); return; }
+  el('authBox').style.display='none'; var box=el('stateBox'), a=app, st=a.status; box.style.display='';
+  var head=st==='approved'?['✅',esc(a.name)+' 중개사님','승인된 계정입니다.']:st==='rejected'?['⚠️','신청을 다시 확인해 주세요',esc(a.reject_memo||'')]:['⏳','확인 중입니다',a.doc_reg_at?'담당자가 서류를 확인하고 있습니다.\n승인되면 이 화면에 바로 보입니다.':'아직 개설등록증이 없습니다.\n아래에서 올려주셔야 확인이 시작됩니다.'];
+  function row(k,v){ return v?'<div><span>'+k+'</span><b style="text-align:right">'+esc(v)+'</b></div>':''; }
+  function doc(k,n,at){ return '<div class="docrow"><span>'+n+'<br><span class="hint">'+(at?'올림 '+new Date(at).toLocaleDateString('ko-KR'):'아직 없음')+'</span></span>'+(st==='approved'?'':'<button class="sbtn" type="button" onclick="pick(\''+k+'\')">'+(at?'다시 올리기':'올리기')+'</button>')+'</div>'; }
+  box.innerHTML='<div class="state"><div class="ico" aria-hidden="true">'+head[0]+'</div><h2>'+head[1]+'</h2><p>'+head[2]+'</p></div>'
+    +(st==='approved'?'<button class="btn" type="button" onclick="openTools()">매물 안내서·공문서 도구 열기</button>':'')
+    +'<div class="kv">'+row('아이디',a.login_id)+row('사무소',a.office_name)+row('연락처',a.phone)+row('등록번호',a.reg_no)+row('주소',(a.addr+' '+a.addr_detail).trim())+row('이메일',a.email)+'</div>'
+    +'<div style="margin-top:12px">'+doc('reg','중개사무소 개설등록증',a.doc_reg_at)+doc('biz','사업자등록증 (선택)',a.doc_biz_at)+'</div>'
+    +(st==='approved'?'<div class="hint" style="margin-top:10px">내용이 바뀌면 kurim4487@gmail.com 으로 알려주세요.</div>':'<button class="btn sub" type="button" onclick="openForm(app)">'+(st==='rejected'?'고쳐서 다시 신청':'신청 내용 고치기')+'</button>')
+    +'<button class="btn sub" type="button" onclick="logout()">로그아웃</button><button class="link" type="button" style="color:var(--mut)" onclick="quit()">회원 탈퇴</button>'
+    +'<input type="file" id="f-one" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>';
 }
-
-function logout(){ sessionStorage.removeItem('agugu_partner_token'); location.reload(); }
+function pick(kind){
+  var f=el('f-one'); f.value=''; f.onchange=async function(){
+    if(!f.files[0]) return; show('ok','올리는 중…');
+    try{ await upload(kind,await prepare(f.files[0])); await rpc('sync_broker_docs',{});
+      if(app.status==='rejected') await rpc('save_my_application',{p:app});   // 거절됐던 신청은 서류를 다시 올리면 다시 확인 대기로
+      await load(); show('ok','서류를 올렸습니다.'); }catch(e){ show('err',friendly(e)); }
+  }; f.click();
+}
+function openTools(){
+  try{ localStorage.setItem('proUser',JSON.stringify({name:app.name,office:app.office_name,tel:app.phone,email:app.email,addr:(app.addr+' '+app.addr_detail).trim()})); }catch(e){}
+  location.href='/#pro';
+}
+function logout(){
+  if(ses) fetch(SUPA_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+ses.at}}).catch(function(){});
+  keep(null); try{ localStorage.removeItem('proUser'); }catch(e){} app=null; el('signupForm').reset(); load();
+}
+async function quit(){
+  if(!confirm('탈퇴하면 신청 내용과 서류가 모두 지워지고 지도에서도 내려갑니다. 되돌릴 수 없습니다. 탈퇴할까요?')) return;
+  show('ok','처리 중…');
+  try{
+    await call('/storage/v1/object/broker-docs',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[ses.uid+'/reg',ses.uid+'/biz']})});
+    await rpc('delete_my_broker_account',{}); logout(); show('ok','탈퇴가 끝났습니다. 그동안 감사했습니다.');
+  }catch(e){ show('err',friendly(e)); }
+}
+fromMail().then(function(done){ if(done) return; if(location.hash==='#signup') showTab('signup'); if(ses) load(); });
 </script>
 </body>
 </html>

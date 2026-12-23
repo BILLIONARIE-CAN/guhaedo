@@ -1,0 +1,6 @@
+/* 아구구 매니저 공통 모양 — 각지고 딱딱하게 (사장님 요청 2026-12-24)
+   모든 매니저 화면이 이 파일을 함께 쓴다. 둥근 모서리·그림자를 다시 넣고 싶으면 아래 한 줄만 지우면 된다. */
+*,*::before,*::after{border-radius:0!important;box-shadow:none!important}
+button,.btn,.b,select,input,textarea{letter-spacing:0;transition:none!important}
+table th{border-top:1px solid currentColor}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #15803d;outline-offset:-1px}

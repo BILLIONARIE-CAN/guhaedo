@@ -34,7 +34,7 @@
     return refreshing;
   }
   function fresh() { return !ses ? Promise.resolve(false) : (ses.exp - Date.now() < 60000 ? refresh() : Promise.resolve(true)); }
-  function mine(u) { return u.indexOf(URL_ + '/rest/v1/') === 0 || u.indexOf('/api/diag') === 0; }
+  function mine(u) { return u.indexOf(URL_ + '/rest/v1/') === 0 || u.indexOf(URL_ + '/storage/v1/') === 0 || u.indexOf('/api/diag') === 0; }
   // 이 화면에서 DB 를 부를 때마다 로그인 표를 자동으로 붙인다
   window.fetch = function (input, opt) {
     if (typeof input !== 'string' || !mine(input) || !ses) return rawFetch(input, opt);
@@ -52,10 +52,10 @@
   function show(msg) {
     if (!box) {
       box = document.createElement('div');
-      box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483000;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-family:-apple-system,"Malgun Gothic",sans-serif');
+      box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483000;background:#e9ecf0;display:flex;align-items:center;justify-content:center;font-family:-apple-system,"Malgun Gothic",sans-serif');
       var I = 'display:block;width:100%;box-sizing:border-box;padding:12px;margin:0 0 10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;color:#111;background:#fff';
-      box.innerHTML = '<form style="width:320px;max-width:90vw;background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 8px 30px rgba(0,0,0,.1)">'
-        + '<div style="font-size:20px;font-weight:800;color:#111;margin-bottom:4px">아구구 매니저</div><div style="font-size:13px;color:#555;margin-bottom:18px">매니저 전용 화면입니다</div>'
+      box.innerHTML = '<form style="width:340px;max-width:92vw;background:#fff;border:1px solid #6b7280;border-top:5px solid #1f2937;padding:26px 24px">'
+        + '<div style="font-size:20px;font-weight:800;color:#111;margin-bottom:4px;text-align:center">아구구 매니저</div><div style="font-size:13px;color:#555;margin-bottom:18px;text-align:center">매니저 전용 화면입니다</div>'
         + '<label for="mgr-em" style="font-size:12px;color:#555">이메일</label><input id="mgr-em" type="email" autocomplete="username" required style="' + I + '">'
         + '<label for="mgr-pw" style="font-size:12px;color:#555">비밀번호</label><input id="mgr-pw" type="password" autocomplete="current-password" required style="' + I + '">'
         + '<button type="submit" style="width:100%;padding:13px;border:0;border-radius:8px;background:#15803d;color:#fff;font-size:15px;font-weight:700;cursor:pointer">로그인</button>'

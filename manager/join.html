@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아구구 매니저 — 가입 승인</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#e9ecf0;color:#111827;font-size:14px;line-height:1.6}
+  #app{display:none;max-width:1100px;margin:0 auto;padding:20px;gap:12px;grid-template-columns:300px 1fr;align-items:start}
+  .card{background:#fff;border:1px solid #9ca3af;border-radius:12px;padding:16px}
+  .f{display:flex;gap:0;margin-bottom:12px}
+  .f button{flex:1;padding:9px 4px;margin-left:-1px;border:1px solid #6b7280;background:#fff;border-radius:8px;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer;font-family:inherit}
+  .f button.on{background:#1f2937;color:#fff}
+  .it{display:block;width:100%;text-align:left;border:1px solid #9ca3af;background:#fff;border-radius:10px;padding:11px 12px;margin-bottom:-1px;cursor:pointer;font-family:inherit;font-size:14px;color:#1a1a1a}
+  .it.on{border-left:5px solid #15803d;background:#f1f3f6}
+  .it small,.mut{color:#5b6470;font-size:12.5px}
+  h2{font-size:17px;margin:-16px -16px 0;padding:11px 16px;background:#1f2937;color:#fff}h3{font-size:14px;margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid #1f2937}
+  .kv{display:grid;grid-template-columns:110px 1fr;font-size:14px;border-top:1px solid #9ca3af;margin-top:16px}.kv>*{padding:7px 10px;border-bottom:1px solid #d1d5db;font-weight:400}.kv span{color:#374151;background:#f1f3f6;border-right:1px solid #d1d5db}.kv b{word-break:break-all;font-weight:600}
+  .b{padding:10px 14px;border-radius:8px;border:1px solid #6b7280;background:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:#1f2937}
+  .b.g{background:#15803d;border-color:#15803d;color:#fff}.b.r{border-color:#dc2626;color:#b91c1c}
+  .b:disabled{opacity:.5;cursor:default}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .docs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.doc{border:1px solid #9ca3af;border-radius:10px;padding:10px;min-height:90px}
+  .doc img{width:100%;max-height:340px;object-fit:contain;background:#f8fafc;border-radius:6px;cursor:zoom-in;display:block;margin-top:6px}
+  #map{width:100%;height:340px;border:1px solid #6b7280;background:#eef1f4}
+  input[type=text],textarea{width:100%;padding:10px;border:1px solid #6b7280;border-radius:8px;font-size:14px;font-family:inherit}
+  .warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:9px 12px;font-size:13px;margin:10px 0}
+  #say{position:sticky;bottom:10px;margin-top:14px;padding:10px 14px;border-radius:8px;font-weight:700;display:none}
+  @media(max-width:800px){#app{grid-template-columns:1fr!important}.docs{grid-template-columns:1fr}}
+</style>
+<script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=a7a67059ffadc0b7c6e4318639cdedeb&libraries=services&autoload=false"></script>
+<link rel="stylesheet" href="/manager/mgr.css">
+</head>
+<body>
+<div id="app">
+  <div class="card">
+    <div class="f" id="fil"><button data-s="pending" class="on">대기</button><button data-s="approved">승인</button><button data-s="rejected">거절</button></div>
+    <div id="list"></div>
+    <div class="mut" style="margin-top:12px">가입 주소: <a href="/partner/" target="_blank" style="color:#15803d">a99.co.kr/partner/</a></div>
+  </div>
+  <div class="card" id="view"><div class="mut">왼쪽에서 신청한 중개사를 고르세요.</div></div>
+</div>
+<script src="/manager/mgr.js"></script>
+<script>
+var U='https://nqnbbccazjanjhktknyz.supabase.co', H={apikey:'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_','Content-Type':'application/json'};
+var rows=[], fil='pending', cur=null, pos=null, map=null, pin=null, op='', urls=[];
+function ge(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
+async function api(p,o){ var r=await fetch(U+p,Object.assign({headers:H},o||{})); var t=await r.text(),j=null; try{j=t?JSON.parse(t):null;}catch(e){} if(!r.ok) throw new Error((j&&j.message)||('서버 오류 '+r.status)); return j; }
+function rpc(f,b){ return api('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(b)}); }
+function say(ok,t){ var s=ge('say'); if(!s) return; s.style.display='block'; s.style.background=ok?'#dcfce7':'#fee2e2'; s.style.color=ok?'#166534':'#991b1b'; s.textContent=t; }
+MGR.start(function(){ ge('app').style.display='grid'; reload(); });
+document.querySelectorAll('#fil button').forEach(function(b){ b.onclick=function(){ fil=b.dataset.s; draw(); }; });
+
+async function reload(pick){
+  try{
+    var g=await Promise.all([api('/rest/v1/broker_accounts?select=*,brokers(lat,lng,active)&order=created_at.desc'),api('/rest/v1/offices?select=reg_no&is_primary=is.true')]);
+    rows=g[0]; op=(g[1][0]&&g[1][0].reg_no)||'';
+  }catch(e){ ge('list').textContent=e.message; return; }
+  try{ if(window.parent!==window) window.parent.postMessage({agugu:'join',n:rows.filter(function(r){return r.status==='pending'&&r.doc_reg_at;}).length},location.origin); }catch(e){}
+  if(pick){ var r=rows.find(function(x){return x.user_id===pick;}); if(r) fil=r.status; }
+  draw(); if(pick) open_(pick);
+}
+function draw(){
+  var N={pending:'대기',approved:'승인',rejected:'거절'};
+  document.querySelectorAll('#fil button').forEach(function(b){ b.classList.toggle('on',b.dataset.s===fil); b.textContent=N[b.dataset.s]+' '+rows.filter(function(r){return r.status===b.dataset.s;}).length; });
+  var l=rows.filter(function(r){return r.status===fil;});
+  ge('list').innerHTML=l.length?l.map(function(r){ return '<button class="it'+(cur&&cur.user_id===r.user_id?' on':'')+'" data-u="'+r.user_id+'"><b>'+esc(r.office_name||'(이름 없음)')+'</b>'+(op&&op===r.reg_no?' ⭐':'')+'<br><small>'+esc(r.name)+' · '+new Date(r.created_at).toLocaleDateString('ko-KR')+(r.doc_reg_at?'':' · 서류 기다리는 중')+'</small></button>'; }).join(''):'<div class="mut" style="padding:14px 0">없습니다.</div>';
+  document.querySelectorAll('.it').forEach(function(b){ b.onclick=function(){ open_(b.dataset.u); }; });
+}
+function open_(u){
+  var r=cur=rows.find(function(x){return x.user_id===u;}); if(!r) return; draw();
+  urls.forEach(function(x){URL.revokeObjectURL(x);}); urls=[];
+  var b=r.brokers||null, ap=r.status==='approved', la=ap&&b?b.lat:r.lat, ln=ap&&b?b.lng:r.lng; pos=la&&ln?{lat:la,lng:ln}:null; map=pin=null;
+  ge('view').innerHTML='<h2>'+esc(r.office_name)+'</h2>'
+    +(r.status==='rejected'?'<div class="warn">거절 사유: '+esc(r.reject_memo)+'</div>':'')
+    +'<div class="kv"><span>아이디</span><b>'+(esc(r.login_id)||'-')+'</b><span>대표</span><b>'+esc(r.name)+'</b><span>연락처</span><b>'+esc(r.phone)+'</b><span>등록번호</span><b>'+esc(r.reg_no)+'</b><span>사업자번호</span><b>'+(esc(r.biz_no)||'-')+'</b><span>주소</span><b>'+esc(r.addr+' '+r.addr_detail)+'</b><span>이메일</span><b>'+esc(r.email)+'</b></div>'
+    +'<div class="row" style="margin-top:10px"><a class="b" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.vworld.kr/dtld/broker/dtld_list_s001.do">국가 중개업 조회에서 등록번호 확인 ↗</a></div>'
+    +'<h3>서류</h3><div class="docs"><div class="doc" id="d-reg"><b>중개사무소 개설등록증</b></div><div class="doc" id="d-biz"><b>사업자등록증</b></div></div>'
+    +'<h3>지도 위치</h3><div class="mut" id="posmsg">지도를 누르거나 핀을 끌어서 옮기세요.</div>'
+    +'<div class="row" style="margin:6px 0"><input type="text" id="q" style="flex:1;min-width:180px" value="'+esc(r.addr)+'" aria-label="주소로 위치 찾기"><button class="b" id="bq">주소로 찾기</button></div><div id="map"></div>'
+    +'<label class="row" style="margin-top:12px"><input type="checkbox" id="showit" '+(!ap||(b&&b.active)?'checked':'')+'> 아구구 지도에 보이기</label>'
+    +'<div class="row" style="margin-top:14px"><button class="b g" id="bok">'+(ap?'위치 저장':'승인')+'</button>'
+    +(r.status==='rejected'?'':'<button class="b r" id="bno">'+(ap?'승인 취소':'거절')+'</button>')
+    +(ap?'<button class="b" id="bop">'+(op&&op===r.reg_no?'⭐ 운영 사무소에서 내리기':'운영 사무소로 정하기 (소개·문의에 표시)')+'</button>':'')+'</div><div id="say" role="status"></div>';
+  ge('bok').onclick=function(){ act(this,function(){ return rpc('manager_approve_broker',{p_user:r.user_id,p_lat:pos&&pos.lat,p_lng:pos&&pos.lng,p_show:ge('showit').checked}); },ap?'저장했습니다.':'승인했습니다.',!ap&&!r.doc_reg_at?'개설등록증이 아직 없습니다. 그래도 승인할까요?':''); };
+  if(ge('bno')) ge('bno').onclick=function(){ var m=prompt('중개사에게 보일 사유를 적어주세요.',''); if(m===null) return; if(!m.trim()){ say(false,'사유를 적어주세요.'); return; } act(this,function(){ return rpc('manager_reject_broker',{p_user:r.user_id,p_memo:m}); },'처리했습니다.'); };
+  if(ge('bop')) ge('bop').onclick=function(){ var on=!(op&&op===r.reg_no); act(this,function(){ return rpc('manager_set_operator',{p_user:r.user_id,p_on:on}); },on?'소개·문의 페이지에 표시됩니다.':'내렸습니다.',on?'이 사무소의 상호·대표·전화·주소·이메일·등록번호가 소개·문의 페이지에 공개됩니다. 계속할까요?':''); };
+  ge('bq').onclick=function(){ find(ge('q').value.trim(),true); }; ge('q').onkeydown=function(e){ if(e.key==='Enter') ge('bq').click(); };
+  doc(r,'reg',r.doc_reg_at); doc(r,'biz',r.doc_biz_at); drawMap(r);
+}
+async function act(btn,fn,done,ask){
+  if(ask&&!confirm(ask)) return; btn.disabled=true; var u=cur.user_id;
+  try{ await fn(); await reload(u); say(true,done); }catch(e){ btn.disabled=false; say(false,e.message); }
+}
+// 서류는 비공개 보관함에 있어서, 매니저 로그인으로만 불러와 이 화면에서만 보여준다
+async function doc(r,k,at){
+  var box=ge('d-'+k), u=r.user_id; if(!at){ box.insertAdjacentHTML('beforeend','<div class="mut">없음</div>'); return; }
+  try{
+    var res=await fetch(U+'/storage/v1/object/authenticated/broker-docs/'+u+'/'+k+'?t='+Date.now(),{headers:{apikey:H.apikey}}); if(!res.ok) throw new Error('불러오기 실패 ('+res.status+')');
+    var ty=(res.headers.get('content-type')||'').split(';')[0], pdf=ty==='application/pdf'; if(!pdf&&['image/jpeg','image/png','image/webp'].indexOf(ty)<0) throw new Error('알 수 없는 파일입니다');
+    var url=URL.createObjectURL(new Blob([await res.arrayBuffer()],{type:ty})); if(!cur||cur.user_id!==u){ URL.revokeObjectURL(url); return; } urls.push(url);
+    var h=document.createElement(pdf?'button':'img'); if(pdf){ h.className='b'; h.textContent='PDF 열기'; h.style.marginTop='8px'; }else{ h.src=url; h.alt=k==='reg'?'개설등록증':'사업자등록증'; h.title='누르면 크게'; }
+    h.onclick=function(){ window.open(url,'_blank'); }; box.appendChild(document.createElement('br')); box.appendChild(h);
+    var d=document.createElement('button'); d.className='b r'; d.style.cssText='padding:5px 10px;font-size:12px;margin-top:8px'; d.textContent='서류 지우기';
+    d.onclick=function(){ act(d,async function(){ await api('/storage/v1/object/broker-docs',{method:'DELETE',body:JSON.stringify({prefixes:[u+'/'+k]})}); await rpc('sync_broker_docs',{p_user:u}); },'서류를 지웠습니다.','이 서류를 완전히 지울까요? 되돌릴 수 없습니다.'); };
+    box.appendChild(document.createElement('br')); box.appendChild(d);
+  }catch(e){ box.insertAdjacentHTML('beforeend','<div class="mut">'+esc(e.message)+'</div>'); }
+}
+function setPos(la,ln,move){ pos={lat:la,lng:ln}; if(!map) return; var p=new kakao.maps.LatLng(la,ln); if(!pin){ pin=new kakao.maps.Marker({map:map,position:p,draggable:true}); kakao.maps.event.addListener(pin,'dragend',function(){ var q=pin.getPosition(); pos={lat:q.getLat(),lng:q.getLng()}; ge('posmsg').textContent='위치를 옮겼습니다. 아래 버튼을 눌러야 저장됩니다.'; }); } else pin.setPosition(p); if(move) map.setCenter(p); }
+function drawMap(r){
+  try{ kakao.maps.load(function(){
+    if(cur!==r) return; map=new kakao.maps.Map(ge('map'),{center:new kakao.maps.LatLng(pos?pos.lat:36.79,pos?pos.lng:127.0),level:pos?3:8});
+    kakao.maps.event.addListener(map,'click',function(e){ setPos(e.latLng.getLat(),e.latLng.getLng()); ge('posmsg').textContent='위치를 옮겼습니다. 아래 버튼을 눌러야 저장됩니다.'; });
+    if(pos) setPos(pos.lat,pos.lng); else find(r.addr,false);
+  }); }catch(e){ ge('posmsg').textContent='지도를 불러오지 못했습니다. 새로고침 해주세요.'; }
+}
+function find(a,typed){
+  if(!a||!map) return;
+  new kakao.maps.services.Geocoder().addressSearch(a,function(x,st){
+    if(st===kakao.maps.services.Status.OK&&x[0]){ setPos(+x[0].y,+x[0].x,true); map.setLevel(3); ge('posmsg').textContent='주소로 찾은 위치입니다. 다르면 핀을 옮기세요.'; }
+    else ge('posmsg').textContent='이 주소로 위치를 못 찾았습니다. 지도를 눌러 정해주세요.';
+  });
+}
+</script>
+</body>
+</html>

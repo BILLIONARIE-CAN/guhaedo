@@ -6,73 +6,74 @@
 <title>아구구 관리자</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Apple SD Gothic Neo',sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh}
-.header{background:#1a1f2e;border-bottom:1px solid #2d3748;padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
-.logo{font-size:20px;font-weight:900;color:#48bb78}
-.login-wrap{max-width:340px;margin:80px auto;padding:32px;background:#1a1f2e;border-radius:12px;border:1px solid #2d3748}
+body{font-family:'Apple SD Gothic Neo',sans-serif;background:#e9ecf0;color:#111827;min-height:100vh}
+.header{background:#fff;border-bottom:1px solid #9ca3af;padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.logo{font-size:20px;font-weight:900;color:#15803d}
+.login-wrap{max-width:340px;margin:80px auto;padding:32px;background:#fff;border-radius:12px;border:1px solid #9ca3af}
 .container{max-width:1100px;margin:0 auto;padding:24px}
-.card{background:#1a1f2e;border-radius:12px;border:1px solid #2d3748;padding:24px;margin-bottom:20px}
-.card-title{font-size:15px;font-weight:700;margin-bottom:18px;color:#fff;display:flex;align-items:center;gap:8px}
+.card{background:#fff;border-radius:12px;border:1px solid #9ca3af;padding:24px;margin-bottom:20px}
+.card-title{font-size:15px;font-weight:700;margin-bottom:18px;color:#111827;display:flex;align-items:center;gap:8px}
 .field{margin-bottom:14px}
-.field label{display:block;font-size:11px;color:#a0aec0;font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
-.input,.sel{width:100%;padding:9px 12px;background:#2d3748;border:1px solid #4a5568;border-radius:7px;color:#fff;font-size:13px;outline:none;transition:border .2s}
-.input:focus,.sel:focus{border-color:#48bb78}
+.field label{display:block;font-size:11px;color:#4b5563;font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.input,.sel{width:100%;padding:9px 12px;background:#fff;border:1px solid #6b7280;border-radius:7px;color:#111827;font-size:13px;outline:none;transition:border .2s}
+.input:focus,.sel:focus{border-color:#15803d}
 .sel{cursor:pointer;-webkit-appearance:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .btn{padding:9px 18px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
-.btn-green{background:#48bb78;color:#fff}.btn-green:hover{background:#38a169}
-.btn-blue{background:#3182ce;color:#fff}.btn-blue:hover{background:#2b6cb0}
-.btn-red{background:#e53e3e;color:#fff}.btn-red:hover{background:#c53030}
-.btn-gray{background:#4a5568;color:#fff}.btn-gray:hover{background:#2d3748}
+.btn-green{background:#15803d;color:#fff}.btn-green:hover{background:#166534}
+.btn-blue{background:#1d4ed8;color:#fff}.btn-blue:hover{background:#1e40af}
+.btn-red{background:#b91c1c;color:#fff}.btn-red:hover{background:#991b1b}
+.btn-gray{background:#4b5563;color:#fff}.btn-gray:hover{background:#1f2937}
 .btn-sm{padding:5px 12px;font-size:11px}
-.map-box{width:100%;height:300px;border-radius:8px;border:1px solid #4a5568;margin-bottom:10px}
-.coord-display{background:#2d3748;border-radius:6px;padding:8px 12px;font-size:12px;color:#a0aec0;display:flex;align-items:center;gap:8px}
-.coord-display span{color:#48bb78;font-weight:600}
-.photo-upload{border:2px dashed #4a5568;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:.2s}
-.photo-upload:hover{border-color:#48bb78;background:#1e2533}
+.map-box{width:100%;height:300px;border-radius:8px;border:1px solid #6b7280;margin-bottom:10px}
+.coord-display{background:#f1f3f6;border-radius:6px;padding:8px 12px;font-size:12px;color:#4b5563;display:flex;align-items:center;gap:8px}
+.coord-display span{color:#15803d;font-weight:600}
+.photo-upload{border:2px dashed #6b7280;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:.2s}
+.photo-upload:hover{border-color:#15803d;background:#f0fdf4}
 .photo-preview-wrap{display:flex;align-items:center;gap:12px;margin-top:10px}
-.photo-circle{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #48bb78}
+.photo-circle{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #15803d}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th{font-size:11px;color:#718096;font-weight:600;padding:8px 12px;border-bottom:1px solid #2d3748;text-align:left;white-space:nowrap}
-td{padding:10px 12px;font-size:13px;border-bottom:1px solid #1e2533;vertical-align:middle}
-tr:hover td{background:#1a2030}
+th{font-size:11px;color:#4b5563;font-weight:600;padding:8px 12px;border-bottom:1px solid #9ca3af;text-align:left;white-space:nowrap}
+td{padding:10px 12px;font-size:13px;border-bottom:1px solid #d1d5db;vertical-align:middle}
+tr:hover td{background:#f1f3f6}
 .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
-.badge-on{background:#276749;color:#9ae6b4}
-.badge-off{background:#742a2a;color:#feb2b2}
-.badge-exp{background:#7b341e;color:#fbd38d}
-.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #4a5568}
-.avatar-ph{width:34px;height:34px;border-radius:50%;background:#2d3748;display:flex;align-items:center;justify-content:center;font-size:16px}
+.badge-on{background:#dcfce7;color:#166534}
+.badge-off{background:#fee2e2;color:#991b1b}
+.badge-exp{background:#ffedd5;color:#9a3412}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #6b7280}
+.avatar-ph{width:34px;height:34px;border-radius:50%;background:#f1f3f6;display:flex;align-items:center;justify-content:center;font-size:16px}
 .toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;z-index:999;pointer-events:none}
 .toast.show{opacity:1}
 .edit-mode{border-color:#3182ce !important;box-shadow:0 0 0 2px rgba(49,130,206,.3)}
 .search-wrap{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.search-input{flex:1;padding:9px 12px;background:#2d3748;border:1px solid #4a5568;border-radius:7px;color:#fff;font-size:13px;outline:none}
-.search-input:focus{border-color:#48bb78}
-.tabs{display:flex;gap:0;border:1px solid #2d3748;border-radius:8px;overflow:hidden;margin-bottom:20px}
-.tab{flex:1;padding:12px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;background:#1a1f2e;color:#718096;transition:.15s;border-right:1px solid #2d3748}
+.search-input{flex:1;padding:9px 12px;background:#fff;border:1px solid #6b7280;border-radius:7px;color:#111827;font-size:13px;outline:none}
+.search-input:focus{border-color:#15803d}
+.tabs{display:flex;gap:0;border:1px solid #9ca3af;border-radius:8px;overflow:hidden;margin-bottom:20px}
+.tab{flex:1;padding:12px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#4b5563;transition:.15s;border-right:1px solid #9ca3af}
 .tab:last-child{border-right:none}
-.tab.active{background:#48bb78;color:#fff}
-.tab:hover:not(.active){background:#2d3748}
-.area-chip{display:inline-flex;align-items:center;gap:4px;background:#2d3748;border:1px solid #4a5568;border-radius:16px;padding:4px 10px;font-size:11px;color:#e2e8f0;margin:3px}
-.area-chip .x{cursor:pointer;color:#fc8181;font-weight:700;margin-left:2px}
-.apt-tag{display:inline-flex;align-items:center;gap:5px;background:#276749;border:1px solid #38a169;border-radius:16px;padding:4px 10px;font-size:11px;color:#9ae6b4;margin:3px}
-.apt-tag .x{cursor:pointer;color:#fc8181;font-weight:700}
-.apt-tab-wrap{display:flex;border:1px solid #4a5568;border-radius:7px;overflow:hidden;margin-bottom:10px}
-.apt-tab{flex:1;padding:8px;background:#2d3748;color:#a0aec0;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
-.apt-tab.active{background:#48bb78;color:#fff}
-.apt-tab:hover:not(.active){background:#3d4a5c}
+.tab.active{background:#1f2937;color:#fff}
+.tab:hover:not(.active){background:#f1f3f6}
+.area-chip{display:inline-flex;align-items:center;gap:4px;background:#f1f3f6;border:1px solid #6b7280;border-radius:16px;padding:4px 10px;font-size:11px;color:#111827;margin:3px}
+.area-chip .x{cursor:pointer;color:#b91c1c;font-weight:700;margin-left:2px}
+.apt-tag{display:inline-flex;align-items:center;gap:5px;background:#dcfce7;border:1px solid #15803d;border-radius:16px;padding:4px 10px;font-size:11px;color:#166534;margin:3px}
+.apt-tag .x{cursor:pointer;color:#b91c1c;font-weight:700}
+.apt-tab-wrap{display:flex;border:1px solid #6b7280;border-radius:7px;overflow:hidden;margin-bottom:10px}
+.apt-tab{flex:1;padding:8px;background:#f1f3f6;color:#4b5563;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+.apt-tab.active{background:#1f2937;color:#fff}
+.apt-tab:hover:not(.active){background:#e5e7eb}
 .apt-panel{margin-bottom:4px}
-.apt-list-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;font-size:13px;border-bottom:1px solid #3d4a5c;color:#e2e8f0}
-.apt-list-item:hover{background:#2d3748}
-.apt-list-item small{color:#718096;font-size:11px;margin-left:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.apt-add-btn{flex-shrink:0;padding:4px 10px;background:#276749;color:#9ae6b4;border:none;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer}
-.apt-add-btn:hover{background:#38a169}
-.banner-preview{width:100%;max-height:80px;object-fit:cover;border-radius:6px;border:1px solid #4a5568}
+.apt-list-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;font-size:13px;border-bottom:1px solid #d1d5db;color:#111827}
+.apt-list-item:hover{background:#f1f3f6}
+.apt-list-item small{color:#4b5563;font-size:11px;margin-left:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apt-add-btn{flex-shrink:0;padding:4px 10px;background:#15803d;color:#fff;border:none;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer}
+.apt-add-btn:hover{background:#166534}
+.banner-preview{width:100%;max-height:80px;object-fit:cover;border-radius:6px;border:1px solid #6b7280}
 .section{display:none}
 .section.active{display:block}
 </style>
+<link rel="stylesheet" href="/manager/mgr.css">
 </head>
 <body>
 
@@ -81,7 +82,7 @@ tr:hover td{background:#1a2030}
     <div class="logo">아구구</div>
     <span style="font-size:15px;font-weight:700">관리자</span>
     <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-      <a href="https://a99.co.kr" target="_blank" style="color:#48bb78;font-size:12px;text-decoration:none">사이트 →</a>
+      <a href="https://a99.co.kr" target="_blank" style="color:#15803d;font-size:12px;text-decoration:none">사이트 →</a>
       <button class="btn btn-gray btn-sm" onclick="logout()">로그아웃</button>
     </div>
   </div>
@@ -120,7 +121,7 @@ tr:hover td{background:#1a2030}
           <label>프로필 사진</label>
           <div class="photo-upload" onclick="document.getElementById('b-photo-file').click()">
             <input type="file" id="b-photo-file" accept="image/*" style="display:none" onchange="previewImg(this,'b')">
-            <div id="b-photo-text"><div style="font-size:22px">📷</div><div style="font-size:13px;color:#a0aec0">클릭해서 사진 선택</div></div>
+            <div id="b-photo-text"><div style="font-size:22px">📷</div><div style="font-size:13px;color:#4b5563">클릭해서 사진 선택</div></div>
           </div>
           <div class="photo-preview-wrap" id="b-photo-wrap" style="display:none">
             <img id="b-photo-preview" class="photo-circle">
@@ -143,7 +144,7 @@ tr:hover td{background:#1a2030}
               <select class="sel" id="b-sigungu" onchange="aptSigunguChange()"><option value="">시군구</option></select>
               <select class="sel" id="b-emd" onchange="aptEmdChange()"><option value="">읍면동</option></select>
             </div>
-            <div id="b-apt-sido-list" style="max-height:180px;overflow-y:auto;border:1px solid #4a5568;border-radius:6px;display:none"></div>
+            <div id="b-apt-sido-list" style="max-height:180px;overflow-y:auto;border:1px solid #6b7280;border-radius:6px;display:none"></div>
           </div>
           <!-- 단지명 탭 -->
           <div id="apt-panel-name" class="apt-panel" style="display:none">
@@ -151,7 +152,7 @@ tr:hover td{background:#1a2030}
               <input class="input" id="b-apt-search" placeholder="단지명 입력 후 검색..." autocomplete="off" style="flex:1" onkeydown="if(event.key==='Enter')doAptSearch()">
               <button class="btn btn-green btn-sm" onclick="doAptSearch()">검색</button>
             </div>
-            <div id="b-apt-name-list" style="max-height:180px;overflow-y:auto;border:1px solid #4a5568;border-radius:6px;margin-top:8px;display:none"></div>
+            <div id="b-apt-name-list" style="max-height:180px;overflow-y:auto;border:1px solid #6b7280;border-radius:6px;margin-top:8px;display:none"></div>
           </div>
           <!-- 추가된 단지 태그 -->
           <div id="b-apt-tags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:24px"></div>
@@ -159,7 +160,7 @@ tr:hover td{background:#1a2030}
         <button class="btn btn-green" id="broker-submit" onclick="brokerSubmit()">✅ 등록하기</button>
       </div>
       <div class="card">
-        <div class="card-title">👥 등록된 중개사 <span id="broker-count" style="font-size:13px;color:#718096;font-weight:400"></span></div>
+        <div class="card-title">👥 등록된 중개사 <span id="broker-count" style="font-size:13px;color:#4b5563;font-weight:400"></span></div>
         <div class="search-wrap">
           <input class="search-input" id="broker-search" placeholder="🔍 검색" oninput="filterList('broker')">
         </div>
@@ -203,7 +204,7 @@ tr:hover td{background:#1a2030}
           <label>프로필 사진</label>
           <div class="photo-upload" onclick="document.getElementById('z-photo-file').click()">
             <input type="file" id="z-photo-file" accept="image/*" style="display:none" onchange="previewImg(this,'z')">
-            <div id="z-photo-text"><div style="font-size:22px">📷</div><div style="font-size:13px;color:#a0aec0">클릭해서 사진 선택</div></div>
+            <div id="z-photo-text"><div style="font-size:22px">📷</div><div style="font-size:13px;color:#4b5563">클릭해서 사진 선택</div></div>
           </div>
           <div class="photo-preview-wrap" id="z-photo-wrap" style="display:none">
             <img id="z-photo-preview" class="photo-circle">
@@ -214,7 +215,7 @@ tr:hover td{background:#1a2030}
         <button class="btn btn-green" id="biz-submit" onclick="bizSubmit()">✅ 등록하기</button>
       </div>
       <div class="card">
-        <div class="card-title">🏢 등록된 업체 <span id="biz-count" style="font-size:13px;color:#718096;font-weight:400"></span></div>
+        <div class="card-title">🏢 등록된 업체 <span id="biz-count" style="font-size:13px;color:#4b5563;font-weight:400"></span></div>
         <div class="search-wrap">
           <input class="search-input" id="biz-search" placeholder="🔍 검색" oninput="filterList('biz')">
         </div>
@@ -236,18 +237,18 @@ tr:hover td{background:#1a2030}
       </div>
       <!-- 배너 목록 카드 -->
       <div class="card">
-        <div class="card-title">📢 등록된 배너 <span id="banner-count" style="font-size:13px;color:#718096;font-weight:400"></span></div>
+        <div class="card-title">📢 등록된 배너 <span id="banner-count" style="font-size:13px;color:#4b5563;font-weight:400"></span></div>
         <div id="banner-list"></div>
       </div>
 
       <!-- 배너 등록/수정 모달 -->
       <div id="bn-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center">
-        <div style="background:#1e2533;border-radius:12px;padding:28px;width:min(520px,94vw);max-height:90vh;overflow-y:auto;position:relative">
+        <div style="background:#fff;border:1px solid #6b7280;border-radius:12px;padding:28px;width:min(520px,94vw);max-height:90vh;overflow-y:auto;position:relative">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
             <span id="bn-modal-title" style="font-size:16px;font-weight:700">배너 등록</span>
-            <button onclick="closeBnModal()" style="background:none;border:none;color:#a0aec0;font-size:20px;cursor:pointer">✕</button>
+            <button onclick="closeBnModal()" style="background:none;border:none;color:#4b5563;font-size:20px;cursor:pointer">✕</button>
           </div>
-          <div id="bn-modal-area-badge" style="background:#2d3748;border-radius:6px;padding:6px 12px;font-size:12px;color:#a0aec0;margin-bottom:16px"></div>
+          <div id="bn-modal-area-badge" style="background:#f1f3f6;border-radius:6px;padding:6px 12px;font-size:12px;color:#4b5563;margin-bottom:16px"></div>
           <div class="field"><label>업체명 *</label><input class="input" id="bn-name" placeholder="업체명 입력"></div>
           <div class="field"><label>업종</label>
             <select class="sel" id="bn-category-sel" onchange="bnCatSelChange()">
@@ -267,7 +268,7 @@ tr:hover td{background:#1a2030}
             <label>배너 이미지 *</label>
             <div class="photo-upload" onclick="document.getElementById('bn-img-file').click()">
               <input type="file" id="bn-img-file" accept="image/*,image/svg+xml" style="display:none" onchange="previewBanner(this)">
-              <div id="bn-img-text"><div style="font-size:22px">🖼️</div><div style="font-size:13px;color:#a0aec0">클릭해서 배너 이미지 선택</div><div style="font-size:11px;color:#718096">가로형 권장 · PNG/JPG/SVG</div></div>
+              <div id="bn-img-text"><div style="font-size:22px">🖼️</div><div style="font-size:13px;color:#4b5563">클릭해서 배너 이미지 선택</div><div style="font-size:11px;color:#4b5563">가로형 권장 · PNG/JPG/SVG</div></div>
             </div>
             <div id="bn-img-wrap" style="display:none;margin-top:10px">
               <img id="bn-img-preview" class="banner-preview" style="width:100%;border-radius:6px">
@@ -349,7 +350,7 @@ function initMaps(){
 // ===== 공통 함수 =====
 function ge(id){return document.getElementById(id);}
 function gv(id){var el=ge(id);return el?el.value.trim():'';}
-function toast(msg,err){var t=ge('toast');t.textContent=msg;t.style.background=err?'#742a2a':'#276749';t.style.color=err?'#feb2b2':'#9ae6b4';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+function toast(msg,err){var t=ge('toast');t.textContent=msg;t.style.background=err?'#991b1b':'#166534';t.style.color='#fff';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
 
 function previewImg(input,prefix){
   var file=input.files[0];if(!file)return;
@@ -383,9 +384,9 @@ function statusBadge(d){
 }
 function expLabel(d){
   var today=new Date().toISOString().split('T')[0];
-  if(!d.expires_at)return '<span style="color:#48bb78;font-size:11px">무제한</span>';
+  if(!d.expires_at)return '<span style="color:#15803d;font-size:11px">무제한</span>';
   var expired=d.expires_at<today;
-  return '<span style="font-size:12px;color:'+(expired?'#fc8181':'#a0aec0')+'">'+d.expires_at+'</span>';
+  return '<span style="font-size:12px;color:'+(expired?'#b91c1c':'#4b5563')+'">'+d.expires_at+'</span>';
 }
 
 // ===== 데이터 로드 =====
@@ -461,7 +462,7 @@ async function bnEmdChange(){
   if(!emd){res.style.display='none';return;}
   bnCurrentArea={sido:sido,sigungu:sg,emd:emd};
   res.style.display='block';
-  res.innerHTML='<div style="font-size:12px;color:#718096;padding:8px 0">조회 중...</div>';
+  res.innerHTML='<div style="font-size:12px;color:#4b5563;padding:8px 0">조회 중...</div>';
   try{
     var today=new Date().toISOString().split('T')[0];
     var rows=await fetch(SUPABASE_URL+'/rest/v1/banners?select=id,business_name,category,phone,expires_at,active,areas,image&active=eq.true',{headers:hdrs}).then(function(r){return r.json();});
@@ -471,30 +472,30 @@ async function bnEmdChange(){
     });
     var cnt=matched.length;
     var isFull=cnt>=BANNER_MAX;
-    var html='<div style="border-bottom:1px solid #2d3748;padding-bottom:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">'
-      +'<span style="font-size:13px;font-weight:700;color:#e2e8f0">'+sido+' '+sg+' '+emd
-        +'<span style="font-size:11px;font-weight:400;color:'+(isFull?'#fc8181':'#68d391')+';margin-left:8px">'+(isFull?'마감':'잔여 '+(BANNER_MAX-cnt)+'자리')+' ('+cnt+'/'+BANNER_MAX+')</span>'
+    var html='<div style="border-bottom:1px solid #9ca3af;padding-bottom:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">'
+      +'<span style="font-size:13px;font-weight:700;color:#111827">'+sido+' '+sg+' '+emd
+        +'<span style="font-size:11px;font-weight:400;color:'+(isFull?'#b91c1c':'#15803d')+';margin-left:8px">'+(isFull?'마감':'잔여 '+(BANNER_MAX-cnt)+'자리')+' ('+cnt+'/'+BANNER_MAX+')</span>'
       +'</span>'
       +(isFull?'':'<button onclick="openBnModal()" class="btn btn-green btn-sm">+ 가입자 추가</button>')
     +'</div>';
     if(cnt===0){
-      html+='<div style="font-size:12px;color:#718096;padding:16px 0;text-align:center">이 지역 등록된 배너가 없습니다</div>';
+      html+='<div style="font-size:12px;color:#4b5563;padding:16px 0;text-align:center">이 지역 등록된 배너가 없습니다</div>';
     }else{
       html+='<div style="display:flex;flex-direction:column;gap:14px">'
         +matched.map(function(b){
           var imgHtml=b.image
             ?'<img src="'+b.image+'" style="width:100%;max-height:90px;object-fit:cover;border-radius:6px;margin-bottom:8px">'
-            :'<div style="width:100%;height:52px;background:#2d3748;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#718096;font-size:11px;margin-bottom:8px">이미지 없음</div>';
-          return '<div style="background:#1a202c;border-radius:8px;padding:12px;border:1px solid #2d3748">'
+            :'<div style="width:100%;height:52px;background:#f1f3f6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#4b5563;font-size:11px;margin-bottom:8px">이미지 없음</div>';
+          return '<div style="background:#f8fafc;border-radius:8px;padding:12px;border:1px solid #9ca3af">'
             +imgHtml
             +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">'
               +'<div>'
-                +'<div style="font-size:13px;font-weight:700;color:#e2e8f0">'+b.business_name+'</div>'
-                +'<div style="font-size:11px;color:#a0aec0;margin-top:2px">'+(b.category||'업종 미입력')+(b.phone?' · '+b.phone:'')+'</div>'
+                +'<div style="font-size:13px;font-weight:700;color:#111827">'+b.business_name+'</div>'
+                +'<div style="font-size:11px;color:#4b5563;margin-top:2px">'+(b.category||'업종 미입력')+(b.phone?' · '+b.phone:'')+'</div>'
               +'</div>'
               +'<div style="text-align:right;flex-shrink:0">'
                 +statusBadge(b)
-                +'<div style="font-size:11px;color:#718096;margin-top:3px">'+(b.expires_at?'~'+b.expires_at:'무제한')+'</div>'
+                +'<div style="font-size:11px;color:#4b5563;margin-top:3px">'+(b.expires_at?'~'+b.expires_at:'무제한')+'</div>'
               +'</div>'
             +'</div>'
             +'<div style="display:flex;gap:6px">'
@@ -507,7 +508,7 @@ async function bnEmdChange(){
       +'</div>';
     }
     res.innerHTML=html;
-  }catch(e){res.innerHTML='<span style="color:#fc8181;font-size:12px">조회 실패</span>';}
+  }catch(e){res.innerHTML='<span style="color:#b91c1c;font-size:12px">조회 실패</span>';}
 }
 
 // ===== 배너 모달 =====
@@ -552,23 +553,23 @@ function filterList(type){
 // ===== 중개사 렌더/CRUD =====
 function renderBrokers(data){
   var el=ge('broker-list');
-  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:#718096">등록된 중개사가 없습니다</div>';return;}
+  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:#4b5563">등록된 중개사가 없습니다</div>';return;}
   el.innerHTML='<table><tr><th>사진</th><th>사무소명</th><th>연락처</th><th>주소</th><th>만료일</th><th>상태</th><th>관리</th></tr>'+
     data.map(function(d){
       var av=d.photo?'<img class="avatar" src="'+d.photo+'">':'<div class="avatar-ph">🏠</div>';
       return '<tr><td>'+av+'</td>'
-        +'<td style="font-weight:600">'+d.name+(d.memo?'<div style="font-size:11px;color:#718096">'+d.memo+'</div>':'')+'</td>'
-        +'<td style="color:#a0aec0">'+(d.phone||'-')+'</td>'
-        +'<td style="color:#a0aec0;font-size:12px;max-width:160px">'+(d.addr||'-')+'</td>'
+        +'<td style="font-weight:600">'+d.name+(d.memo?'<div style="font-size:11px;color:#4b5563">'+d.memo+'</div>':'')+'</td>'
+        +'<td style="color:#4b5563">'+(d.phone||'-')+'</td>'
+        +'<td style="color:#4b5563;font-size:12px;max-width:160px">'+(d.addr||'-')+'</td>'
         +'<td>'+expLabel(d)+'</td>'
         +'<td>'+statusBadge(d)+'</td>'
         +'<td><div style="display:flex;gap:5px;flex-wrap:wrap">'
           +'<button class="btn btn-blue btn-sm" onclick="brokerEdit(\''+d.id+'\')">수정</button>'
           +'<button class="btn btn-gray btn-sm" onclick="brokerToggle(\''+d.id+'\','+d.active+')">'+(d.active?'비활성':'활성')+'</button>'
           +'<button class="btn btn-red btn-sm" onclick="brokerDelete(\''+d.id+'\',\''+d.name+'\')">삭제</button>'
-          +'<button class="btn btn-sm" style="background:#2d3748;color:#e2e8f0" onclick="toggleBrokerApts(\''+d.id+'\',this)">단지 ▼</button>'
+          +'<button class="btn btn-sm" style="background:#f1f3f6;color:#111827" onclick="toggleBrokerApts(\''+d.id+'\',this)">단지 ▼</button>'
         +'</div></td></tr>'
-        +'<tr id="broker-apts-row-'+d.id+'" style="display:none"><td colspan="7" style="padding:0"><div id="broker-apts-'+d.id+'" style="padding:8px 16px;background:#1a202c;border-bottom:1px solid #2d3748;font-size:12px;color:#a0aec0">불러오는 중...</div></td></tr>';
+        +'<tr id="broker-apts-row-'+d.id+'" style="display:none"><td colspan="7" style="padding:0"><div id="broker-apts-'+d.id+'" style="padding:8px 16px;background:#f8fafc;border-bottom:1px solid #9ca3af;font-size:12px;color:#4b5563">불러오는 중...</div></td></tr>';
     }).join('')+'</table>';
 }
 async function toggleBrokerApts(brokerId, btn){
@@ -582,19 +583,19 @@ async function toggleBrokerApts(brokerId, btn){
   try{
     var today=new Date().toISOString().split('T')[0];
     var rows=await fetch(SUPABASE_URL+'/rest/v1/broker_apts?broker_id=eq.'+brokerId+'&select=apt_name,kapt_code,start_date,expires_at,active&order=start_date.desc',{headers:hdrs}).then(function(r){return r.json();});
-    if(!Array.isArray(rows)||!rows.length){box.innerHTML='<span style="color:#718096">등록된 단지 없음</span>';box.dataset.loaded='1';return;}
+    if(!Array.isArray(rows)||!rows.length){box.innerHTML='<span style="color:#4b5563">등록된 단지 없음</span>';box.dataset.loaded='1';return;}
     box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 0">'+rows.map(function(r){
       var expired=r.expires_at&&r.expires_at<today;
-      var color=!r.active?'#718096':expired?'#e53e3e':'#38a169';
+      var color=!r.active?'#4b5563':expired?'#b91c1c':'#15803d';
       var status=!r.active?'비활성':expired?'만료':'활성';
-      return '<span style="background:#2d3748;border-radius:6px;padding:4px 10px;font-size:11px;border:1px solid #4a5568">'
-        +'<span style="color:#e2e8f0;font-weight:600">'+(r.apt_name||r.kapt_code)+'</span>'
-        +(r.expires_at?'<span style="color:#718096;margin-left:4px">~'+r.expires_at+'</span>':'')
+      return '<span style="background:#f1f3f6;border-radius:6px;padding:4px 10px;font-size:11px;border:1px solid #6b7280">'
+        +'<span style="color:#111827;font-weight:600">'+(r.apt_name||r.kapt_code)+'</span>'
+        +(r.expires_at?'<span style="color:#4b5563;margin-left:4px">~'+r.expires_at+'</span>':'')
         +'<span style="margin-left:6px;color:'+color+'">'+status+'</span>'
         +'</span>';
     }).join('')+'</div>';
     box.dataset.loaded='1';
-  }catch(e){box.innerHTML='<span style="color:#e53e3e">불러오기 실패</span>';}
+  }catch(e){box.innerHTML='<span style="color:#b91c1c">불러오기 실패</span>';}
 }
 
 function brokerCancel(){
@@ -712,7 +713,7 @@ let sigunguAptCache={};
 async function loadAptsBySigungu(sido,sg,emd){
   var el=ge('b-apt-sido-list');
   el.style.display='block';
-  el.innerHTML='<div style="padding:12px;font-size:12px;color:#718096">불러오는 중...</div>';
+  el.innerHTML='<div style="padding:12px;font-size:12px;color:#4b5563">불러오는 중...</div>';
   // coords_sigungu.json에서 코드 찾기
   var sgCode='';
   try{
@@ -721,7 +722,7 @@ async function loadAptsBySigungu(sido,sg,emd){
     var found=sgArr.find(function(s){return s.sido===sido&&s.name===sg;});
     if(found)sgCode=found.code;
   }catch(e){}
-  if(!sgCode){el.innerHTML='<div style="padding:12px;font-size:12px;color:#fc8181">시군구 코드를 찾을 수 없습니다</div>';return;}
+  if(!sgCode){el.innerHTML='<div style="padding:12px;font-size:12px;color:#b91c1c">시군구 코드를 찾을 수 없습니다</div>';return;}
   var apts;
   if(sigunguAptCache[sgCode]){
     apts=sigunguAptCache[sgCode];
@@ -730,11 +731,11 @@ async function loadAptsBySigungu(sido,sg,emd){
       var r2=await fetch('/split_output/coords_apt_'+sgCode+'.json');
       apts=await r2.json();
       sigunguAptCache[sgCode]=apts;
-    }catch(e){el.innerHTML='<div style="padding:12px;font-size:12px;color:#fc8181">단지 데이터 없음</div>';return;}
+    }catch(e){el.innerHTML='<div style="padding:12px;font-size:12px;color:#b91c1c">단지 데이터 없음</div>';return;}
   }
   var filtered=emd?apts.filter(function(a){return a.emd===emd;}):apts;
   filtered=filtered.sort(function(a,b){return (a.name||'').localeCompare(b.name||'','ko');});
-  if(!filtered.length){el.innerHTML='<div style="padding:12px;font-size:12px;color:#718096">해당 지역 단지 없음</div>';return;}
+  if(!filtered.length){el.innerHTML='<div style="padding:12px;font-size:12px;color:#4b5563">해당 지역 단지 없음</div>';return;}
   var codes=filtered.map(function(a){return a.code;}).filter(Boolean);
   var brokerMap=await fetchAptBrokerMap(codes);
   el.innerHTML=filtered.map(function(a){
@@ -749,11 +750,11 @@ async function doAptSearch(){
   if(q.length<2){toast('두 글자 이상 입력하세요',true);return;}
   var el=ge('b-apt-name-list');
   el.style.display='block';
-  el.innerHTML='<div style="padding:12px;font-size:12px;color:#718096">검색 중...</div>';
+  el.innerHTML='<div style="padding:12px;font-size:12px;color:#4b5563">검색 중...</div>';
   // coords_all_apt.json 사용
   var data=await loadAptDataOnce();
   var results=data.filter(function(a){return a.name&&a.name.includes(q);}).slice(0,30);
-  if(!results.length){el.innerHTML='<div style="padding:12px;font-size:12px;color:#718096">검색 결과 없음</div>';return;}
+  if(!results.length){el.innerHTML='<div style="padding:12px;font-size:12px;color:#4b5563">검색 결과 없음</div>';return;}
   var codes=results.map(function(a){return a.code;}).filter(Boolean);
   var brokerMap=await fetchAptBrokerMap(codes);
   el.innerHTML=results.map(function(a){
@@ -789,7 +790,7 @@ function aptListItemHtml(a, already, brokers){
   var brokersHtml='';
   if(brokers&&brokers.length){
     var isFull=brokers.length>=2;
-    brokersHtml='<div style="font-size:10px;margin-top:2px;color:'+(isFull?'#fc8181':'#68d391')+'">'
+    brokersHtml='<div style="font-size:10px;margin-top:2px;color:'+(isFull?'#b91c1c':'#15803d')+'">'
       +'👤 '+(brokers.map(function(b){return b.name;}).join(', '))
       +' ('+brokers.length+'/2'+(isFull?' · 마감':'')+')'
       +'</div>';
@@ -798,7 +799,7 @@ function aptListItemHtml(a, already, brokers){
     +'<div style="display:flex;width:100%;justify-content:space-between;align-items:center">'
       +'<span>'+a.name+'<small>'+(a.emd||a.addr||'').substring(0,28)+'</small></span>'
       +(already
-        ? '<span style="font-size:11px;color:#9ae6b4">✓추가됨</span>'
+        ? '<span style="font-size:11px;color:#15803d">✓추가됨</span>'
         : '<button class="apt-add-btn" onclick="addSpecialistApt(\''+escQ(a.code)+'\',\''+escQ(a.name)+'\',\''+escQ(a.addr||'')+'\')">+ 추가</button>'
       )
     +'</div>'
@@ -841,9 +842,9 @@ function removeSpecialistApt(code){
 }
 function renderAptTags(){
   var el=ge('b-apt-tags');
-  if(!specialistApts.length){el.innerHTML='<span style="font-size:11px;color:#718096">담당 단지를 추가하세요 (없으면 단지 미지정으로 가입)</span>';return;}
+  if(!specialistApts.length){el.innerHTML='<span style="font-size:11px;color:#4b5563">담당 단지를 추가하세요 (없으면 단지 미지정으로 가입)</span>';return;}
   el.innerHTML=specialistApts.map(function(a){
-    var dateStr=a.start_date?'<span style="font-size:10px;color:#a0aec0;margin-left:4px">'+a.start_date+'</span>':'';
+    var dateStr=a.start_date?'<span style="font-size:10px;color:#4b5563;margin-left:4px">'+a.start_date+'</span>':'';
     return '<span class="apt-tag">'+a.name+dateStr+' <span class="x" onclick="removeSpecialistApt(\''+escQ(a.kapt_code)+'\')">✕</span></span>';
   }).join('');
 }
@@ -860,11 +861,11 @@ async function brokerDelete(id,name){
 // ===== 업체 렌더/CRUD =====
 function renderBiz(data){
   var el=ge('biz-list');
-  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:#718096">등록된 업체가 없습니다</div>';return;}
+  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:#4b5563">등록된 업체가 없습니다</div>';return;}
   el.innerHTML='<table><tr><th>사진</th><th>업체명</th><th>업종</th><th>연락처</th><th>만료일</th><th>상태</th><th>관리</th></tr>'+
     data.map(function(d){
       var av=d.photo?'<img class="avatar" src="'+d.photo+'">':'<div class="avatar-ph">🏢</div>';
-      return '<tr><td>'+av+'</td><td style="font-weight:600">'+d.name+'</td><td>'+(d.category||'-')+'</td><td style="color:#a0aec0">'+(d.phone||'-')+'</td><td>'+expLabel(d)+'</td><td>'+statusBadge(d)+'</td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-blue btn-sm" onclick="bizEdit(\''+d.id+'\')">수정</button><button class="btn btn-gray btn-sm" onclick="bizToggle(\''+d.id+'\','+d.active+')">'+(d.active?'비활성':'활성')+'</button><button class="btn btn-red btn-sm" onclick="bizDelete(\''+d.id+'\',\''+d.name+'\')">삭제</button></div></td></tr>';
+      return '<tr><td>'+av+'</td><td style="font-weight:600">'+d.name+'</td><td>'+(d.category||'-')+'</td><td style="color:#4b5563">'+(d.phone||'-')+'</td><td>'+expLabel(d)+'</td><td>'+statusBadge(d)+'</td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-blue btn-sm" onclick="bizEdit(\''+d.id+'\')">수정</button><button class="btn btn-gray btn-sm" onclick="bizToggle(\''+d.id+'\','+d.active+')">'+(d.active?'비활성':'활성')+'</button><button class="btn btn-red btn-sm" onclick="bizDelete(\''+d.id+'\',\''+d.name+'\')">삭제</button></div></td></tr>';
     }).join('')+'</table>';
 }
 function bizCancel(){
@@ -925,22 +926,22 @@ async function bizDelete(id,name){
 // ===== 배너 렌더/CRUD =====
 function renderBanners(data){
   var el=ge('banner-list');
-  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:#718096">등록된 배너가 없습니다</div>';return;}
+  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:#4b5563">등록된 배너가 없습니다</div>';return;}
   el.innerHTML='<div style="display:flex;flex-direction:column;gap:16px;padding:4px 0">'+
     data.map(function(d){
-      var areas=(d.areas||[]).map(function(a){return '<span class="area-chip" style="margin:1px">'+a.sido+' '+a.sigungu+' '+a.emd+'</span>';}).join('')||'<span style="color:#718096;font-size:11px">지역 없음</span>';
+      var areas=(d.areas||[]).map(function(a){return '<span class="area-chip" style="margin:1px">'+a.sido+' '+a.sigungu+' '+a.emd+'</span>';}).join('')||'<span style="color:#4b5563;font-size:11px">지역 없음</span>';
       var imgHtml=d.image
-        ?'<img src="'+d.image+'" style="width:100%;max-height:100px;object-fit:cover;border-radius:8px;border:1px solid #2d3748;margin-bottom:10px">'
-        :'<div style="width:100%;height:60px;background:#2d3748;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#718096;font-size:12px;margin-bottom:10px">이미지 없음</div>';
-      return '<div style="background:#1a202c;border-radius:10px;padding:14px 16px;border:1px solid #2d3748">'
+        ?'<img src="'+d.image+'" style="width:100%;max-height:100px;object-fit:cover;border-radius:8px;border:1px solid #9ca3af;margin-bottom:10px">'
+        :'<div style="width:100%;height:60px;background:#f1f3f6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#4b5563;font-size:12px;margin-bottom:10px">이미지 없음</div>';
+      return '<div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border:1px solid #9ca3af">'
         +imgHtml
         +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px">'
-          +'<div><div style="font-size:10px;color:#718096;margin-bottom:2px">업체명</div><div style="font-size:13px;font-weight:700;color:#e2e8f0">'+d.business_name+'</div></div>'
-          +'<div><div style="font-size:10px;color:#718096;margin-bottom:2px">업종</div><div style="font-size:12px;color:#a0aec0">'+(d.category||'-')+'</div></div>'
-          +'<div><div style="font-size:10px;color:#718096;margin-bottom:2px">만료일</div><div style="font-size:12px">'+expLabel(d)+'</div></div>'
+          +'<div><div style="font-size:10px;color:#4b5563;margin-bottom:2px">업체명</div><div style="font-size:13px;font-weight:700;color:#111827">'+d.business_name+'</div></div>'
+          +'<div><div style="font-size:10px;color:#4b5563;margin-bottom:2px">업종</div><div style="font-size:12px;color:#4b5563">'+(d.category||'-')+'</div></div>'
+          +'<div><div style="font-size:10px;color:#4b5563;margin-bottom:2px">만료일</div><div style="font-size:12px">'+expLabel(d)+'</div></div>'
           +'<div>'+statusBadge(d)+'</div>'
         +'</div>'
-        +'<div style="margin-bottom:8px"><div style="font-size:10px;color:#718096;margin-bottom:4px">대상 지역</div>'+areas+'</div>'
+        +'<div style="margin-bottom:8px"><div style="font-size:10px;color:#4b5563;margin-bottom:4px">대상 지역</div>'+areas+'</div>'
         +'<div style="display:flex;gap:6px">'
           +'<button class="btn btn-blue btn-sm" onclick="bannerEdit(\''+d.id+'\')">수정</button>'
           +'<button class="btn btn-gray btn-sm" onclick="bannerToggle(\''+d.id+'\','+d.active+')">'+(d.active?'비활성':'활성')+'</button>'

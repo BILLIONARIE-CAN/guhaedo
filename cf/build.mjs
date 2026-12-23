@@ -27,8 +27,7 @@ fs.mkdirSync(path.join(DIST, '_d', 'apt'), { recursive: true }); fs.mkdirSync(GE
 const ROOT_FILES = /^(index|brief|privacy|terms)\.html$|^(favicon|og-).*\.(png|ico|svg)$|^robots.*\.txt$|^ads\.txt$|^[0-9a-f]{32}\.txt$|^(google|naver).*\.html$|sitemap.*\.xml$|^coords\.json$|^aptfix_regions\.json$/;
 for (const f of fs.readdirSync(ROOT)) if (ROOT_FILES.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(DIST, f));
 const PUBLIC_EXT = /\.(html|json|png|jpe?g|webp|gif|svg|ico|xml|txt|css|js)$/i;
-// ⚠️ partner(중개사 가입)는 아직 일부러 뺐다. 가입자 정보 읽기 권한을 막은 뒤에 넣을 것.
-for (const d of ['banners', 'split_output', 'apt', 'manager']) {
+for (const d of ['banners', 'split_output', 'apt', 'manager', 'partner']) {
   if (!fs.existsSync(path.join(ROOT, d))) continue;
   fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
 }
@@ -125,6 +124,9 @@ fs.writeFileSync(path.join(DIST, '_headers'), `/split_output/*
 /manager/*
   X-Robots-Tag: noindex
   X-Frame-Options: SAMEORIGIN
+  Cache-Control: no-store
+/partner/*
+  X-Frame-Options: DENY
   Cache-Control: no-store
 `);
 

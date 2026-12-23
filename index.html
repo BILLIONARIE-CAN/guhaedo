@@ -858,118 +858,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
   <div class="pro-wrap">
     <button class="back-btn" onclick="showPage('map')">← 지도로 돌아가기</button>
 
-    <!-- 로그인 화면 -->
-    <div id="pro-screen-login">
-      <div class="join-wrap">
-        <div class="join-card">
-          <div style="text-align:center;margin-bottom:20px">
-            <div style="width:56px;height:56px;background:var(--green);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
-              <svg width="28" height="28" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            </div>
-            <h2 style="font-size:20px;margin-bottom:4px">PRO 중개사 로그인</h2>
-            <p style="font-size:13px;color:var(--text3)">공인중개사 전용 서비스입니다</p>
-          </div>
-          <div class="field"><label>이메일</label><input type="email" id="login-email" placeholder="example@email.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
-          <div class="field"><label>비밀번호</label><input type="password" id="login-pw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')doLogin()"></div>
-          <div id="login-error" style="display:none;color:#c0392b;font-size:12px;margin-bottom:8px;padding:8px 12px;background:#fff3f3;border-radius:var(--radius-sm)"></div>
-          <button class="join-submit" onclick="doLogin()">로그인</button>
-          <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text3)">
-            계정이 없으신가요?
-            <span style="color:var(--green);cursor:pointer;font-weight:500" onclick="showProScreen('signup')"> 회원가입</span>
-          </div>
-          <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text3);cursor:pointer" onclick="showProScreen('reset')">비밀번호를 잊으셨나요?</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 회원가입 화면 -->
-    <div id="pro-screen-signup" style="display:none">
-      <div class="join-wrap">
-        <div class="join-card">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
-            <button onclick="showProScreen('login')" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:20px;padding:0">←</button>
-            <h2 style="font-size:18px">회원가입</h2>
-          </div>
-          <!-- 단계 표시 -->
-          <div style="display:flex;margin-bottom:20px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)">
-            <div id="step-ind-1" style="flex:1;padding:8px;text-align:center;font-size:12px;font-weight:700;background:var(--green);color:#fff">① 정보 입력</div>
-            <div id="step-ind-2" style="flex:1;padding:8px;text-align:center;font-size:12px;font-weight:500;background:var(--bg);color:var(--text3);border-left:1px solid var(--border)">② 요금제 선택</div>
-            <div id="step-ind-3" style="flex:1;padding:8px;text-align:center;font-size:12px;font-weight:500;background:var(--bg);color:var(--text3);border-left:1px solid var(--border)">③ 가입 완료</div>
-          </div>
-
-          <!-- 1단계: 정보 입력 -->
-          <div id="signup-step-1">
-            <div class="field"><label>공인중개사 성함 *</label><input type="text" id="su-name" placeholder="홍길동"></div>
-            <div class="field"><label>사무소명 *</label><input type="text" id="su-office" placeholder="강남스마일공인중개사"></div>
-            <div class="field"><label>연락처 *</label><input type="tel" id="su-tel" placeholder="010-0000-0000"></div>
-            <div class="field"><label>이메일 *</label><input type="email" id="su-email" placeholder="example@email.com"></div>
-            <div class="field"><label>비밀번호 *</label><input type="password" id="su-pw" placeholder="8자 이상"></div>
-            <div class="field"><label>비밀번호 확인 *</label><input type="password" id="su-pw2" placeholder="비밀번호 재입력"></div>
-            <div class="field"><label>사무소 주소</label><input type="text" id="su-addr" placeholder="서울시 강남구 역삼로 123"></div>
-            <div id="signup-error" style="display:none;color:#c0392b;font-size:12px;margin-bottom:8px;padding:8px 12px;background:#fff3f3;border-radius:var(--radius-sm)"></div>
-            <button class="join-submit" onclick="signupNext()">다음 →</button>
-          </div>
-
-          <!-- 2단계: 요금제 선택 -->
-          <div id="signup-step-2" style="display:none">
-            <div class="plan-grid">
-              <div class="plan-box" id="su-plan-basic" onclick="suSelectPlan('basic')">
-                <div class="plan-name">PRO</div>
-                <div class="plan-price">월 7,700원</div>
-                <div class="plan-period">연 77,000원 결제 시</div>
-                <div class="plan-features">단지 2개 저장<br>매물안내서 월 30장<br>협력중개사 마크</div>
-              </div>
-              <div class="plan-box recommended selected" id="su-plan-plus" onclick="suSelectPlan('plus')">
-                <div class="plan-badge">추천</div>
-                <div class="plan-name">PRO 플러스</div>
-                <div class="plan-price">월 19,900원</div>
-                <div class="plan-period">연 199,000원 결제 시</div>
-                <div class="plan-features">단지 무제한<br>매물안내서 무제한<br>마크 + 상단 노출</div>
-              </div>
-            </div>
-            <div id="su-plan-display" style="background:var(--green-bg);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--green-deeper);margin-bottom:14px;font-weight:500;text-align:center">선택된 요금제: PRO 플러스 — 월 19,900원</div>
-            <div style="display:flex;gap:8px">
-              <button class="btn-clear" style="flex:1;height:44px" onclick="showSignupStep(1)">← 이전</button>
-              <button class="join-submit" style="flex:2" onclick="signupComplete()">가입 신청하기</button>
-            </div>
-            <div style="font-size:11px;color:var(--text3);margin-top:8px;text-align:center">가입 신청 후 영업일 1~2일 내 연락드립니다</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3단계: 가입 완료 -->
-    <div id="pro-screen-complete" style="display:none">
-      <div class="join-wrap">
-        <div class="join-card" style="text-align:center;padding:40px 28px">
-          <div style="font-size:52px;margin-bottom:16px">🎉</div>
-          <h2 style="font-size:20px;margin-bottom:8px">가입 신청 완료!</h2>
-          <p style="font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:20px">
-            신청해주셔서 감사합니다.<br>
-            영업일 1~2일 내에 담당자가 연락드립니다.<br>
-            승인 후 이메일로 로그인 정보를 보내드려요.
-          </p>
-          <div id="complete-info" style="background:var(--green-bg);border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;color:var(--green-deeper);margin-bottom:20px;text-align:left;line-height:2"></div>
-          <button class="join-submit" onclick="showPage('map')">지도 보러가기</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 비밀번호 찾기 -->
-    <div id="pro-screen-reset" style="display:none">
-      <div class="join-wrap">
-        <div class="join-card">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
-            <button onclick="showProScreen('login')" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:20px;padding:0">←</button>
-            <h2 style="font-size:18px">비밀번호 찾기</h2>
-          </div>
-          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7">가입 시 등록한 이메일로 비밀번호 재설정 링크를 보내드립니다.</p>
-          <div class="field"><label>이메일</label><input type="email" id="reset-email" placeholder="example@email.com"></div>
-          <button class="join-submit" onclick="doReset()">재설정 링크 전송</button>
-        </div>
-      </div>
-    </div>
-
+    <!-- 로그인·가입은 /partner/ 에서 한다. 승인된 중개사가 거기서 들어오면 아래 도구가 열린다 -->
     <!-- 로그인 후: 마이페이지 -->
     <div id="pro-screen-mypage" style="display:none">
       <!-- 상단 헤더 -->
@@ -991,10 +880,6 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
           <button onclick="toggleMyInfoPanel()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1">×</button>
         </div>
         <div id="mypage-info" style="font-size:13px;color:var(--text2);line-height:2.2"></div>
-        <div style="margin-top:14px">
-          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text2)">요금제</div>
-          <div id="mypage-plan-detail" style="background:var(--green-bg);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--green-deeper);font-weight:500"></div>
-        </div>
         <!-- 기능 설정 -->
         <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
           <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text2)">🔧 사이드바 추가 기능</div>
@@ -1201,68 +1086,6 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
       <div style="font-size:17px;font-weight:700;margin-bottom:8px">매물 등록 완료!</div>
       <div style="font-size:13px;color:var(--text2);line-height:1.8">협력 중개사에게 매물 정보가 전달됐어요.<br>빠른 시일 내 담당 중개사가 연락드릴 예정입니다.</div>
       <button class="btn-clear" style="margin-top:14px" onclick="closeSellModal()">닫기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 손님 가입 모달 -->
-<div class="modal-overlay" id="user-modal" onclick="if(event.target===this)closeUserModal()">
-  <div class="modal-box" style="max-width:400px">
-    <!-- 탭 -->
-    <div style="display:flex;border-bottom:1px solid var(--border);margin:-24px -24px 20px">
-      <div id="user-tab-general" onclick="switchUserTab('general')" style="flex:1;padding:14px;text-align:center;font-size:14px;font-weight:700;cursor:pointer;color:var(--green);border-bottom:2px solid var(--green)">일반회원</div>
-      <div id="user-tab-broker" onclick="switchUserTab('broker')" style="flex:1;padding:14px;text-align:center;font-size:14px;font-weight:500;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent">중개사회원</div>
-    </div>
-
-    <!-- 일반회원 탭 -->
-    <div id="user-tab-general-content">
-      <div style="text-align:center;margin-bottom:20px">
-        <div style="font-size:17px;font-weight:700;margin-bottom:6px">집내놓기 & 매물 알림</div>
-        <div style="font-size:13px;color:var(--text3);line-height:1.7">가입하면 관심 단지 매물 알림,<br>집내놓기, 실거래가 조회가 무료예요!</div>
-      </div>
-      <!-- 카카오 로그인 -->
-      <button onclick="kakaoLogin('user')" style="width:100%;height:48px;background:#FEE500;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3C1E1E"><path d="M12 3C6.477 3 2 6.477 2 10.5c0 2.647 1.647 4.98 4.147 6.37L5.5 21l4.27-2.28C10.47 18.9 11.23 19 12 19c5.523 0 10-3.477 10-7.5S17.523 3 12 3z"/></svg>
-        카카오로 1초 만에 시작
-      </button>
-      <div style="display:flex;align-items:center;gap:8px;margin:14px 0">
-        <div style="flex:1;height:1px;background:var(--border)"></div>
-        <span style="font-size:12px;color:var(--text3)">또는</span>
-        <div style="flex:1;height:1px;background:var(--border)"></div>
-      </div>
-      <!-- 이메일 로그인 -->
-      <div id="user-login-form">
-        <div class="field"><label>이메일</label><input type="email" id="u-email" placeholder="example@email.com"></div>
-        <div class="field"><label>비밀번호</label><input type="password" id="u-pw" placeholder="비밀번호"></div>
-        <div id="u-error" style="display:none;color:#c0392b;font-size:12px;margin-bottom:8px;padding:7px 10px;background:#fff3f3;border-radius:var(--radius-sm)"></div>
-        <button onclick="userLogin()" style="width:100%;height:42px;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">로그인</button>
-        <div style="text-align:center;font-size:12px;color:var(--text3)">
-          계정이 없으신가요? <span style="color:var(--green);cursor:pointer;font-weight:500" onclick="showUserSignup()">이메일로 가입</span>
-        </div>
-      </div>
-      <!-- 이메일 회원가입 (숨김) -->
-      <div id="user-signup-form" style="display:none">
-        <div class="field"><label>이름</label><input type="text" id="u-name" placeholder="홍길동"></div>
-        <div class="field"><label>이메일</label><input type="email" id="u-semail" placeholder="example@email.com"></div>
-        <div class="field"><label>비밀번호</label><input type="password" id="u-spw" placeholder="8자 이상"></div>
-        <button onclick="userSignup()" style="width:100%;height:42px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">가입하기</button>
-        <div style="text-align:center;font-size:12px;color:var(--text3);cursor:pointer" onclick="showUserLogin()">← 로그인으로</div>
-      </div>
-    </div>
-
-    <!-- 중개사회원 탭 -->
-    <div id="user-tab-broker-content" style="display:none">
-      <div style="text-align:center;margin-bottom:20px">
-        <div style="font-size:17px;font-weight:700;margin-bottom:6px">중개사라면?<br>아구구의 모든 서비스가 무료!</div>
-        <div style="font-size:13px;color:var(--text3);line-height:1.7">매물 안내서, 집내놓기 연결,<br>협력중개사 마크까지</div>
-      </div>
-      <button onclick="kakaoLogin('broker')" style="width:100%;height:48px;background:#FEE500;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3C1E1E"><path d="M12 3C6.477 3 2 6.477 2 10.5c0 2.647 1.647 4.98 4.147 6.37L5.5 21l4.27-2.28C10.47 18.9 11.23 19 12 19c5.523 0 10-3.477 10-7.5S17.523 3 12 3z"/></svg>
-        카카오로 1초 만에 시작
-      </button>
-      <button onclick="closeUserModal();showPage('pro');" style="width:100%;height:42px;background:var(--white);color:var(--green-dark);border:1.5px solid var(--green);border-radius:var(--radius-sm);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">
-        중개사 PRO 회원가입 →
-      </button>
     </div>
   </div>
 </div>
@@ -3340,11 +3163,12 @@ function runCalc(){calcRun(curCalc);}
 
 // ===== PRO =====
 // ===== PRO 로그인/회원가입 =====
-// 임시 로컬 저장 (서버 연결 전까지)
+// 로그인·가입·승인은 /partner/ (진짜 서버). 여기 proUser 는 매물 안내서에 찍을 이름·연락처일 뿐 권한이 아니다.
 let proUser=null;
 try{ proUser=JSON.parse(localStorage.getItem('proUser')||'null'); }catch(e){}
 
 function showPage(name){
+  if(name==='pro'&&!proUser){location.href='/partner/';return;}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   ge('page-'+name).classList.add('active');
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
@@ -3458,45 +3282,10 @@ function doPtPrint(){
 }
 
 function initProPage(){
-  if(proUser){
-    showProScreen('mypage');
-    loadMypage();
-  } else {
-    showProScreen('login');
-  }
-}
-
-function showProScreen(screen){
-  ['login','signup','complete','reset','mypage'].forEach(s=>{
-    const el=ge('pro-screen-'+s);
-    if(el) el.style.display=s===screen?'block':'none';
-  });
-}
-
-function doLogin(){
-  const email=gv('login-email'),pw=gv('login-pw');
-  const errEl=ge('login-error');
-  if(!email||!pw){errEl.style.display='block';errEl.textContent='이메일과 비밀번호를 입력해주세요.';return;}
-  // admin 계정
-  if(email==='admin'&&pw==='admin'){
-    proUser={name:'구해줘부동산중개',office:'(힐스자이단지내)구해줘부동산중개',tel:'010-5141-6119',email:'admin',plan:'plus',joinDate:new Date().toLocaleDateString('ko-KR')};
-    localStorage.setItem('proUser',JSON.stringify(proUser));
-    showProScreen('mypage');loadMypage();loadListingTab();
-    // 체크박스 이벤트 연결
-    setTimeout(()=>initPriceCheckboxes(),100);
-    return;
-  }
-  const saved=JSON.parse(localStorage.getItem('proAccounts')||'[]');
-  const found=saved.find(u=>u.email===email&&u.pw===pw);
-  if(found){
-    proUser=found;
-    localStorage.setItem('proUser',JSON.stringify(proUser));
-    showProScreen('mypage');loadMypage();loadListingTab();
-    setTimeout(()=>initPriceCheckboxes(),100);
-  } else {
-    errEl.style.display='block';
-    errEl.textContent='이메일 또는 비밀번호가 올바르지 않습니다.';
-  }
+  if(!proUser) return;
+  ge('pro-screen-mypage').style.display='block';
+  loadMypage();
+  setTimeout(()=>initPriceCheckboxes(),100);
 }
 
 function initPriceCheckboxes(){
@@ -3511,66 +3300,17 @@ function initPriceCheckboxes(){
 
 function doLogout(){
   proUser=null;
-  localStorage.removeItem('proUser');
-  showProScreen('login');
+  try{localStorage.removeItem('proUser');localStorage.removeItem('proAccounts');sessionStorage.removeItem('agugu_partner');}catch(e){}
+  showPage('map');
   toast('로그아웃 됐어요.');
-}
-
-function showSignupStep(n){
-  ge('signup-step-1').style.display=n===1?'block':'none';
-  ge('signup-step-2').style.display=n===2?'block':'none';
-  ['step-ind-1','step-ind-2','step-ind-3'].forEach((id,i)=>{
-    const el=ge(id);
-    if(el){
-      el.style.background=i+1===n?'var(--green)':'var(--bg)';
-      el.style.color=i+1===n?'#fff':'var(--text3)';
-    }
-  });
-}
-
-function signupNext(){
-  const name=gv('su-name'),office=gv('su-office'),tel=gv('su-tel'),email=gv('su-email'),pw=gv('su-pw'),pw2=gv('su-pw2');
-  const errEl=ge('signup-error');
-  if(!name||!office||!tel||!email||!pw){errEl.style.display='block';errEl.textContent='필수 항목을 모두 입력해주세요.';return;}
-  if(pw.length<8){errEl.style.display='block';errEl.textContent='비밀번호는 8자 이상이어야 합니다.';return;}
-  if(pw!==pw2){errEl.style.display='block';errEl.textContent='비밀번호가 일치하지 않습니다.';return;}
-  errEl.style.display='none';
-  showSignupStep(2);
-}
-
-let suPlan='plus';
-function suSelectPlan(p){
-  suPlan=p;
-  ge('su-plan-basic').classList.toggle('selected',p==='basic');
-  ge('su-plan-plus').classList.toggle('selected',p==='plus');
-  ge('su-plan-display').textContent=p==='basic'?'선택된 요금제: PRO — 월 7,700원':'선택된 요금제: PRO 플러스 — 월 19,900원';
-}
-
-function signupComplete(){
-  const name=gv('su-name'),office=gv('su-office'),tel=gv('su-tel'),email=gv('su-email'),pw=gv('su-pw'),addr=gv('su-addr');
-  // 로컬에 계정 저장 (서버 연결 전 임시)
-  const accounts=JSON.parse(localStorage.getItem('proAccounts')||'[]');
-  const newUser={name,office,tel,email,pw,addr,plan:suPlan,joinDate:new Date().toLocaleDateString('ko-KR')};
-  accounts.push(newUser);
-  localStorage.setItem('proAccounts',JSON.stringify(accounts));
-  // 완료 화면
-  ge('complete-info').innerHTML=`성함: ${name}<br>사무소: ${office}<br>연락처: ${tel}<br>이메일: ${email}<br>요금제: ${suPlan==='plus'?'PRO 플러스 — 월 19,900원':'PRO — 월 7,700원'}`;
-  showProScreen('complete');
-}
-
-function doReset(){
-  const email=gv('reset-email');
-  if(!email){toast('이메일을 입력해주세요.');return;}
-  toast(`${email}로 재설정 링크를 전송했습니다. (서버 연결 후 실제 발송)`);
-  setTimeout(()=>showProScreen('login'),2000);
 }
 
 function loadMypage(){
   if(!proUser) return;
-  if(ge('mypage-welcome')) ge('mypage-welcome').textContent=`${proUser.name} 중개사님, 안녕하세요!`;
-  if(ge('mypage-plan')) ge('mypage-plan').textContent=proUser.plan==='plus'?'PRO 플러스 이용 중':'PRO 이용 중';
-  if(ge('mypage-info')) ge('mypage-info').innerHTML=`사무소명: ${proUser.office}<br>연락처: ${proUser.tel}<br>이메일: ${proUser.email}<br>주소: ${proUser.addr||'-'}<br>가입일: ${proUser.joinDate||'-'}`;
-  if(ge('mypage-plan-detail')) ge('mypage-plan-detail').textContent=proUser.plan==='plus'?'PRO 플러스 — 월 19,900원 (단지 무제한, 매물안내서 무제한)':'PRO — 월 7,700원 (단지 2개, 매물안내서 월 30장)';
+  const x=v=>String(v==null||v===''?'-':v).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  ge('mypage-welcome').textContent=`${proUser.name} 중개사님, 안녕하세요!`;
+  ge('mypage-plan').textContent=proUser.office||'';
+  ge('mypage-info').innerHTML=`사무소명: ${x(proUser.office)}<br>연락처: ${x(proUser.tel)}<br>이메일: ${x(proUser.email)}<br>주소: ${x(proUser.addr)}`;
   setTimeout(loadFeatSettings,100);
   loadListingTab();
 }
@@ -4351,7 +4091,7 @@ function saveMyApts(){try{localStorage.setItem('myApts',JSON.stringify(myApts));
 const APT_NAMES={hilstate:'힐스테이트자이아산센텀',ipark:'아산 아이파크'};
 function renderFavApts(){const list=ge('fav-apt-list');if(!list)return;if(myApts.length===0){list.innerHTML='<span style="font-size:11px;color:var(--text3)">즐겨찾기 단지가 없어요</span>';return;}list.innerHTML=myApts.map((a,i)=>`<div style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);border:1px solid var(--green-mid);border-radius:20px;padding:4px 8px 4px 12px;font-size:12px;color:var(--green-deeper)"><span style="cursor:pointer;font-weight:500" onclick="quickFavSelect('${a.key}')">${a.name}</span><button onclick="delFavApt(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 2px">×</button></div>`).join('');}
 function toggleFavForm(){const f=ge('fav-add-form');f.style.display=f.style.display==='none'?'block':'none';}
-function addFavApt(){if(!proUser&&myApts.length>=2){toast('무료 회원은 즐겨찾기 2개까지 가능합니다. PRO 가입 시 무제한!');return;}if(!favSelectedCode){toast('단지를 선택해주세요.');return;}var apt=allAptData.find(function(d){return d.code===favSelectedCode;});var name=apt?apt.name:gv('fav-select')||'';if(myApts.find(a=>a.key===favSelectedCode)){toast('이미 즐겨찾기에 있어요.');return;}myApts.push({key:favSelectedCode,name:name});saveMyApts();ge('fav-add-form').style.display='none';var fs=ge('fav-select');if(fs)fs.value='';var sn=ge('fav-selected-name');if(sn)sn.style.display='none';favSelectedCode=null;renderFavApts();toast('⭐ '+name+' 즐겨찾기 추가!');}
+function addFavApt(){if(!proUser&&myApts.length>=2){toast('무료 회원은 즐겨찾기 2개까지 가능합니다. 중개사 회원은 무제한!');return;}if(!favSelectedCode){toast('단지를 선택해주세요.');return;}var apt=allAptData.find(function(d){return d.code===favSelectedCode;});var name=apt?apt.name:gv('fav-select')||'';if(myApts.find(a=>a.key===favSelectedCode)){toast('이미 즐겨찾기에 있어요.');return;}myApts.push({key:favSelectedCode,name:name});saveMyApts();ge('fav-add-form').style.display='none';var fs=ge('fav-select');if(fs)fs.value='';var sn=ge('fav-selected-name');if(sn)sn.style.display='none';favSelectedCode=null;renderFavApts();toast('⭐ '+name+' 즐겨찾기 추가!');}
 function delFavApt(i){myApts.splice(i,1);saveMyApts();renderFavApts();}
 function quickFavSelect(code){pickComplex(code);toast(allAptData.find(x=>x.code===code)?.name+' 선택됨');}
 
@@ -4495,60 +4235,6 @@ async function doPrintSafe(btn){
   doPrint();
 }
 function doPrint(){const d=selectedApt||null;const complex=d?d.name:(ge('manual-complex')?.value||'단지명 미입력');const dong=ge('input-dong')?.value||'';const hoNum=ge('input-ho')?.value||'';const hoFull=dong&&hoNum?dong+' '+hoNum:dong||hoNum||'';const type=ge('input-type')?.value||'';const dir=ge('input-dir')?.value||'';const movein=ge('input-movein')?.value||'';const chkSale=ge('chk-sale')?.checked||false,chkJeonse=ge('chk-jeonse')?.checked||false,chkMonthly=ge('chk-monthly')?.checked||false;const sale=chkSale?(ge('p-sale')?.value||''):'',jeonse=chkJeonse?(ge('p-jeonse')?.value||''):'',deposit=chkMonthly?(ge('p-deposit')?.value||''):'',monthly=chkMonthly?(ge('p-monthly')?.value||''):'';const special=ge('f-special')?.value||'',desc=ge('f-desc')?.value||'';const addr=d?(d.addr||[d.sido,d.sigungu,d.emd].filter(Boolean).join(' ')):(ge('manual-addr')?.value||'');const photoHtml=photos.map(s=>'<img src="'+s+'" alt="매물 사진" style="width:120px;height:85px;object-fit:cover;border-radius:6px;border:1px solid #eee">').join('');const now=new Date(),ds=now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');const monthlyLabel=deposit&&monthly?'보증 '+deposit+'/월 '+monthly+'만원':monthly?monthly+'만원':'협의';const content='<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1D9E75;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1D9E75">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · guhaedo.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">공인중개사 전용<br>'+ds+'</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+complex+'</div><div style="font-size:13px;color:#666;margin-bottom:16px">'+(hoFull?hoFull+' · ':'')+(dir?dir+' · ':'')+addr+'</div>'+(photoHtml?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'+photoHtml+'</div>':'')+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">'+[['타입',type],['동/호',hoFull],['방향',dir],['준공',ge('ci-built')?.value||(ge('manual-built')?.value)||''],['세대수',ge('ci-units')?.value||(ge('manual-units')?.value)||''],['주차',ge('ci-park')?.value||(ge('manual-park')?.value)||''],['난방',ge('ci-heat')?.value||''],['입주가능',movein]].filter(function(r){return r[1];}).map(function(r){return '<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px"><div style="font-size:10px;color:#999;margin-bottom:2px">'+r[0]+'</div><div style="font-size:13px;font-weight:700">'+r[1]+'</div></div>';}).join('')+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(function(r){return r[0];}).map(function(r){return '<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">'+r[1]+'</div><div style="font-size:16px;font-weight:700;color:#0F6E56">'+r[2]+'</div></div>';}).join('')+'</div>'+(special?'<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">⚡ '+special+'</div>':'')+(desc?'<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">'+desc.replace(/\n/g,'<br>')+'</div>':'')+'<div id="ad-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">'+getMatchedBanners(d?d.sido:'',d?d.sigungu:'',d?d.emd:'').map(function(b){return '<img src="'+b.image+'" alt="'+(b.business_name||'지역 광고')+'" style="width:100%;height:60px;object-fit:cover;border-radius:4px;border:1px solid #eee">';}).join('')+'</div><div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">guhaedo.kr 매물 안내서 · 허위매물 금지 · '+ds+'</div>';savePrintHistory({complex,dong,ho:hoNum,type,dir,movein,chkSale,chkJeonse,chkMonthly,sale,jeonse,deposit,monthly,special,desc,addr,built:ge('ci-built')?.value||(ge('manual-built')?.value)||'',units:ge('ci-units')?.value||(ge('manual-units')?.value)||'',park:ge('ci-park')?.value||(ge('manual-park')?.value)||''});const w=window.open('','_blank','width=780,height=900');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-'+complex+'</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap\');*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}body{font-family:\'Noto Sans KR\',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{.no-print{display:none!important}body{padding:12px}}</style></head><body oncontextmenu="return false"><div class="wrap">'+content+'</div><div class="no-print" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1D9E75;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">🖨 인쇄하기</button></div><script>document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S"||e.key==="u"||e.key==="U")){e.preventDefault();}});window.onafterprint=function(){window.close();};<\/script></body></html>');w.document.close();}
-
-// ===== 손님 가입 모달 =====
-let aptClickCount=0;
-let currentUser=null;
-try{currentUser=JSON.parse(localStorage.getItem('guhaeUser')||'null');}catch(e){}
-
-function kakaoLogin(type){
-  const CLIENT_ID='be82d140cac4386ee76d82cc16c65c3e';
-  const REDIRECT='https://guhaedo.kr/kakao-callback';
-  window.location.href=`https://kauth.kakao.com/oauth/authorize?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT)}&response_type=code&state=${type}`;
-}
-function handleKakaoCallback(){
-  const p=new URLSearchParams(window.location.search);
-  if(p.get('kakao_id')){
-    const user={id:p.get('kakao_id'),name:p.get('nickname'),email:p.get('email'),profileImg:p.get('profile_img'),loginType:'kakao',joinDate:new Date().toLocaleDateString('ko-KR')};
-    currentUser=user;localStorage.setItem('guhaeUser',JSON.stringify(user));
-    window.history.replaceState({},'','/');
-    toast(`${user.name}님, 환영해요! 🎉`);
-  }
-  if(p.get('kakao_error')){toast('카카오 로그인에 실패했어요.');window.history.replaceState({},'','/');}
-}
-function openUserModal(){ge('user-modal').style.display='block';document.body.style.overflow='hidden';}
-function closeUserModal(){ge('user-modal').style.display='none';document.body.style.overflow='';}
-function switchUserTab(tab){
-  const g=tab==='general';
-  ge('user-tab-general').style.cssText+=`;color:${g?'var(--green)':'var(--text3)'};border-bottom-color:${g?'var(--green)':'transparent'};font-weight:${g?700:500}`;
-  ge('user-tab-broker').style.cssText+=`;color:${!g?'var(--green)':'var(--text3)'};border-bottom-color:${!g?'var(--green)':'transparent'};font-weight:${!g?700:500}`;
-  ge('user-tab-general-content').style.display=g?'block':'none';
-  ge('user-tab-broker-content').style.display=!g?'block':'none';
-}
-function showUserSignup(){ge('user-login-form').style.display='none';ge('user-signup-form').style.display='block';}
-function showUserLogin(){ge('user-login-form').style.display='block';ge('user-signup-form').style.display='none';}
-function userLogin(){
-  const email=gv('u-email'),pw=gv('u-pw');
-  const users=JSON.parse(localStorage.getItem('guhaeUsers')||'[]');
-  const found=users.find(u=>u.email===email&&u.pw===pw);
-  if(found){currentUser=found;localStorage.setItem('guhaeUser',JSON.stringify(found));closeUserModal();toast(`${found.name}님, 환영해요! 🎉`);}
-  else{const e=ge('u-error');e.style.display='block';e.textContent='이메일 또는 비밀번호가 올바르지 않습니다.';}
-}
-function userSignup(){
-  const name=gv('u-name'),email=gv('u-semail'),pw=gv('u-spw');
-  if(!name||!email||!pw){toast('모두 입력해주세요.');return;}
-  if(pw.length<8){toast('비밀번호는 8자 이상이어야 해요.');return;}
-  const users=JSON.parse(localStorage.getItem('guhaeUsers')||'[]');
-  users.push({name,email,pw,joinDate:new Date().toLocaleDateString('ko-KR')});
-  localStorage.setItem('guhaeUsers',JSON.stringify(users));
-  currentUser={name,email};localStorage.setItem('guhaeUser',JSON.stringify(currentUser));
-  closeUserModal();toast(`${name}님, 가입을 환영해요! 🎉`);
-}
-function countAptClick(){
-  if(currentUser)return;
-  aptClickCount++;
-  if(aptClickCount>=3){aptClickCount=0;setTimeout(()=>openUserModal(),500);}
-}
 
 // ===== 집내놓기 모달 =====
 function openSellModal(){ge('sell-modal').style.display='block';ge('sell-modal-form').style.display='block';ge('sell-modal-confirm').style.display='none';document.body.style.overflow='hidden';var _a=ge('m-agree');if(_a)_a.checked=false;/* ⚠️ 동의는 매번 새로 받는다 */sellInitLoc();}
@@ -5306,7 +4992,6 @@ function openRegionSidebarDefault(){
 
 // ===== 초기화 =====
 window.onload=function(){
-  handleKakaoCallback();
   ge('calc-fields').innerHTML=calcFields(0);
   setTimeout(()=>commUpdate(),50);
   initMap();
