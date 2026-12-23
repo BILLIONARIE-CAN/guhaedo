@@ -26,3 +26,8 @@ _to_delete/
 
 # 원자적 저장용 임시파일 (프로세스가 죽었을 때 남는 잔여물)
 *.tmp-*
+
+# Cloudflare 빌드 결과물 (자동 생성)
+dist/
+cf/.gen/
+.wrangler/

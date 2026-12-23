@@ -1,0 +1,10 @@
+{
+  // Cloudflare 배포 설정 — 비밀키는 여기 절대 적지 않는다 (공개 저장소). 서버 전용 키는 Cloudflare 화면의 Secret 에만 넣는다
+  "name": "guhaedo",
+  "main": "cf/worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node cf/build.mjs" },
+  "assets": { "directory": "dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash" },
+  "observability": { "enabled": true }
+}

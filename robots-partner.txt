@@ -1,3 +1,4 @@
-# partner.a99.co.kr - 중개사 전용 (검색 노출 금지)
+# partner.a99.co.kr (중개사) · manager.a99.co.kr (운영자)
+# 둘 다 검색에 노출되면 안 된다.
 User-agent: *
 Disallow: /

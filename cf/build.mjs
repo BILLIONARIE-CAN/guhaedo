@@ -1,0 +1,121 @@
+// =============================================================
+//  Cloudflare 배포용 빌드  —  node cf/build.mjs
+//  1) 공개할 파일만 dist/ 로 모은다 (스크립트·백업·메모는 올리지 않는다)
+//  2) 13MB 단지 파일을 작은 조각(dist/_d/apt/*.json)으로 나눈다. 원본은 그대로 둔다.
+//  3) 지역 페이지와 단지 사이트맵은 미리 만들어 둔다
+//  4) api/aptpage.js, api/search.js, api/trade.js 를 Cloudflare 용으로 변환한다 (cf/.gen/)
+//     ⚠️ 화면을 고칠 때는 원본 api/*.js 만 고치면 된다. cf/.gen 은 자동 생성물이다.
+//     ⚠️ 원본 구조가 바뀌어 변환이 안 맞으면 빌드가 실패한다. 이때 예전 사이트는 그대로 유지된다.
+// =============================================================
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist'), GEN = path.join(ROOT, 'cf', '.gen');
+const require = createRequire(import.meta.url);
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const SHARDS = 512;
+function shardOf(code) { let h = 2166136261; for (let i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) % SHARDS; }
+
+fs.rmSync(DIST, { recursive: true, force: true }); fs.rmSync(GEN, { recursive: true, force: true });
+fs.mkdirSync(path.join(DIST, '_d', 'apt'), { recursive: true }); fs.mkdirSync(GEN, { recursive: true });
+
+// ── 1) 공개 파일 ─────────────────────────────────────────────
+const ROOT_FILES = /^(index|brief|privacy|terms)\.html$|^(favicon|og-).*\.(png|ico|svg)$|^robots.*\.txt$|^ads\.txt$|^[0-9a-f]{32}\.txt$|^(google|naver).*\.html$|sitemap.*\.xml$|^coords\.json$|^aptfix_regions\.json$/;
+for (const f of fs.readdirSync(ROOT)) if (ROOT_FILES.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(DIST, f));
+const PUBLIC_EXT = /\.(html|json|png|jpe?g|webp|gif|svg|ico|xml|txt|css|js)$/i;
+// ⚠️ partner(중개사 가입)는 아직 일부러 뺐다. 가입자 정보 읽기 권한을 막은 뒤에 넣을 것.
+for (const d of ['banners', 'split_output', 'apt', 'admin-vkz', 'aptfix-vkz', 'master-vkz']) {
+  if (!fs.existsSync(path.join(ROOT, d))) continue;
+  fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
+}
+
+// ── 2) 단지 조각 ─────────────────────────────────────────────
+const APTS = JSON.parse(read('split_output/coords_all_apt.json'));
+const INFO = JSON.parse(read('split_output/kapt_info.json'));
+const keyOf = a => a.sigunguCode || (a.sido + '|' + a.sigungu);
+const bySgg = new Map(), byCode = new Map();
+for (const a of APTS) { if (!a || !a.code) continue; byCode.set(a.code, a); const k = keyOf(a); if (!bySgg.has(k)) bySgg.set(k, []); bySgg.get(k).push(a); }
+const shards = Array.from({ length: SHARDS }, () => ({}));
+for (const a of byCode.values()) {
+  const same = [], other = [];
+  for (const b of bySgg.get(keyOf(a))) { if (b.code === a.code) continue; if (a.emd && b.emd === a.emd) { if (same.push(b) >= 12) break; } else if (other.length < 12) other.push(b); }
+  const near = same.concat(other).slice(0, 12).map(b => ({ code: b.code, name: b.name, emd: b.emd }));
+  shards[shardOf(a.code)][a.code] = { ...a, near, inf: INFO[a.code] || {} };
+}
+shards.forEach((s, i) => fs.writeFileSync(path.join(DIST, '_d', 'apt', i + '.json'), JSON.stringify(s)));
+
+// ── 변환 도우미: 정확히 1번 나올 때만 바꾼다 ─────────────────
+function sub(src, from, to, name) { const n = src.split(from).length - 1; if (n !== 1) throw new Error(`[변환 실패] ${name}: ${n}번 발견 (1번이어야 함). api 원본 구조가 바뀌었습니다.`); return src.replace(from, () => to); }
+function cut(src, start, end, to, name) { const i = src.indexOf(start), j = i < 0 ? -1 : src.indexOf(end, i); if (i < 0 || j < 0) throw new Error(`[변환 실패] ${name} 구간을 못 찾음. api 원본 구조가 바뀌었습니다.`); return src.slice(0, i) + to + src.slice(j + end.length); }
+
+// ── 4-a) 단지페이지 ──────────────────────────────────────────
+const sggInfo = [], seenSgg = new Set(), sggBySido = {};
+for (const a of APTS) if (a && a.sido && a.sigungu) {
+  const k = keyOf(a); if (!seenSgg.has(k)) { seenSgg.add(k); sggInfo.push([k, { sido: a.sido, sigungu: a.sigungu }]); }
+  (sggBySido[a.sido] = sggBySido[a.sido] || new Set()).add(a.sigungu);
+}
+for (const k in sggBySido) sggBySido[k] = [...sggBySido[k]].sort();
+let ap = read('api/aptpage.js');
+ap = cut(ap, "const APTS = require('../split_output/coords_all_apt.json');", 'BY_SGG.get(k).push(a);\n}', "const { loadApt } = require('../data.mjs');", 'aptpage 데이터');
+ap = cut(ap, 'const SGG_BY_SIDO = (function () {', 'const SGG_JSON = JSON.stringify(SGG_BY_SIDO);', 'const SGG_JSON = ' + JSON.stringify(JSON.stringify(sggBySido)) + ';', 'aptpage 시군구 목록');
+ap = cut(ap, 'const SIDO_MAP = new Map();', 'SGG_INFO.set(sg, { sido: a.sido, sigungu: a.sigungu });\n}', 'const SGG_INFO = new Map(' + JSON.stringify(sggInfo) + ');', 'aptpage 지역 표');
+ap = sub(ap, 'const pool = BY_SGG.get(k) || [];\n  const sameEmd', 'const pool = a.near || [];\n  const sameEmd', 'aptpage 주변 단지');
+ap = sub(ap, 'const inf = INFO[a.code] || {};', 'const inf = a.inf || {};', 'aptpage 전화번호');
+ap = sub(ap, 'const a = BY_CODE.get(code);', 'const a = await loadApt(code);', 'aptpage 단지 찾기');
+ap = cut(ap, 'function regionTopPage() {', "BASE + '/region/' + encodeURIComponent(sgCode), body);\n}", 'function regionTopPage() { return null; }\nfunction regionSggPage() { return null; }', 'aptpage 지역 페이지');
+ap = cut(ap, 'async function aptSitemapXml() {', "urls.join('\\n') + '\\n</urlset>\\n';\n}", "async function aptSitemapXml() { throw new Error('빌드 때 미리 만든다'); }", 'aptpage 사이트맵');
+for (const w of ['APTS', 'BY_CODE', 'BY_SGG', 'INFO[', 'SIDO_MAP']) if (new RegExp('(^|[^_A-Z])' + w.replace('[', '\\[')).test(ap.replace(/\/\/.*$/gm, ''))) throw new Error('[변환 실패] aptpage 에 ' + w + ' 가 남아 있음');
+fs.writeFileSync(path.join(GEN, 'aptpage.cjs'), ap);
+
+// ── 4-b) 검색 ────────────────────────────────────────────────
+const idx = APTS.filter(a => a && a.code && a.name).map(a => [a.code, a.name, a.sido || '', a.sigungu || '', a.emd || '']);
+fs.writeFileSync(path.join(GEN, 'search_index.json'), JSON.stringify(idx));
+let se = read('api/search.js');
+se = sub(se, "const APTS = require('../split_output/coords_all_apt.json');", "const APTS = require('./search_index.json').map(f => ({ code: f[0], name: f[1], sido: f[2], sigungu: f[3], emd: f[4] }));", 'search 데이터');
+se = sub(se, "cho: chosungOf(a.name.replace(/\\s/g, ''))", "nm: a.name.replace(/\\s/g, ''), cho: chosungOf(a.name.replace(/\\s/g, ''))", 'search 색인');
+se = sub(se, "const nm = a.name.replace(/\\s/g, '');", 'const nm = a.nm;', 'search 이름');
+fs.writeFileSync(path.join(GEN, 'search.cjs'), se);
+
+// ── 4-c) 실거래: 무료 한도(요청당 외부호출 50번)에 맞춰 한 번에 4개월씩 ──
+let tr = read('api/trade.js');
+tr = sub(tr, 'batchMissing.slice(0, 12)', 'batchMissing.slice(0, 4)', 'trade 묶음1');
+tr = sub(tr, 'batchMissing.slice(12)', 'batchMissing.slice(4)', 'trade 묶음2');
+tr = sub(tr, "require('../split_output/shared_jibun.json')", "require('../../split_output/shared_jibun.json')", 'trade 지번');
+fs.writeFileSync(path.join(GEN, 'trade.mjs'), tr);
+
+// ── 4-d) 공개 키(읽기 전용)는 index.html 에 있는 것을 그대로 쓴다 ──
+const anon = read('index.html').match(/SUPABASE_ANON\s*=\s*['"]([^'"]+)/), surl = read('index.html').match(/https:\/\/[a-z0-9]+\.supabase\.co/);
+if (!anon || !surl) throw new Error('[변환 실패] index.html 에서 공개 키를 못 찾음');
+fs.writeFileSync(path.join(GEN, 'env.mjs'), `process.env.SUPABASE_URL ||= '${surl[0]}';\nprocess.env.SUPABASE_KEY ||= '${anon[1]}';\n`);
+
+// ── 3) 지역 페이지 · 사이트맵 (원본 코드로 그대로 만든다) ─────
+const orig = require('../api/aptpage.js');
+const render = q => new Promise((ok, no) => { const res = { statusCode: 200, setHeader() {}, end(b) { ok({ status: this.statusCode, body: b }); } }; Promise.resolve(orig({ query: q }, res)).catch(no); });
+fs.mkdirSync(path.join(DIST, 'region'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'region.html'), (await render({ region: 'all' })).body);
+let regions = 0;
+for (const k of bySgg.keys()) { const r = await render({ region: k }); if (r.status !== 200) continue; fs.writeFileSync(path.join(DIST, 'region', k + '.html'), r.body); regions++; }
+fs.writeFileSync(path.join(DIST, 'apt-sitemap.xml'), (await render({ sitemap: 'apt' })).body);
+
+// ── 헤더 ─────────────────────────────────────────────────────
+fs.writeFileSync(path.join(DIST, '_headers'), `/split_output/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/region*
+  Cache-Control: public, max-age=3600
+/_d/*
+  X-Robots-Tag: noindex
+/admin-vkz/*
+  X-Robots-Tag: noindex
+/aptfix-vkz/*
+  X-Robots-Tag: noindex
+/master-vkz/*
+  X-Robots-Tag: noindex
+`);
+
+let n = 0, big = 0; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { n++; big = Math.max(big, fs.statSync(p).size); } } })(DIST);
+const maxShard = Math.max(...shards.map(s => JSON.stringify(s).length));
+console.log(`빌드 완료: 파일 ${n}개(한도 20,000) · 가장 큰 파일 ${(big / 1048576).toFixed(1)}MB(한도 25) · 단지 ${byCode.size}개 → 조각 ${SHARDS}개(최대 ${(maxShard / 1024).toFixed(0)}KB) · 지역 ${regions}개`);
+if (n > 19000 || big > 25 * 1048576) throw new Error('Cloudflare 무료 한도에 걸립니다');

@@ -57,3 +57,58 @@ update brokers set status='approved', approved_at=coalesce(approved_at, created_
 
 -- ── 확인 ──────────────────────────────────────────────────────
 select status, role, count(*) from brokers group by status, role order by 1,2;
+
+
+-- =============================================================
+--  2단계 (2026-12-22) — 가입하면 brokers 행이 자동으로 생기게
+--
+--  왜 트리거인가
+--   Supabase 가입(auth.signUp)은 **이메일 인증을 켜면 세션을 바로 안 준다.**
+--   그러면 화면에서 brokers 행을 못 넣는다(권한이 없어서).
+--   → DB 안에서 auth.users 가 생길 때 자동으로 넣는다. 인증 켜든 끄든 똑같이 동작한다.
+--
+--  화면은 가입할 때 이렇게 보내면 된다:
+--    options.data = { name, phone, office_name, reg_no, biz_no, addr,
+--                     agree_version, marketing_agreed }
+--  → raw_user_meta_data 로 들어오고, 아래 트리거가 brokers 로 옮긴다.
+-- =============================================================
+
+create or replace function public.handle_new_broker()
+returns trigger language plpgsql security definer set search_path = public
+as $fn$
+declare m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  -- 중개사 가입으로 들어온 것만 처리한다(나중에 일반 손님 가입이 생겨도 안 섞이게)
+  if coalesce(m->>'signup_type','') <> 'broker' then
+    return new;
+  end if;
+
+  insert into brokers (
+    user_id, email, name, phone, office_name, reg_no, biz_no, addr,
+    status, role, active,
+    agreed_at, agree_version, marketing_agreed, marketing_at
+  ) values (
+    new.id, new.email,
+    nullif(m->>'name',''), nullif(m->>'phone',''), nullif(m->>'office_name',''),
+    nullif(m->>'reg_no',''), nullif(m->>'biz_no',''), nullif(m->>'addr',''),
+    'pending',            -- ⚠️ 승인 전에는 단지에 노출되지 않는다
+    'broker',
+    false,                -- active 도 false. 사장님이 승인해야 true
+    now(),
+    nullif(m->>'agree_version',''),
+    coalesce((m->>'marketing_agreed')::boolean, false),
+    case when coalesce((m->>'marketing_agreed')::boolean, false) then now() end
+  )
+  on conflict (user_id) do nothing;
+
+  return new;
+end;
+$fn$;
+
+drop trigger if exists on_auth_user_created_broker on auth.users;
+create trigger on_auth_user_created_broker
+  after insert on auth.users
+  for each row execute function public.handle_new_broker();
+
+-- 확인
+select tgname, tgenabled from pg_trigger where tgname = 'on_auth_user_created_broker';

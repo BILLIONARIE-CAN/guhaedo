@@ -45,6 +45,11 @@ rem     --cached 라서 내 컴퓨터의 파일은 그대로 남는다. git 목�
 
 echo [1] adding only the safe files ...
 "%GIT%" add .gitignore
+"%GIT%" add index.html
+"%GIT%" add vercel.json
+"%GIT%" add robots-partner.txt
+"%GIT%" add partner
+"%GIT%" add scripts/broker_auth.sql
 "%GIT%" add scripts/metrics_functions.sql
 "%GIT%" add scripts/build_metrics.sql
 "%GIT%" add scripts/collect_kapt_tel.js
@@ -67,7 +72,7 @@ echo [2] what will be committed:
 echo.
 
 echo [3] commit ...
-"%GIT%" commit -m "fix: apply phone override to kapt_info.json (the file actually used), git detection via GitHub Desktop"
+"%GIT%" commit -m "feat: partner login/signup page, manager subdomain, a11y fixes (alt text, contrast, keyboard)"
 
 echo [4] push ...
 "%GIT%" push
