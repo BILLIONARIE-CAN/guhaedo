@@ -4,17 +4,10 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>아구구 통합 관리자</title>
+<title>아구구 매니저</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f4f6f9;color:#1a1a1a}
-  /* 로그인 */
-  #login{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:100}
-  .lbox{background:#fff;padding:32px;border-radius:16px;width:320px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-  .lbox h1{font-size:20px;color:#16a34a;margin-bottom:4px}.lbox p{font-size:12px;color:#888;margin-bottom:18px}
-  .lbox input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px;margin-bottom:10px}
-  .lbox button{width:100%;padding:12px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
-  .lerr{color:#dc2626;font-size:12px;margin-top:8px;display:none}
   /* 앱 */
   #app{display:none}
   header{background:#0f172a;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
@@ -25,6 +18,10 @@
   nav button.on{color:#16a34a;border-bottom-color:#16a34a}
   main{max-width:900px;margin:0 auto;padding:24px 20px}
   .tab{display:none}.tab.on{display:block}
+  #frames{display:none}#frames.on{display:block}
+  #frames iframe{display:none;width:100%;border:0;background:#0f1117}#frames iframe.on{display:block}
+  .out+.out{margin-left:8px}.who{font-size:12px;color:#cbd5e1;margin-right:12px}
+  input[type=password]{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px}
   .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px}
   .card h2{font-size:16px;margin-bottom:12px}
   .todo{background:#fffbeb;border:1px dashed #fbbf24;color:#92400e;border-radius:10px;padding:14px;font-size:13px;line-height:1.6}
@@ -44,68 +41,20 @@
 <!-- 앱 -->
 <div id="app">
   <header>
-    <div class="logo">a99 <b>아구구</b> 관리자</div>
-    <button class="out" onclick="logout()">로그아웃</button>
+    <div class="logo"><b>아구구</b> 매니저</div>
+    <div><span class="who" id="who"></span><button class="out" onclick="window.open('/','_blank')">사이트 보기</button><button class="out" onclick="logout()">로그아웃</button></div>
   </header>
   <nav>
-    <button class="on" onclick="showTab(0,this)">중개사·업체·배너</button>
-    <button onclick="showTab(1,this)">실거래·건축물 진단</button>
-    <button onclick="showTab(2,this)">핀 위치 수정</button>
-    <button onclick="showTab(3,this)">회원·중개사 관리</button>
-    <button onclick="showTab(4,this)">사무소 관리</button>
-    <button onclick="showTab(5,this)">설정</button>
+    <button data-f="ads" onclick="go(this)">중개사·업체·배너</button>
+    <button data-f="pins" onclick="go(this)">단지정보·핀 수정</button>
+    <button data-f="check" onclick="go(this)">실거래·건축물 점검</button>
+    <button data-t="office" onclick="go(this)">사무소</button>
+    <button data-t="set" onclick="go(this)">설정</button>
   </nav>
+  <div id="frames"></div>
   <main>
-    <!-- 0: 중개사/업체/배너 -->
-    <div class="tab on">
-      <div class="card"><h2>중개사·업체·지역배너 관리</h2>
-        <div class="todo">기존 <b>어드민</b> 기능(중개사·업체·배너 등록)을 이 탭으로 이관 예정입니다.<br>지금은 기존 페이지에서 관리: <a href="/admin-vkz">기존 어드민 열기 </a></div>
-      </div>
-    </div>
-    <!-- 1: 진단 -->
-    <div class="tab">
-      <div class="card"><h2>실거래·건축물대장 진단</h2>
-        <div class="todo">기존 <b>마스터</b> 기능(실거래 진단·건축물대장·수동진단)을 이관 예정입니다.<br>지금은: <a href="/master-vkz">기존 마스터 열기 </a></div>
-      </div>
-    </div>
-    <!-- 2: 핀수정 -->
-    <div class="tab">
-      <div class="card"><h2>단지 핀 위치 수정</h2>
-        <div class="todo">기존 <b>핀 수정 도구</b>를 이관 예정입니다.<br>지금은: <a href="/aptfix-vkz">기존 핀수정 열기 </a></div>
-      </div>
-    </div>
-    <!-- 3: 회원·중개사 관리 (개인정보 동의 포함) -->
-    <div class="tab">
-      <div class="card">
-        <h2>중개사 가입 (개인정보 동의 포함)</h2>
-        <p style="font-size:13px;color:#666;margin-bottom:8px">중개사·회원 정보를 받을 땐 아래처럼 <b>개인정보 수집·이용 동의</b>를 반드시 받아야 합니다(법적 필수).</p>
-        <label>성함 *</label><input type="text" id="s-name" placeholder="홍길동">
-        <label>연락처 *</label><input type="tel" id="s-phone" placeholder="010-0000-0000">
-        <label>이메일 *</label><input type="email" id="s-email" placeholder="name@example.com">
-        <label>사무소명 *</label><input type="text" id="s-office" placeholder="○○공인중개사사무소">
-
-        <div class="agree">
-          <div class="row">
-            <input type="checkbox" id="ag-all" onclick="toggleAll(this)">
-            <label for="ag-all" style="margin:0;font-weight:700">전체 동의</label>
-          </div>
-          <hr style="border:none;border-top:1px solid #eee;margin:6px 0">
-          <div class="row">
-            <input type="checkbox" class="ag" id="ag1">
-            <div><label for="ag1" style="margin:0"><span class="req">[필수]</span> 개인정보 수집·이용 동의</label> <a href="/privacy" target="_blank" style="font-size:11px;color:#16a34a">전문 보기</a>
-              <div class="doc">수집 항목: 성함, 연락처, 이메일, 사무소명 · 수집 목적: 중개사 회원 관리 및 서비스 제공 · 보유 기간: 회원 탈퇴 시까지. 동의를 거부할 수 있으나, 거부 시 가입이 제한됩니다.</div></div>
-          </div>
-          <div class="row">
-            <input type="checkbox" class="ag" id="ag2">
-            <div><label for="ag2" style="margin:0"><span class="opt">[선택]</span> 마케팅 정보 수신 동의</label>
-              <div class="doc">서비스 소식·혜택 안내를 문자·이메일로 받습니다. 미동의해도 가입에 문제없습니다.</div></div>
-          </div>
-        </div>
-        <button class="btn" onclick="submitSignup()">중개사 등록</button>
-      </div>
-    </div>
-    <!-- 4: 사무소 관리 -->
-    <div class="tab">
+    <!-- 사무소 -->
+    <div class="tab" id="t-office">
       <div class="card" style="background:#f0fdf4;border-color:#bbf7d0">
         <div style="font-size:13px;color:#166534;line-height:1.7">여기서 등록한 사무소는 <b>소개 페이지(<a href="/about" target="_blank" style="color:#15803d">/about</a>)</b>와 <b>문의 페이지(<a href="/contact" target="_blank" style="color:#15803d">/contact</a>)</b>에 자동으로 반영됩니다. 여러 개 등록하고 그중 하나를 <b>대표</b>로 지정하면 그 사무소가 노출됩니다.</div>
       </div>
@@ -144,29 +93,55 @@
         </div>
       </div>
     </div>
-    <!-- 5: 설정 -->
-    <div class="tab">
-      <div class="card"><h2>설정</h2>
-        <div class="todo">관리자 계정 등 설정을 여기 모을 예정입니다.<br>사무소 정보는 <b>사무소 관리</b> 탭에서 바꾸세요.</div>
+    <!-- 설정 -->
+    <div class="tab" id="t-set">
+      <div class="card"><h2>비밀번호 바꾸기</h2>
+        <form onsubmit="event.preventDefault();changePw()">
+          <input type="email" id="pw-em" autocomplete="username" hidden>
+          <label for="pw-cur">지금 비밀번호</label><input type="password" id="pw-cur" autocomplete="current-password" required>
+          <label for="pw-new">새 비밀번호 <span style="font-weight:400;color:#666">(10자 이상)</span></label><input type="password" id="pw-new" autocomplete="new-password" minlength="10" required>
+          <label for="pw-new2">새 비밀번호 한 번 더</label><input type="password" id="pw-new2" autocomplete="new-password" minlength="10" required>
+          <button class="btn" type="submit">바꾸기</button>
+          <div id="pw-msg" role="status" style="font-size:13px;margin-top:10px"></div>
+        </form>
       </div>
     </div>
   </main>
 </div>
 
-<script src="/admin-vkz/mgr.js"></script>
+<script src="/manager/mgr.js"></script>
 <script>
-// 로그인은 /admin-vkz/mgr.js 가 맡는다 (이메일+비밀번호, 슈파베이스가 확인)
+// 로그인은 /manager/mgr.js 가 맡는다 (이메일+비밀번호, 슈파베이스가 확인)
 function logout(){ MGR.logout(); }
 window.addEventListener('DOMContentLoaded',function(){
-  MGR.start(function(){ document.getElementById('app').style.display='block'; ofLoad(); ofLog(); });
+  MGR.start(function(){
+    document.getElementById('app').style.display='block';
+    document.getElementById('who').textContent=MGR.email(); document.getElementById('pw-em').value=MGR.email();
+    var h=location.hash.slice(1); go(document.querySelector('nav button[data-f="'+h+'"],nav button[data-t="'+h+'"]')||document.querySelector('nav button'));
+  });
 });
-function showTab(i,btn){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
-  btn.classList.add('on');
-  document.querySelectorAll('.tab')[i].classList.add('on');
+// 탭: 큰 화면(ads·pins·check)은 처음 누를 때 불러오고, 그 뒤엔 숨겼다 보였다만 한다(입력하던 내용이 안 날아가게)
+var ofReady=false;
+function go(btn){
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b===btn);});
+  var f=btn.getAttribute('data-f'), t=btn.getAttribute('data-t'), box=document.getElementById('frames');
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.id==='t-'+t);});
+  box.classList.toggle('on',!!f);
+  box.querySelectorAll('iframe').forEach(function(x){x.classList.toggle('on',x.id==='f-'+f);});
+  if(f&&!document.getElementById('f-'+f)){ var i=document.createElement('iframe'); i.id='f-'+f; i.className='on'; i.title=btn.textContent; i.src='/manager/'+f; box.appendChild(i); }
+  if(t==='office'&&!ofReady){ ofReady=true; ofLoad(); ofLog(); }
+  fit(); history.replaceState(null,'','#'+(f||t));
 }
-function toggleAll(el){ document.querySelectorAll('.ag').forEach(c=>c.checked=el.checked); }
+function fit(){ var box=document.getElementById('frames'); var h=Math.max(400,window.innerHeight-box.getBoundingClientRect().top-window.scrollY); box.querySelectorAll('iframe').forEach(function(x){x.style.height=h+'px';}); }
+window.addEventListener('resize',fit);
+async function changePw(){
+  var m=document.getElementById('pw-msg'), a=document.getElementById('pw-new').value, ids=['pw-cur','pw-new','pw-new2'];
+  m.style.color='#b91c1c';
+  if(a!==document.getElementById('pw-new2').value){ m.textContent='새 비밀번호 두 칸이 서로 다릅니다.'; return; }
+  m.style.color='#555'; m.textContent='바꾸는 중…';
+  try{ await MGR.changePassword(document.getElementById('pw-cur').value,a); m.style.color='#15803d'; m.textContent='바꿨습니다. 다음부터 새 비밀번호로 로그인하세요.'; ids.forEach(function(i){document.getElementById(i).value='';}); }
+  catch(e){ m.style.color='#b91c1c'; m.textContent=e.message; }
+}
 // ===== 사무소 관리 =====
 const SB_URL='https://nqnbbccazjanjhktknyz.supabase.co';
 const SB_ANON='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
@@ -249,16 +224,6 @@ async function ofSave(){
   }catch(e){ m.style.color='#dc2626'; m.textContent=e.message; }
 }
 
-function submitSignup(){
-  const name=document.getElementById('s-name').value.trim();
-  const phone=document.getElementById('s-phone').value.trim();
-  const email=document.getElementById('s-email').value.trim();
-  const office=document.getElementById('s-office').value.trim();
-  if(!name||!phone||!email||!office){ alert('성함·연락처·이메일·사무소명은 필수입니다.'); return; }
-  if(!document.getElementById('ag1').checked){ alert('[필수] 개인정보 수집·이용 동의가 필요합니다.'); return; }
-  // TODO: Supabase brokers 테이블에 저장 연결
-  alert('등록 폼 동작 확인 완료.\n(다음 단계에서 Supabase 저장 연결 예정)');
-}
 </script>
 </body>
 </html>

@@ -397,7 +397,7 @@ function hubHtml(title, desc, canonical, body) {
     + '<footer><a href="/rank">아파트 랭킹</a> · <a href="/region">전국 지역별 아파트</a> · <a href="/about">소개</a> · <a href="/contact">문의</a> · <a href="/privacy">개인정보처리방침</a> · <a href="' + BASE + '/">아구구 홈</a> · © 2026 아구구</footer></div></body></html>';
 }
 // ===== 사무소 정보 (offices 테이블, 대표 사무소 1건) =====
-//  관리자 → /admin-vkz/hub → [사무소 관리] 탭에서 입력한 값이 그대로 반영된다.
+//  매니저(/manager/) → [사무소] 탭에서 입력한 값이 그대로 반영된다.
 //  코드에 상호·연락처를 박지 않기 위한 구조. 값이 없으면 안내문만 보여준다.
 async function fetchOffice() {
   try {
@@ -438,9 +438,9 @@ function ofTable(o) {
     + ofRow('영업시간', o.hours)
     + '</table>';
 }
-function ofEmpty(what) {
-  return '<div class="of-empty"><b>아직 사무소 정보가 등록되지 않았습니다.</b><br>'
-    + '관리자 페이지의 <b>사무소 관리</b> 탭에서 사무소를 등록하면 이 ' + what + ' 내용이 자동으로 채워집니다.</div>';
+function ofEmpty() {
+  // ⚠️ 손님이 보는 화면이다. 관리자용 안내를 적지 말 것.
+  return '<div class="of-empty"><b>연락처를 준비하고 있습니다.</b><br>등록되는 대로 이 자리에 안내해 드리겠습니다.</div>';
 }
 async function aboutPage() {
   const o = await fetchOffice();

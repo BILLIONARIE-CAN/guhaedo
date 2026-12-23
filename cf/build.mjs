@@ -28,7 +28,7 @@ const ROOT_FILES = /^(index|brief|privacy|terms)\.html$|^(favicon|og-).*\.(png|i
 for (const f of fs.readdirSync(ROOT)) if (ROOT_FILES.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(DIST, f));
 const PUBLIC_EXT = /\.(html|json|png|jpe?g|webp|gif|svg|ico|xml|txt|css|js)$/i;
 // ⚠️ partner(중개사 가입)는 아직 일부러 뺐다. 가입자 정보 읽기 권한을 막은 뒤에 넣을 것.
-for (const d of ['banners', 'split_output', 'apt', 'admin-vkz', 'aptfix-vkz', 'master-vkz']) {
+for (const d of ['banners', 'split_output', 'apt', 'manager']) {
   if (!fs.existsSync(path.join(ROOT, d))) continue;
   fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
 }
@@ -122,12 +122,10 @@ fs.writeFileSync(path.join(DIST, '_headers'), `/split_output/*
   Cache-Control: public, max-age=3600
 /_d/*
   X-Robots-Tag: noindex
-/admin-vkz/*
+/manager/*
   X-Robots-Tag: noindex
-/aptfix-vkz/*
-  X-Robots-Tag: noindex
-/master-vkz/*
-  X-Robots-Tag: noindex
+  X-Frame-Options: SAMEORIGIN
+  Cache-Control: no-store
 `);
 
 let n = 0, big = 0; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { n++; big = Math.max(big, fs.statSync(p).size); } } })(DIST);

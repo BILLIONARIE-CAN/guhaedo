@@ -31,3 +31,13 @@ _to_delete/
 dist/
 cf/.gen/
 .wrangler/
+
+# 공개할 필요 없는 문서·백업 (2026-12-23) — 내 컴퓨터에만 둔다
+/Claude outputs/
+/_apply/
+인수인계_*.md
+push_log.txt
+kapt_diag_result.txt
+*.bak
+*.bak-*
+*.bak2-*

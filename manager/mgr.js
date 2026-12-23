@@ -1,9 +1,19 @@
-/* 아구구 매니저 로그인 (관리자 화면 4곳이 함께 쓴다)
+/* 아구구 매니저 로그인 (매니저 화면과 그 안의 탭들이 함께 쓴다)
    - 비밀번호 확인은 슈파베이스가 한다. 코드에는 비밀번호가 없다.
    - 진짜 자물쇠는 DB 쪽(is_manager 정책)이다. 이 화면을 우회해도 매니저 계정이 아니면 아무것도 못 고친다.
    - 로그인 정보는 이 탭을 닫으면 사라진다(sessionStorage). 광고 코드가 도는 본 사이트와 섞이지 않게 일부러 그렇게 했다.
    쓰는 법:  MGR.start(function(){ ...로그인 뒤 할 일... });   MGR.logout(); */
 (function () {
+  // 매니저 화면 안에 끼워진 탭(ads·check·pins)은 로그인을 따로 하지 않고 바깥 화면 것을 그대로 쓴다.
+  // (각자 로그인 연장을 하면 서로의 로그인을 무효로 만든다)
+  var top_ = null; try { if (window.top !== window && window.top.MGR) top_ = window.top.MGR; } catch (e) {}
+  if (top_) {
+    window.fetch = function (u, o) { return top_.fetch(u, o); };
+    window.MGR = { embedded: true, start: top_.ready, logout: top_.logout, email: top_.email, fetch: top_.fetch, ready: top_.ready };
+    document.documentElement.classList.add('in-mgr');
+    var st = document.createElement('style'); st.textContent = '.in-mgr .mgr-hide{display:none!important}'; document.head.appendChild(st);
+    return;
+  }
   var URL_ = 'https://nqnbbccazjanjhktknyz.supabase.co', KEY = 'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
   var STORE = 'agugu_mgr', rawFetch = window.fetch.bind(window), ses = null, onReady = null, started = false, refreshing = null;
   try { ses = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (e) { ses = null; }
@@ -64,7 +74,8 @@
       .catch(function (e) { say(e.message === 'Failed to fetch' ? '인터넷 연결을 확인해 주세요.' : e.message); })
       .then(function () { btn.disabled = false; btn.textContent = '로그인'; });
   }
-  function enter() { if (box) box.style.display = 'none'; if (!started) { started = true; onReady && onReady(); } }
+  var waiting = [];
+  function enter() { if (box) box.style.display = 'none'; if (!started) { started = true; onReady && onReady(); waiting.splice(0).forEach(function (f) { f(); }); } }
   function quit() { if (ses) auth('logout?scope=local', {}, ses.at).catch(function () {}); keep(null); }
   window.MGR = {
     start: function (cb) {
@@ -73,7 +84,17 @@
         .catch(function () { show('서버 확인에 실패했습니다. 다시 로그인해 주세요.'); });
     },
     logout: function () { quit(); location.reload(); },
-    email: function () { return ses ? ses.email : ''; }
+    email: function () { return ses ? ses.email : ''; },
+    fetch: window.fetch,
+    ready: function (cb) { started ? cb() : waiting.push(cb); },
+    // 비밀번호 바꾸기 (지금 비밀번호가 맞는지 먼저 확인한다)
+    changePassword: function (cur, next) {
+      return auth('token?grant_type=password', { email: ses.email, password: cur }).then(function (r) {
+        if (!r.ok) throw new Error(r.status === 429 ? '시도가 너무 많습니다. 잠시 후 다시 해주세요.' : '지금 비밀번호가 맞지 않습니다.');
+        return r.json();
+      }).then(function (j) { keep(j); return rawFetch(URL_ + '/auth/v1/user', { method: 'PUT', headers: { apikey: KEY, Authorization: 'Bearer ' + ses.at, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: next }) }); })
+        .then(function (r) { if (r.ok) return true; return r.json().catch(function () { return {}; }).then(function (e) { throw new Error(/same|different/i.test(e.msg || e.message || '') ? '지금과 다른 비밀번호를 넣어주세요.' : '변경 실패: ' + (e.msg || e.message || r.status)); }); });
+    }
   };
   setInterval(function () { if (ses) fresh().then(function (ok) { if (!ok && !ses && started) show('로그인이 만료됐습니다. 다시 로그인해 주세요.'); }); }, 30000);
 })();
