@@ -1,0 +1,21 @@
+name: 새 주소 알리기 (네이버·빙)
+
+# 매주 월요일 오후 1시(한국). 예전 Vercel 크론을 옮겨온 것.
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/run_job.mjs indexnow

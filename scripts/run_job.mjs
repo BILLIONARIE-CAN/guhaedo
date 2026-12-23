@@ -7,7 +7,7 @@
 //  지금: Actions 안에서 api/warm.js 를 바로 실행. 사이트는 전혀 거치지 않는다.
 //  수집·매칭 규칙은 api/warm.js 원본을 그대로 쓴다. 고칠 일이 있으면 거기만 고친다.
 //
-//  필요한 것: GitHub 저장소 Secret  SUPABASE_KEY (service_role). ⚠️ 코드에 절대 적지 말 것.
+//  필요한 것: GitHub 저장소 Secret  SUPABASE_KEY (슈파베이스 Secret key, sb_secret_…). ⚠️ 코드에 절대 적지 말 것.
 // =============================================================
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -16,6 +16,20 @@ const job = process.argv[2];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 process.env.SUPABASE_URL ||= 'https://nqnbbccazjanjhktknyz.supabase.co';
+process.env.SUPABASE_KEY = (process.env.SUPABASE_KEY || '').trim();
+
+// 슈파베이스 새 키(sb_secret_…)는 apikey 칸으로만 보내야 한다. Authorization 칸에 넣으면 거절당한다.
+// api/warm.js 는 두 칸에 다 넣으므로 새 키일 때만 여기서 한 칸을 뺀다. (옛 service_role 키는 2027년 초에 없어진다)
+if (process.env.SUPABASE_KEY.startsWith('sb_')) {
+  const raw = globalThis.fetch;
+  globalThis.fetch = (url, opt = {}) => {
+    if (String(url).startsWith(process.env.SUPABASE_URL)) {
+      const h = new Headers(opt.headers); h.delete('Authorization');
+      opt = { ...opt, headers: h };
+    }
+    return raw(url, opt);
+  };
+}
 
 // 사이트 주소로 부르던 것과 똑같은 모양으로 함수를 부른다
 function call(handler, query) {
@@ -47,7 +61,7 @@ async function warm() {
       await sleep(20000); continue;
     }
     // ⚠️ warm.js 는 저장 실패를 조용히 넘긴다. 진행 위치가 안 움직이면 = 저장이 안 되고 있는 것(키가 틀렸거나 DB 장애).
-    if (r.cursor <= last) { if (++stuck >= 3) { ok = 0; stop = '저장 안 됨 — SUPABASE_KEY 가 service_role 키인지 확인'; break; } await sleep(5000); continue; }
+    if (r.cursor <= last) { if (++stuck >= 3) { ok = 0; stop = '저장 안 됨 — SUPABASE_KEY 가 Secret key(sb_secret_…)인지 확인'; break; } await sleep(5000); continue; }
     last = r.cursor; stuck = 0; ok++; soft = 0;
     if (ok % 10 === 1) console.log(`[${ok}] ${JSON.stringify(r).slice(0, 300)}`);
     await sleep(1000);
