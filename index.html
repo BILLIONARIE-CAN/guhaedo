@@ -3453,42 +3453,7 @@ function doPtPrint(){
     chkSale:ge('chk-sale')?.checked,chkJeonse:ge('chk-jeonse')?.checked,chkMonthly:ge('chk-monthly')?.checked});
 
   const w=window.open('','_blank','width=780,height=900');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-${complex}</title><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{button{display:none}body{padding:12px}}</style></head><body><div class="wrap">${content}</div><div style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1D9E75;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">🖨 인쇄하기</button></div><script>
-/* ⚠️ 2026-12-22 접근성 — 키보드만으로 조작 가능하게
-   문제: onclick 을 <div> 에 달면 **마우스로만** 눌린다. 탭 키로 갈 수도, 엔터로 누를 수도 없다.
-         실측 134개 중 20개가 그랬다(로고·상단 탭·시도 선택 버튼 등).
-   해결: ① 그런 요소에 tabindex=0 과 role=button 을 붙여 탭 키가 닿게 하고
-         ② 엔터/스페이스를 클릭으로 바꿔준다(이벤트 위임 1개라 가볍다).
-   ⚠️ 앞으로 새 버튼을 만들 땐 되도록 <button> 을 쓸 것. 그러면 이 보정이 필요 없다. */
-(function(){
-  var NATIVE = {A:1,BUTTON:1,INPUT:1,SELECT:1,TEXTAREA:1};
-  function upgrade(){
-    var list = document.querySelectorAll('[onclick]:not([data-kbd])');
-    for (var i=0;i<list.length;i++){
-      var el=list[i];
-      el.setAttribute('data-kbd','1');
-      if (NATIVE[el.tagName] || el.hasAttribute('tabindex')) continue;
-      el.setAttribute('tabindex','0');
-      if (!el.getAttribute('role')) el.setAttribute('role','button');
-    }
-  }
-  // 엔터/스페이스 → 클릭 (위임 하나로 전부 처리)
-  document.addEventListener('keydown', function(e){
-    if (e.key!=='Enter' && e.key!==' ' && e.key!=='Spacebar') return;
-    var el=e.target;
-    if (!el || NATIVE[el.tagName] || el.isContentEditable) return;
-    if (!el.hasAttribute('onclick')) return;
-    e.preventDefault();
-    el.click();
-  });
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', upgrade);
-  else upgrade();
-  window.addEventListener('load', upgrade);
-  setTimeout(upgrade, 2000);   // 지도·목록이 나중에 그려지는 것들까지
-  window.__kbdUpgrade = upgrade;  // 새로 그린 뒤 직접 부를 수도 있게
-})();
-</script>
-</body></html>`);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-${complex}</title><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{button{display:none}body{padding:12px}}</style></head><body><div class="wrap">${content}</div><div style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1D9E75;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">🖨 인쇄하기</button></div></body></html>`);
   w.document.close();
 }
 
@@ -5362,5 +5327,40 @@ window.onload=function(){
 };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ⚠️ 2026-12-22 접근성 — 키보드만으로 조작 가능하게
+   문제: onclick 을 <div> 에 달면 **마우스로만** 눌린다. 탭 키로 갈 수도, 엔터로 누를 수도 없다.
+         실측 134개 중 20개가 그랬다(로고·상단 탭·시도 선택 버튼 등).
+   해결: ① 그런 요소에 tabindex=0 과 role=button 을 붙여 탭 키가 닿게 하고
+         ② 엔터/스페이스를 클릭으로 바꿔준다(이벤트 위임 1개라 가볍다).
+   ⚠️ 앞으로 새 버튼을 만들 땐 되도록 <button> 을 쓸 것. 그러면 이 보정이 필요 없다. */
+(function(){
+  var NATIVE = {A:1,BUTTON:1,INPUT:1,SELECT:1,TEXTAREA:1};
+  function upgrade(){
+    var list = document.querySelectorAll('[onclick]:not([data-kbd])');
+    for (var i=0;i<list.length;i++){
+      var el=list[i];
+      el.setAttribute('data-kbd','1');
+      if (NATIVE[el.tagName] || el.hasAttribute('tabindex')) continue;
+      el.setAttribute('tabindex','0');
+      if (!el.getAttribute('role')) el.setAttribute('role','button');
+    }
+  }
+  // 엔터/스페이스 → 클릭 (위임 하나로 전부 처리)
+  document.addEventListener('keydown', function(e){
+    if (e.key!=='Enter' && e.key!==' ' && e.key!=='Spacebar') return;
+    var el=e.target;
+    if (!el || NATIVE[el.tagName] || el.isContentEditable) return;
+    if (!el.hasAttribute('onclick')) return;
+    e.preventDefault();
+    el.click();
+  });
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', upgrade);
+  else upgrade();
+  window.addEventListener('load', upgrade);
+  setTimeout(upgrade, 2000);   // 지도·목록이 나중에 그려지는 것들까지
+  window.__kbdUpgrade = upgrade;  // 새로 그린 뒤 직접 부를 수도 있게
+})();
+</script>
 </body>
 </html>

@@ -40,6 +40,7 @@ rem     --cached 라서 내 컴퓨터의 파일은 그대로 남는다. git 목�
 echo [1] adding Cloudflare files only ...
 "%GIT%" add .gitignore
 "%GIT%" add wrangler.jsonc
+"%GIT%" add index.html
 "%GIT%" add cf/build.mjs cf/data.mjs cf/worker.mjs
 
 echo.
@@ -48,7 +49,7 @@ echo [2] what will be committed:
 echo.
 
 echo [3] commit ...
-"%GIT%" commit -m "feat: Cloudflare Workers deploy (sharded apt data)" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01QAMHCnDdztxtagfZwJBue9"
+"%GIT%" commit -m "fix: broken home page (misplaced keyboard script), build-time html check" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01QAMHCnDdztxtagfZwJBue9"
 
 echo [4] push ...
 "%GIT%" push

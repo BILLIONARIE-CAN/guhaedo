@@ -9,6 +9,7 @@
 // =============================================================
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +32,20 @@ for (const d of ['banners', 'split_output', 'apt', 'admin-vkz', 'aptfix-vkz', 'm
   if (!fs.existsSync(path.join(ROOT, d))) continue;
   fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
 }
+
+// ── 화면 검사: 페이지 안 자바스크립트가 문법 오류면 배포를 멈춘다 ──
+//    (2026-12-22 index.html 에 코드가 엉뚱한 곳에 들어가 첫 화면이 통째로 깨진 적이 있다)
+(function check(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { check(p); continue; }
+    if (!e.name.endsWith('.html')) continue;
+    for (const m of fs.readFileSync(p, 'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/\bsrc\s*=|type\s*=\s*["']?(application|module|text\/(?!javascript))/i.test(m[1])) continue;
+      try { new vm.Script(m[2]); } catch (err) { throw new Error(`[화면 검사 실패] ${path.relative(DIST, p)}: ${err.message}`); }
+    }
+  }
+})(DIST);
 
 // ── 2) 단지 조각 ─────────────────────────────────────────────
 const APTS = JSON.parse(read('split_output/coords_all_apt.json'));
