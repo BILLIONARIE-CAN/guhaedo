@@ -41,27 +41,6 @@
 </head>
 <body>
 
-<!-- 로그인 -->
-<div id="login">
-  <div class="lbox">
-    <h1>아구구 통합 관리자</h1>
-    <p>관리자 전용입니다</p>
-    <input type="password" id="pw" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
-    <button onclick="doLogin()">로그인</button>
-    <div class="lerr" id="lerr">비밀번호가 올바르지 않습니다.</div>
-    <div style="font-size:12px;color:#888;margin-top:14px">
-      <a href="javascript:toggleFirst()" style="color:#16a34a;font-weight:700">비밀번호 처음 설정하기 / 변경</a>
-    </div>
-    <div id="firstbox" style="display:none;text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid #eee">
-      <div style="font-size:12px;color:#666;margin-bottom:8px;line-height:1.6">비밀번호는 <b>서버에 암호화되어</b> 저장됩니다. 홈페이지 코드에는 남지 않습니다.</div>
-      <input type="password" id="np" placeholder="새 비밀번호 (8자 이상)">
-      <input type="password" id="op" placeholder="기존 비밀번호 (처음이면 비워두세요)">
-      <button onclick="doSetPw()">설정</button>
-      <div id="nperr" style="font-size:12px;margin-top:8px"></div>
-    </div>
-  </div>
-</div>
-
 <!-- 앱 -->
 <div id="app">
   <header>
@@ -174,32 +153,12 @@
   </main>
 </div>
 
+<script src="/admin-vkz/mgr.js"></script>
 <script>
-// 비밀번호는 코드에 두지 않는다. Supabase 함수(check_admin_pw)가 서버에서 검증한다.
-function toggleFirst(){ const b=document.getElementById('firstbox'); b.style.display = b.style.display==='none' ? 'block' : 'none'; }
-function enterApp(){ document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; }
-async function doLogin(){
-  const pw=document.getElementById('pw').value, err=document.getElementById('lerr');
-  err.style.display='block'; err.style.color='#888'; err.textContent='확인 중…';
-  try{
-    const ok=await rpc('check_admin_pw',{p_pw:pw});
-    if(ok===true){ ofPw=pw; sessionStorage.setItem('hub_pw',pw); err.style.display='none'; enterApp(); ofLoad(); ofLog(); }
-    else { err.style.color='#dc2626'; err.textContent='비밀번호가 올바르지 않습니다.'; }
-  }catch(e){ err.style.color='#dc2626'; err.textContent=e.message; }
-}
-async function doSetPw(){
-  const np=document.getElementById('np').value, op=document.getElementById('op').value, m=document.getElementById('nperr');
-  m.style.color='#666'; m.textContent='처리 중…';
-  try{ const res=await rpc('set_admin_pw',{p_old:op,p_new:np});
-    const ok=String(res).indexOf('완료')===0;
-    m.style.color=ok?'#16a34a':'#dc2626'; m.textContent=res;
-    if(ok){ document.getElementById('np').value=''; document.getElementById('op').value=''; }
-  }catch(e){ m.style.color='#dc2626'; m.textContent=e.message; }
-}
-function logout(){ sessionStorage.removeItem('hub_pw'); location.reload(); }
+// 로그인은 /admin-vkz/mgr.js 가 맡는다 (이메일+비밀번호, 슈파베이스가 확인)
+function logout(){ MGR.logout(); }
 window.addEventListener('DOMContentLoaded',function(){
-  const saved=sessionStorage.getItem('hub_pw');
-  if(saved){ ofPw=saved; enterApp(); ofLoad(); ofLog(); }
+  MGR.start(function(){ document.getElementById('app').style.display='block'; ofLoad(); ofLog(); });
 });
 function showTab(i,btn){
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));

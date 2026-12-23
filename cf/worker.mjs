@@ -12,6 +12,7 @@ import trade from './.gen/trade.mjs';
 import apt from '../api/apt.js';
 import building from '../api/building.js';
 import land from '../api/land.js';
+import diag from '../api/diag.js';
 
 // 원본에는 '저장은 던져놓고 바로 응답' 하는 곳이 있다(실거래 캐시 등).
 // Cloudflare 는 응답 뒤 남은 일을 끊으므로, 요청 중에 시작한 호출은 끝까지 기다려 준다.
@@ -75,6 +76,14 @@ export default {
     const url = new URL(request.url);
     let path; try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
     if (path === '/api/warm' && url.searchParams.get('status') === '1') return ctxStore.run({ env, ctx }, warmStatus);
+    // 관리자 진단용 국토부 조회 — 매니저 로그인한 사람만 (남이 불러서 국토부 한도를 태우지 못하게)
+    if (path === '/api/diag') {
+      const token = request.headers.get('Authorization') || '';
+      if (request.method !== 'GET' || url.searchParams.get('op') !== 'district') return new Response('Not Found', { status: 404 });
+      const ok = /^Bearer ey/.test(token) && await fetch(process.env.SUPABASE_URL + '/rest/v1/rpc/is_manager', { method: 'POST', headers: { apikey: process.env.SUPABASE_KEY, Authorization: token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(5000) }).then(r => r.ok && r.json()).catch(() => false);
+      if (ok !== true) return new Response(JSON.stringify({ error: '매니저 로그인이 필요합니다' }), { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+      return ctxStore.run({ env, ctx }, () => run(diag, Object.fromEntries(url.searchParams), request));
+    }
     const hit = route(path);
     if (!hit) return new Response(NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });

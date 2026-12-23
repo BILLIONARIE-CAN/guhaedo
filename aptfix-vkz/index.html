@@ -100,12 +100,6 @@
 </style>
 </head>
 <body>
-<div id="gate">
-  <div class="t">🔧 아파트 단지 수정 작업대</div>
-  <input id="pw" type="password" placeholder="비밀번호" autofocus>
-  <button onclick="checkPw()">입장</button>
-</div>
-
 <div id="app">
 <div class="wrap">
   <div class="side">
@@ -177,6 +171,7 @@
   </div>
 </div>
 
+<script src="/admin-vkz/mgr.js"></script>
 <script>
 var SUPA_URL='https://nqnbbccazjanjhktknyz.supabase.co';
 var SUPA_KEY='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
@@ -190,8 +185,7 @@ var apts=[], fixMap={}, idx=-1, filter='todo', currentRegion='44200', map=null, 
 var tradeData={buy:[],jeonse:[],monthly:[]}, charts={buy:null,jeonse:null,monthly:null}, tradeSrc='';
 if(window.Chart){Chart.defaults.color='#94a3b8';Chart.defaults.borderColor='rgba(148,163,184,.15)';}
 
-function checkPw(){ if(document.getElementById('pw').value==='agugu9427'){ document.getElementById('gate').style.display='none'; document.getElementById('app').style.display='block'; init(); } else { alert('비밀번호가 틀렸습니다'); } }
-document.getElementById('pw').addEventListener('keydown',function(e){ if(e.key==='Enter')checkPw(); });
+MGR.start(function(){ document.getElementById('app').style.display='block'; init(); });
 document.getElementById('form').addEventListener('input',function(e){ if(e.target&&e.target.id&&e.target.id.indexOf('f_')===0) e.target.classList.toggle('empty', !e.target.value.trim()); });
 
 function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},1800); }

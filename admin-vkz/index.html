@@ -76,22 +76,6 @@ tr:hover td{background:#1a2030}
 </head>
 <body>
 
-<div id="login-page">
-  <div style="text-align:center;padding:48px 0 0">
-    <div style="font-size:32px;font-weight:900;color:#48bb78">아구구</div>
-    <div style="font-size:12px;color:#718096;margin-top:4px">관리자 페이지</div>
-  </div>
-  <div class="login-wrap">
-    <div style="font-size:18px;font-weight:700;margin-bottom:20px;text-align:center">🔐 로그인</div>
-    <div class="field">
-      <label>비밀번호</label>
-      <input class="input" type="password" id="pw" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
-    </div>
-    <button class="btn btn-green" style="width:100%;padding:11px" onclick="doLogin()">로그인</button>
-    <div id="login-err" style="color:#fc8181;font-size:12px;margin-top:8px;text-align:center"></div>
-  </div>
-</div>
-
 <div id="main-page" style="display:none">
   <div class="header">
     <div class="logo">아구구</div>
@@ -304,10 +288,10 @@ tr:hover td{background:#1a2030}
 <div class="toast" id="toast"></div>
 
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=a7a67059ffadc0b7c6e4318639cdedeb&autoload=false"></script>
+<script src="/admin-vkz/mgr.js"></script>
 <script>
 const SUPABASE_URL='https://nqnbbccazjanjhktknyz.supabase.co';
 const SUPABASE_ANON='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
-const ADMIN_PW='agugu9427';
 const hdrs={'Content-Type':'application/json',apikey:SUPABASE_ANON,Prefer:'return=representation'};
 
 // ===== 공통 변수 =====
@@ -324,17 +308,11 @@ let bannerAreas=[];
 let areaData={sidos:[],sigunguMap:{},emdMap:{}};
 
 // ===== 로그인 =====
-function doLogin(){
-  if(document.getElementById('pw').value===ADMIN_PW){
-    document.getElementById('login-page').style.display='none';
-    document.getElementById('main-page').style.display='block';
-    initMaps();loadAll();
-  }else{document.getElementById('login-err').textContent='비밀번호가 틀렸습니다.';}
-}
-function logout(){
-  document.getElementById('login-page').style.display='block';
-  document.getElementById('main-page').style.display='none';
-}
+function logout(){ MGR.logout(); }
+MGR.start(function(){
+  document.getElementById('main-page').style.display='block';
+  initMaps();loadAll();
+});
 
 // ===== 탭 =====
 function switchTab(name){
