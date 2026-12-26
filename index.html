@@ -3166,9 +3166,11 @@ function runCalc(){calcRun(curCalc);}
 // 로그인·가입·승인은 /partner/ (진짜 서버). 여기 proUser 는 매물 안내서에 찍을 이름·연락처일 뿐 권한이 아니다.
 let proUser=null;
 try{ proUser=JSON.parse(localStorage.getItem('proUser')||'null'); }catch(e){}
+try{ const _pc=document.cookie.match(/(?:^|; )agugu_pro=([^;]+)/); if(_pc) proUser=JSON.parse(decodeURIComponent(_pc[1])); }catch(e){}   // 파트너스에서 승인된 중개사가 건너온 경우
+const PARTNER_URL=/(^|\.)a99\.co\.kr$/.test(location.hostname)?'https://partner.a99.co.kr/':'/partner/';
 
 function showPage(name){
-  if(name==='pro'&&!proUser){location.href='/partner/';return;}
+  if(name==='pro'&&!proUser){location.href=PARTNER_URL;return;}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   ge('page-'+name).classList.add('active');
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
@@ -3301,8 +3303,8 @@ function initPriceCheckboxes(){
 function doLogout(){
   proUser=null;
   try{localStorage.removeItem('proUser');localStorage.removeItem('proAccounts');sessionStorage.removeItem('agugu_partner');}catch(e){}
-  showPage('map');
-  toast('로그아웃 됐어요.');
+  document.cookie='agugu_pro=;path=/;max-age=0'+(PARTNER_URL.startsWith('http')?';domain=a99.co.kr':'');
+  location.href=PARTNER_URL+'#logout';
 }
 
 function loadMypage(){
@@ -3310,7 +3312,7 @@ function loadMypage(){
   const x=v=>String(v==null||v===''?'-':v).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
   ge('mypage-welcome').textContent=`${proUser.name} 중개사님, 안녕하세요!`;
   ge('mypage-plan').textContent=proUser.office||'';
-  ge('mypage-info').innerHTML=`사무소명: ${x(proUser.office)}<br>연락처: ${x(proUser.tel)}<br>이메일: ${x(proUser.email)}<br>주소: ${x(proUser.addr)}`;
+  ge('mypage-info').innerHTML=`사무소명: ${x(proUser.office)}<br>연락처: ${x(proUser.tel)}<br>주소: ${x(proUser.addr)}`;
   setTimeout(loadFeatSettings,100);
   loadListingTab();
 }

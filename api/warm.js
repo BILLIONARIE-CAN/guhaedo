@@ -439,7 +439,7 @@ module.exports = async (req, res) => {
   }
 
   const t0 = Date.now();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);   // 한국 날짜 (세계시로 적으면 아침 9시까지 상태 페이지에 '오늘 안 돌았다' 고 잘못 뜬다)
   const st = await getState();
   if (st && st.error) { res.status(200).json({ ok: false, reason: '상태 조회 실패 — 이번 실행 건너뜀(진행률 보호)' }); return; }
   const startCursor = (st && !st.empty) ? (st.cursor || 0) : 0;

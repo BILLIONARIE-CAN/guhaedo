@@ -115,7 +115,7 @@ begin
   if bid is null then
     insert into public.brokers (name, phone, addr, lat, lng, active)
     values (a.office_name, a.phone, btrim(a.addr||' '||a.addr_detail), p_lat, p_lng, p_show) returning id into bid;
-  elsif a.status = 'approved' then   -- 이미 승인된 곳: 위치와 표시 여부만 (이름·전화는 '중개사·업체·배너' 탭에서 고친 걸 존중)
+  elsif a.status = 'approved' then   -- 이미 승인된 곳: 위치와 표시 여부만 (이름·전화는 그대로 둔다)
     update public.brokers set lat=p_lat, lng=p_lng, active=p_show where id = bid;
   else
     update public.brokers set name=a.office_name, phone=a.phone, addr=btrim(a.addr||' '||a.addr_detail), lat=p_lat, lng=p_lng, active=p_show where id = bid;

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://partner.a99.co.kr/">
 <title>아구구 파트너스 — 공인중개사 전용</title>
 <style>
   :root{--g:#1D9E75;--g2:#0F6E56;--ink:#1a1a1a;--mut:#6e6e6e;--line:#e5e7eb;--bg:#f6f7f8;--red:#dc2626}
@@ -168,6 +169,10 @@
    · 로그인 정보는 이 탭을 닫으면 사라진다. */
 var SUPA_URL='https://nqnbbccazjanjhktknyz.supabase.co', SUPA_KEY='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
 var AGREE_VERSION='2026-12-24';   // privacy.html 시행일. 방침을 고치면 같이 올릴 것.
+/* 주소: https://partner.a99.co.kr/ (Cloudflare 규칙이 /partner/ 화면을 보여준다). a99.co.kr/partner/ 로도 열린다. */
+var SUB=/^partner\./.test(location.hostname), HOME=SUB?'https://'+location.hostname.slice(8):'';
+// 본 사이트(매물 안내서 도구)와 주소가 달라서, 안내서에 찍을 상호·이름·전화·주소만 쿠키로 건넨다. 로그인 표는 건네지 않는다.
+function proCookie(v){ var d=/(^|\.)a99\.co\.kr$/.test(location.hostname)?';domain=a99.co.kr;secure':''; document.cookie='agugu_pro='+(v?encodeURIComponent(JSON.stringify(v)):'')+';path=/;samesite=lax;max-age='+(v?2592000:0)+d; }
 var STORE='agugu_partner', ses=null, app=null, addrPos=null, addrFor='';
 try{ ses=JSON.parse(sessionStorage.getItem(STORE)||'null'); }catch(e){}
 function el(id){ return document.getElementById(id); }
@@ -281,7 +286,7 @@ async function doSubmit(ev){
   finally{ btn.disabled=false; btn.textContent=was; }
 }
 // 메일로 인증·비밀번호 재설정 (메일은 슈파베이스가 보낸다)
-var BACK=location.origin+'/partner/', mailTo='';
+var BACK=location.origin+(SUB?'/':'/partner/'), mailTo='';
 function sent(to){ mailTo=to; el('su-pw').value=''; el('signupForm').style.display='none'; el('tabs').style.display='none'; el('sentTo').textContent=to; el('sentBox').style.display=''; }
 function forgot(){ showTab('login'); el('tabs').style.display='none'; el('loginForm').style.display='none'; el('findForm').style.display=''; if(val('li-id').indexOf('@')>0) el('fi-email').value=val('li-id'); el('fi-email').focus(); }
 async function mail(kind){
@@ -353,12 +358,12 @@ function pick(kind){
   }; f.click();
 }
 function openTools(){
-  try{ localStorage.setItem('proUser',JSON.stringify({name:app.name,office:app.office_name,tel:app.phone,email:app.email,addr:(app.addr+' '+app.addr_detail).trim()})); }catch(e){}
-  location.href='/#pro';
+  proCookie({name:app.name,office:app.office_name,tel:app.phone,addr:(app.addr+' '+app.addr_detail).trim()});
+  location.href=HOME+'/#pro';
 }
 function logout(){
   if(ses) fetch(SUPA_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+ses.at}}).catch(function(){});
-  keep(null); try{ localStorage.removeItem('proUser'); }catch(e){} app=null; el('signupForm').reset(); load();
+  keep(null); proCookie(null); try{ localStorage.removeItem('proUser'); }catch(e){} app=null; el('signupForm').reset(); load();
 }
 async function quit(){
   if(!confirm('탈퇴하면 신청 내용과 서류가 모두 지워지고 지도에서도 내려갑니다. 되돌릴 수 없습니다. 탈퇴할까요?')) return;
@@ -368,7 +373,8 @@ async function quit(){
     await rpc('delete_my_broker_account',{}); logout(); show('ok','탈퇴가 끝났습니다. 그동안 감사했습니다.');
   }catch(e){ show('err',friendly(e)); }
 }
-fromMail().then(function(done){ if(done) return; if(location.hash==='#signup') showTab('signup'); if(ses) load(); });
+fromMail().then(function(done){ if(done) return; if(location.hash==='#logout'){ history.replaceState(null,'',location.pathname); logout(); return; } if(location.hash==='#signup') showTab('signup'); if(ses) load(); });
+if(SUB) document.querySelectorAll('a[href^="/"]').forEach(function(a){ a.href=HOME+a.getAttribute('href'); });
 </script>
 </body>
 </html>

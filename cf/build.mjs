@@ -122,10 +122,11 @@ fs.writeFileSync(path.join(DIST, '_headers'), `/split_output/*
 /_d/*
   X-Robots-Tag: noindex
 /manager/*
-  X-Robots-Tag: noindex
+  X-Robots-Tag: noindex, nofollow
   X-Frame-Options: SAMEORIGIN
   Cache-Control: no-store
 /partner/*
+  X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Cache-Control: no-store
 `);
