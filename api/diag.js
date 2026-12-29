@@ -7,7 +7,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
 const POP_SECRET = '3c4fc034da972bac20f024ef003bf1ec';
-const API_KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
+const API_KEY = encodeURIComponent(((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'));
 
 function supaHeaders(extra) {
   return Object.assign({ 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, extra || {});

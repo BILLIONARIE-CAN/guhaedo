@@ -10,7 +10,7 @@ const APTS = require('../split_output/coords_all_apt.json');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
-const GKEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
+const GKEY = encodeURIComponent(((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'));
 const WARM_SECRET = '3c4fc034da972bac20f024ef003bf1ec';
 
 const DAILY_CALL_CAP = 9000;  // 국토부 하루 호출 한도 여유분 (3콜/태스크 → 3000태스크/일)

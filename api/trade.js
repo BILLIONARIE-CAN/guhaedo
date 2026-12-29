@@ -234,7 +234,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
+  const KEY = encodeURIComponent(((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'));
 
   // lawdCd / aptName 결정
   let lawdCd = req.query.lawdCd || '';

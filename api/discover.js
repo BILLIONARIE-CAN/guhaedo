@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_KEY = process.env.SUPABASE_KEY;
   const SECRET = 'guh2024xK9mPq7';
-  const KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
+  const KEY = encodeURIComponent(((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'));
   const KAKAO_KEY = 'be82d140cac4386ee76d82cc16c65c3e';
 
   if (req.query.secret !== SECRET) return res.status(403).json({ error: '인증 실패' });

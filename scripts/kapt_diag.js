@@ -7,7 +7,7 @@
  * 실행: node scripts/kapt_diag.js
  */
 const fs = require('fs'), path = require('path');
-const KEY = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf';
+const KEY = require('./data_key.js');
 const DIR = path.join(__dirname, '..', 'split_output');
 const blank = v => v===undefined||v===null||v===''||v==='-'||(typeof v==='string'&&!v.trim());
 

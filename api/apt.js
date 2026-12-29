@@ -1,6 +1,6 @@
 // ===== 공용관리비 온디맨드 (원래 api/mgmtcost.js — Hobby 12함수 한도 때문에 apt.js에 통합) =====
 //   /api/apt?type=mgmtcost&code=KAPT_CODE&units=세대수
-const MGMT_KEY  = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf';
+const MGMT_KEY  = ((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
 const MGMT_BASE = 'https://apis.data.go.kr/1613000/AptCmnuseManageCostServiceV2';
 const MGMT_OPS = [
   ['getHsmpLaborCostInfoV2',              '인건비'],
@@ -159,7 +159,7 @@ export default async function handler(req, res) {
 
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_KEY = process.env.SUPABASE_KEY;
-  const PUBLIC_API_KEY = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf';
+  const PUBLIC_API_KEY = ((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
 
   const { type, code } = req.query;
 

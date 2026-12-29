@@ -1,7 +1,7 @@
 // api/building.js — 건축물대장 (국토교통부 건축HUB)
 //  기본: 총괄표제부(단지 전체) + 표제부(동별).  동이 하나인 건물은 총괄이 없고, 오래된 단지는 총괄에 면적·승인일이 비어 있어 둘 다 준다.
 //  dong·ho 를 주면 그 집의 전유·공용면적(unit)까지. one 은 '101' 처럼 동인지 호인지 모르는 글자 하나 — 동 이름에 있으면 동, 없으면 호로 본다.
-const KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
+const KEY = encodeURIComponent(((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'));
 const norm = s => String(s || '').replace(/\s/g, '').replace(/^제(?=.)/, '').replace(/[동호]$/, '').toUpperCase();
 const clean = s => String(s || '').trim().slice(0, 20);
 export default async function handler(req, res) {

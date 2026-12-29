@@ -5,6 +5,7 @@
 # 환경변수
 .env
 .env.local
+.data_key
 .env*.local
 
 # OS

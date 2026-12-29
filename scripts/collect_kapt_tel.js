@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const KEY = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf'; // api/apt.js와 동일
+const KEY = require('./data_key.js'); // api/apt.js와 동일
 const SPLIT = path.join(__dirname, '..', 'split_output');
 const OUT = path.join(SPLIT, 'kapt_tel.json');
 const OVERRIDE = path.join(SPLIT, 'kapt_tel_override.json');

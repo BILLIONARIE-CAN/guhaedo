@@ -4,10 +4,11 @@
 // 하루 한도(K-apt ~1만건) 고려해서 기본 9,000건 처리 후 자동 종료
 
 import fs from 'fs';
+import dataKey from './scripts/data_key.js';
 
 const SUPABASE_URL = 'https://nqnbbccazjanjhktknyz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
-const API_KEY = encodeURIComponent('8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
+const API_KEY = encodeURIComponent(dataKey);
 const PROGRESS_FILE = 'progress_meta.json';
 const DAILY_LIMIT = 9000; // 하루 처리 한도 (K-apt 1만건 여유분 포함)
 

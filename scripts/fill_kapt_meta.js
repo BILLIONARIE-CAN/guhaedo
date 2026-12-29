@@ -31,7 +31,7 @@ function writeAtomic(file, text) {
   fs.renameSync(tmp, file);
 }
 
-const KEY    = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf';
+const KEY    = require('./data_key.js');
 const DIR    = path.join(__dirname, '..', 'split_output');
 const PROG   = path.join(__dirname, '.kapt_meta_progress.json');
 const BUDGET = parseInt(process.env.BUDGET || '9000', 10);

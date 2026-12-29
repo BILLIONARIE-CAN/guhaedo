@@ -33,7 +33,7 @@ function notify(title, msg) {
   }
 }
 
-const KEY    = '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf';
+const KEY    = require('./data_key.js');
 const SPLIT  = path.join(__dirname, '..', 'split_output');
 const TEL_F  = path.join(SPLIT, 'kapt_tel.json');
 const OUT    = path.join(SPLIT, 'kapt_info.json');
