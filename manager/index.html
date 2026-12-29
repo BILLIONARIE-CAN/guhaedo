@@ -51,6 +51,7 @@
   </header>
   <nav>
     <button data-f="join" onclick="go(this)">중개사 가입 승인<span id="joinN"></span></button>
+    <button data-f="tickets" onclick="go(this)">제보·문의<span id="ticketsN"></span></button>
     <button data-f="ads" onclick="go(this)">배너</button>
     <button data-f="pins" onclick="go(this)">단지정보·핀 수정</button>
     <button data-f="check" onclick="go(this)">실거래·건축물 점검</button>
@@ -85,7 +86,7 @@ function logout(){ MGR.logout(); }
 window.addEventListener('DOMContentLoaded',function(){
   MGR.start(function(){
     document.getElementById('app').style.display='block';
-    document.getElementById('who').textContent=MGR.email(); document.getElementById('pw-em').value=MGR.email();
+    document.getElementById('who').textContent=MGR.email(); document.getElementById('pw-em').value=MGR.email(); ticketCount();
     var h=location.hash.slice(1); go(document.querySelector('nav button[data-f="'+h+'"],nav button[data-t="'+h+'"]')||document.querySelector('nav button'));
   });
 });
@@ -110,8 +111,8 @@ async function changePw(){
   try{ await MGR.changePassword(document.getElementById('pw-cur').value,a); m.style.color='#15803d'; m.textContent='바꿨습니다. 다음부터 새 비밀번호로 로그인하세요.'; ids.forEach(function(i){document.getElementById(i).value='';}); }
   catch(e){ m.style.color='#b91c1c'; m.textContent=e.message; }
 }
-// 가입 승인 탭이 알려주는 대기 건수를 탭 이름 옆에 보여준다
-window.addEventListener('message',function(e){ if(e.origin===location.origin&&e.data&&e.data.agugu==='join') document.getElementById('joinN').textContent=e.data.n?' ('+(+e.data.n)+')':''; });
+// 가입 승인·제보문의 탭이 알려주는 대기 건수를 탭 이름 옆에 보여준다
+window.addEventListener('message',function(e){ if(e.origin===location.origin&&e.data&&(e.data.agugu==='join'||e.data.agugu==='tickets')) document.getElementById(e.data.agugu+'N').textContent=e.data.n?' ('+(+e.data.n)+')':''; });
 // ===== 활동 기록 =====
 const SB_URL='https://nqnbbccazjanjhktknyz.supabase.co';
 const SB_ANON='sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_';
@@ -121,6 +122,9 @@ async function rpc(fn,body){
   const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:SBH,body:JSON.stringify(body)});
   if(!r.ok) throw new Error('서버 오류('+r.status+')');
   return r.json();
+}
+async function ticketCount(){
+  try{ const q=t=>fetch(SB_URL+'/rest/v1/'+t+'?select=id&status=neq.done&limit=100',{headers:SBH}).then(r=>r.ok?r.json():[]); const n=(await q('apt_reports')).length+(await q('inquiries')).length; ge2('ticketsN').textContent=n?' ('+n+')':''; }catch(e){}
 }
 function esc(v){ return String(v==null?'':v).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
 const ACT_LABEL={'office.create':['사무소 등록','#16a34a'],'office.update':['사무소 수정','#2563eb'],

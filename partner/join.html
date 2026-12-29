@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>중개사 가입 — 아구구 파트너스</title>
+<link rel="icon" href="/partner/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/partner/pt.css">
+</head>
+<body class="pt">
+<div class="wrap wide">
+  <div class="brand"><h1><a href="/partner/" id="homeA">아구<span>구</span> 파트너스</a></h1><p id="sub">중개사 가입</p></div>
+  <div class="card">
+    <form id="jf" onsubmit="submitJoin(event)" autocomplete="off">
+      <div id="acct">
+        <b style="font-size:15px">로그인 정보</b>
+        <div id="idPart">
+          <label for="j-id">아이디 <span class="req">*</span></label>
+          <div class="addr"><input id="j-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="idMsg" required><button class="sbtn" type="button" onclick="checkId()">중복 확인</button></div>
+          <div class="hint" id="idMsg" role="status" aria-live="polite">영문 소문자·숫자 4~20자. 나중에 바꿀 수 없습니다.</div>
+        </div>
+        <div id="pwPart">
+          <div class="two">
+            <div><label for="j-pw">비밀번호 <span class="req">*</span> <span class="opt">(8자 이상)</span></label><input id="j-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+            <div><label for="j-pw2">비밀번호 한 번 더 <span class="req">*</span></label><input id="j-pw2" type="password" autocomplete="new-password" maxlength="72" required></div>
+          </div>
+          <label for="j-em1">이메일 <span class="req">*</span></label>
+          <div class="em"><input id="j-em1" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" aria-label="이메일 앞부분" required><span>@</span><input id="j-em2" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" aria-label="이메일 뒷부분" required>
+            <select id="j-em3" aria-label="메일 회사 고르기"><option value="">직접 입력</option><option value="naver.com">네이버</option><option value="gmail.com">구글(지메일)</option><option value="daum.net">다음</option><option value="hanmail.net">한메일</option><option value="kakao.com">카카오</option><option value="nate.com">네이트</option></select></div>
+          <div class="hint">이 이메일로 인증번호를 보냅니다. 한 이메일로 한 번만 가입할 수 있습니다.</div>
+        </div>
+      </div>
+
+      <div class="sec" id="s2"><b>중개사 정보</b>
+        <label for="j-name">대표 공인중개사 성함 <span class="req">*</span></label><input id="j-name" type="text" maxlength="50" required>
+        <div class="two">
+          <div><label for="j-mob">휴대폰 번호 <span class="req">*</span></label><input id="j-mob" type="tel" inputmode="tel" maxlength="20" required></div>
+          <div><label for="j-tel">사무실 전화번호 <span class="opt">(선택)</span></label><input id="j-tel" type="tel" inputmode="tel" maxlength="20"></div>
+        </div>
+        <div class="hint">대표님 본인 휴대폰을 적어주세요. 아이디를 찾을 때도 씁니다. 지도에는 사무실 번호가 보이고, 사무실 번호가 없으면 휴대폰 번호가 보입니다.</div>
+        <label for="j-off">사무소명 <span class="req">*</span></label><input id="j-off" type="text" maxlength="80" required>
+        <div class="two">
+          <div><label for="j-reg">중개사무소 등록번호 <span class="req">*</span></label><input id="j-reg" type="text" maxlength="50" required></div>
+          <div><label for="j-biz">사업자등록번호 <span class="opt">(선택)</span></label><input id="j-biz" type="text" inputmode="numeric" maxlength="30"></div>
+        </div>
+        <label for="j-addr">사무소 주소 <span class="req">*</span></label>
+        <div class="addr"><input id="j-addr" type="text" maxlength="200" required><button class="sbtn" type="button" onclick="findAddr()">주소 찾기</button></div>
+        <input id="j-addr2" type="text" maxlength="100" placeholder="상세 주소 (동·층·호)" aria-label="상세 주소" style="margin-top:8px">
+      </div>
+
+      <div class="sec" id="s3"><b>서류</b>
+        <label for="f-reg">중개사무소 개설등록증 <span class="req">*</span></label>
+        <div class="filebox"><input id="f-reg" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+        <label for="f-biz">사업자등록증 <span class="opt">(선택)</span></label>
+        <div class="filebox"><input id="f-biz" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+        <div class="hint">사진 또는 PDF. 주민등록번호 뒷자리가 보이면 가리고 찍어주세요. 서류는 본인과 담당자만 볼 수 있습니다.</div>
+      </div>
+
+      <div class="agree" id="agreePart">
+        <div class="row all"><input type="checkbox" id="agAll"><label for="agAll"><b>모두 동의합니다</b></label></div>
+        <div class="row"><input type="checkbox" id="ag1"><label for="ag1"><b>[필수]</b> 개인정보 수집·이용 동의 · <a href="/privacy" target="_blank" rel="noopener">전문 보기</a><br>
+          <span class="hint">항목: 아이디, 비밀번호, 이메일, 성함, 휴대폰 번호, 사무소명, 등록번호, 사무소 주소·위치, 개설등록증 사본, (선택) 사무실 전화번호·사업자등록번호·사업자등록증 사본 · 목적: 중개사 확인, 아이디 찾기, 서비스 제공 · 보유: 회원 탈퇴 시까지. 거부하실 수 있으나 가입이 제한됩니다.</span></label></div>
+        <div class="row"><input type="checkbox" id="ag3"><label for="ag3"><b>[필수]</b> 승인되면 사무소명·주소·위치와 사무실 전화번호(없으면 휴대폰 번호)가 아구구 지도에 공개되는 것에 동의합니다.</label></div>
+        <div class="row"><input type="checkbox" id="ag2"><label for="ag2"><b>[선택]</b> 서비스 소식·혜택 안내 받기</label></div>
+      </div>
+      <button class="btn" type="submit" id="jb">가입하기</button>
+      <a class="link" id="back" href="/partner/">이미 가입하셨나요? 로그인</a>
+    </form>
+
+    <form id="cf" onsubmit="submitCode(event)" style="display:none">
+      <div class="state"><div class="ico" aria-hidden="true">✉️</div><h2>인증번호를 넣어주세요</h2><p><b id="cTo"></b>
+으로 인증번호를 보냈습니다.</p></div>
+      <label for="c-no" style="text-align:center">인증번호</label>
+      <input class="code" id="c-no" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+      <button class="btn" type="submit" id="cb">확인</button>
+      <button class="btn sub" type="button" onclick="resend()">번호 다시 받기</button>
+      <div class="hint" style="text-align:center;margin-top:12px">메일이 안 보이면 스팸함도 확인해 주세요. 번호는 1시간 동안 쓸 수 있습니다.</div>
+      <a class="link" href="/partner/join">이메일을 잘못 적으셨나요? 처음부터 다시 적기</a>
+    </form>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="foot"><a href="/">아구구 지도</a> · <a href="/contact">고객센터</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a><br>© 2026 아구구</div>
+</div>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=a7a67059ffadc0b7c6e4318639cdedeb&libraries=services&autoload=false" async></script>
+<script src="/partner/pt.js"></script>
+<script>
+var AGREE_VERSION='2026-12-29';   // privacy.html 시행일. 방침을 고치면 같이 올릴 것.
+var addrPos=null, addrFor='', pend=null, mailTo='', editing=false;   // pend: 인증번호를 넣을 때까지 이 창에만 들고 있는 신청 내용·서류
+['homeA','back'].forEach(function(i){ el(i).href=PHOME; });
+function err(t,id){ show('err',t); if(id) el(id).focus(); return false; }
+function email(){ return (val('j-em1')+'@'+val('j-em2')).toLowerCase(); }
+el('j-em3').onchange=function(){ var d=el('j-em2'); d.value=this.value; d.readOnly=!!this.value; if(!this.value) d.focus(); };
+el('j-em1').addEventListener('input',function(){ var p=this.value.split('@'); if(p.length>1){ this.value=p[0]; el('j-em3').value=''; el('j-em2').readOnly=false; el('j-em2').value=p.slice(1).join(''); el('j-em2').focus(); } });   // 통째로 붙여넣어도 나눠 담는다
+el('agAll').onchange=function(){ ['ag1','ag2','ag3'].forEach(function(i){ el(i).checked=el('agAll').checked; }); };
+['ag1','ag2','ag3'].forEach(function(i){ el(i).onchange=function(){ el('agAll').checked=el('ag1').checked&&el('ag2').checked&&el('ag3').checked; }; });
+['reg','biz'].forEach(function(k){ el('f-'+k).addEventListener('change',function(){ this.parentNode.classList.toggle('on',!!this.files.length); }); });
+// 아이디: 영문 소문자로 시작, 소문자·숫자 4~20자. 진짜 중복 검사는 저장할 때 DB 가 한 번 더 한다.
+async function checkId(){
+  var v=el('j-id').value=val('j-id').toLowerCase(), m=el('idMsg'), r; m.style.color='';
+  try{ r=v?await pub('check_login_id',{p_id:v,p_email:val('j-em1')&&val('j-em2')?email():null}):'bad'; }catch(e){ m.style.color='var(--red)'; m.textContent=friendly(e); return false; }
+  m.style.color=r==='ok'?'var(--g2)':'var(--red)';
+  m.textContent=r==='ok'?'쓸 수 있는 아이디입니다.':r==='used'?'이미 쓰는 아이디입니다. 다른 아이디를 적어주세요.':'영문 소문자로 시작해서 소문자·숫자 4~20자로 적어주세요.';
+  if(r!=='ok') el('j-id').focus(); return r==='ok';
+}
+el('j-id').addEventListener('input',function(){ el('idMsg').style.color=''; el('idMsg').textContent='영문 소문자·숫자 4~20자. 나중에 바꿀 수 없습니다.'; });
+// 주소 찾기 → 지도 위치도 같이 구한다. 못 구하면 비워두고 담당자가 지도에서 찍는다.
+function findAddr(){
+  var P=(window.kakao&&kakao.Postcode)||(window.daum&&daum.Postcode); if(!P){ err('주소 찾기 창을 못 열었습니다. 주소를 직접 적어주세요.','j-addr'); return; }
+  new P({oncomplete:function(d){ var a=d.roadAddress||d.jibunAddress||d.address; el('j-addr').value=a; locate(a); el('j-addr2').focus(); }}).open();
+}
+function locate(a){
+  return new Promise(function(ok){
+    addrPos=null; addrFor=a; var done=false; function end(){ if(!done){ done=true; ok(); } } setTimeout(end,3000);
+    try{ kakao.maps.load(function(){ new kakao.maps.services.Geocoder().addressSearch(a,function(r,st){ if(st===kakao.maps.services.Status.OK&&r[0]&&addrFor===a) addrPos={lat:+r[0].y,lng:+r[0].x}; end(); }); }); }catch(e){ end(); }
+  });
+}
+async function submitJoin(ev){
+  ev.preventDefault(); clearMsg();
+  var fresh=!ses, files=el('s3').style.display!=='none', fr=el('f-reg').files[0], fb=el('f-biz').files[0], mob=val('j-mob').replace(/\D/g,''), tel=val('j-tel').replace(/\D/g,'');
+  if(fresh){
+    if(el('j-pw').value!==el('j-pw2').value) return err('비밀번호 두 칸이 서로 다릅니다.','j-pw2');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email())) return err('이메일 주소를 다시 확인해 주세요.','j-em1');
+  }
+  if(!/^01[016789]\d{7,8}$/.test(mob)) return err('휴대폰 번호를 다시 확인해 주세요.','j-mob');
+  if(tel&&!/^(0\d{8,11}|1\d{7})$/.test(tel)) return err('사무실 전화번호를 다시 확인해 주세요. (없으면 비워두세요)','j-tel');
+  if(files&&!fr) return err('중개사무소 개설등록증 사진을 올려주세요.','f-reg');
+  if(el('agreePart').style.display!=='none'&&(!el('ag1').checked||!el('ag3').checked)) return err('[필수] 동의 두 가지를 확인해 주세요.');
+  var btn=el('jb'), was=btn.textContent; btn.disabled=true; btn.textContent='보내는 중…';
+  try{
+    if(el('idPart').style.display!=='none'&&!await checkId()) return;
+    var br=files&&fr?await prepare(fr):null, bb=files&&fb?await prepare(fb):null;   // 사진이 잘못됐으면 가입 전에 알려준다
+    if(addrFor!==val('j-addr')) await locate(val('j-addr'));
+    var d={name:val('j-name'),mobile:mob,office_tel:tel,office_name:val('j-off'),reg_no:val('j-reg'),biz_no:val('j-biz'),addr:val('j-addr'),addr_detail:val('j-addr2'),lat:addrPos&&addrPos.lat,lng:addrPos&&addrPos.lng,agree_version:AGREE_VERSION,marketing_agreed:el('ag2').checked};
+    if(el('idPart').style.display!=='none') d.login_id=val('j-id');
+    if(!fresh){ await rpc('save_my_application',{p:d}); await finishDocs(br,bb,'저장했습니다.'); return; }
+    var to=email(), pw=el('j-pw').value, j=await auth('signup',{email:to,password:pw,data:Object.assign({signup_type:'broker'},d)});
+    var u=j.user||j; if(!j.access_token&&u.identities&&!u.identities.length) return err('이미 가입된 이메일입니다. 이 이메일로는 다시 가입할 수 없습니다.\n로그인하시거나, 비밀번호를 잊으셨으면 비밀번호 찾기를 해주세요.','j-em1');
+    pend={d:d,pw:pw,br:br,bb:bb};
+    if(j.access_token){ keep(j); await finish(); return; }
+    codeStep(to);
+  }catch(e){ show('err',friendly(e)); }
+  finally{ btn.disabled=false; btn.textContent=was; }
+}
+function codeStep(to){ mailTo=to; el('jf').reset(); el('jf').style.display='none'; el('cf').style.display=''; el('sub').textContent='이메일 인증'; el('cTo').textContent=to; clearMsg(); window.scrollTo(0,0); el('c-no').focus(); }
+async function submitCode(ev){
+  ev.preventDefault(); clearMsg(); var btn=el('cb'); btn.disabled=true; btn.textContent='확인 중…';
+  try{ if(!ses) keep(await auth('verify',{type:'signup',email:mailTo,token:el('c-no').value.replace(/\D/g,'')})); await finish(); }
+  catch(e){ show('err',friendly(e)); }
+  finally{ btn.disabled=false; btn.textContent='확인'; }
+}
+async function resend(){ clearMsg(); try{ await auth('resend',{type:'signup',email:mailTo}); show('ok','인증번호를 다시 보냈습니다. 가장 나중에 온 번호를 넣어주세요.'); }catch(e){ show('err',friendly(e)); } }
+// 인증이 끝나면 신청 내용을 다시 저장한다. (같은 이메일로 가입하다 만 적이 있으면 서버에는 옛 내용·옛 비밀번호가 남아 있기 때문)
+async function finish(){
+  if(!pend){ note('say','이메일 인증이 끝났습니다.'); location.href=PHOME; return; }
+  var p=pend, bad='';
+  try{ await rpc('save_my_application',{p:Object.assign({first:'1'},p.d)}); }catch(e){ bad=friendly(e); }
+  try{ await call('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p.pw})}); }catch(e){ if(!/different|same/i.test(e.message)) bad=bad||'비밀번호가 예전 것으로 남아 있을 수 있습니다. 로그인이 안 되면 비밀번호 찾기를 해주세요.'; }
+  pend=null; await finishDocs(p.br,p.bb,'가입 신청이 끝났습니다.',bad);
+}
+async function finishDocs(br,bb,okText,bad){
+  try{ if(br) await upload('reg',br); if(bb) await upload('biz',bb); if(br||bb) await rpc('sync_broker_docs',{}); }catch(e){ bad='신청은 저장됐지만 서류가 안 올라갔습니다. 아래에서 다시 올려주세요.\n('+friendly(e)+')'; }
+  note('say',bad?'!'+bad:okText); el('jf').reset(); location.href=PHOME;
+}
+async function openEdit(){   // 로그인한 사람이 신청 내용을 고칠 때 (#edit)
+  var a; try{ a=await myApp(); }catch(e){ show('err',friendly(e)); return; }
+  if(a&&a.status==='approved'){ location.replace(PHOME); return; }
+  editing=true; el('sub').textContent=a?'신청 내용 고치기':'중개사 가입'; el('pwPart').style.display='none'; ['j-pw','j-pw2','j-em1','j-em2'].forEach(function(i){ el(i).required=false; });
+  if(a&&a.login_id){ el('acct').style.display='none'; el('idPart').style.display='none'; el('j-id').required=false; el('s2').className=''; }
+  el('back').textContent='취소'; if(!a) return;
+  el('s3').style.display='none'; el('agreePart').style.display='none'; el('jb').textContent='저장';
+  [['name','name'],['mob','mobile'],['tel','office_tel'],['off','office_name'],['reg','reg_no'],['biz','biz_no'],['addr','addr'],['addr2','addr_detail']].forEach(function(x){ el('j-'+x[0]).value=a[x[1]]||''; });
+  el('ag2').checked=a.marketing_agreed; addrFor=a.addr; addrPos=a.lat?{lat:a.lat,lng:a.lng}:null;
+}
+// 이 화면을 떠났다가 다시 오면 적었던 내용은 남기지 않는다
+window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
+el('jf').reset();
+(function(){ var h=location.hash, m=note('code'); if(h) history.replaceState(null,'',location.pathname);
+  if(m){ keep(null); codeStep(m); resend(); return; }
+  if(ses) openEdit(); })();
+</script>
+</body>
+</html>

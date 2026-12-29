@@ -358,10 +358,10 @@ for (const a of APTS) {
   m.get(sg).count++;
   if (!SGG_INFO.has(sg)) SGG_INFO.set(sg, { sido: a.sido, sigungu: a.sigungu });
 }
-function hubHtml(title, desc, canonical, body) {
+function hubHtml(title, desc, canonical, body, noAd) {   // noAd: 문의처럼 광고를 넣지 않는 화면
   return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<meta name="google-adsense-account" content="ca-pub-3915435017395988">'
-    + '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3915435017395988" crossorigin="anonymous"></script>'
+    + (noAd ? '' : '<meta name="google-adsense-account" content="ca-pub-3915435017395988">'
+    + '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3915435017395988" crossorigin="anonymous"></script>')
     + '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '">'
     + '<meta property="og:title" content="' + esc(title) + '"><meta property="og:site_name" content="아구구"><meta property="og:type" content="website">'
     + '<link rel="canonical" href="' + canonical + '"><link rel="icon" href="/favicon.ico" sizes="any">'
@@ -390,11 +390,11 @@ function hubHtml(title, desc, canonical, body) {
     + '<span class="gnb-nav"><a class="home" href="' + BASE + '/">🗺️ 지도로</a>'
     + '<a href="/rank">랭킹</a><a href="/region">지역별</a></span></div>'
     + '<div class="wrap">'
-    + '<div class="rg-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_TOP + '" data-ad-width="320" data-ad-height="100"></ins></div>'
+    + (noAd ? '' : '<div class="rg-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_TOP + '" data-ad-width="320" data-ad-height="100"></ins></div>')
     + body
-    + '<div class="rg-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT + '" data-ad-width="300" data-ad-height="250"></ins></div>'
-    + '<script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>'
-    + '<footer><a href="/rank">아파트 랭킹</a> · <a href="/region">전국 지역별 아파트</a> · <a href="/about">소개</a> · <a href="/contact">문의</a> · <a href="/privacy">개인정보처리방침</a> · <a href="' + BASE + '/">아구구 홈</a> · © 2026 아구구</footer></div></body></html>';
+    + (noAd ? '' : '<div class="rg-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT + '" data-ad-width="300" data-ad-height="250"></ins></div>'
+    + '<script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>')
+    + '<footer><a href="/rank">아파트 랭킹</a> · <a href="/region">전국 지역별 아파트</a> · <a href="/about">소개</a> · <a href="/contact">고객센터</a> · <a href="/privacy">개인정보처리방침</a> · <a href="' + BASE + '/">아구구 홈</a> · © 2026 아구구</footer></div></body></html>';
 }
 // ===== 사무소 정보 (offices 테이블, 대표 사무소 1건) =====
 //  매니저(/manager/) → [사무소] 탭에서 입력한 값이 그대로 반영된다.
@@ -434,7 +434,7 @@ function ofTable(o) {
     + ofRow('중개사무소 등록번호', o.reg_no) + ofRow('사업자등록번호', o.biz_no)
     + ofRow('주소', o.addr)
     + ofRowRaw('전화', o.tel ? '<a href="tel:' + esc(String(o.tel).replace(/[^0-9+]/g, '')) + '">' + esc(o.tel) + '</a>' : '')
-    + ofRowRaw('이메일', o.email ? '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a>' : '')
+    // 이메일은 보여주지 않는다 (사장님 2026-12-26). 온라인으로 결제를 받게 되면 표시 의무를 다시 확인할 것
     + ofRow('영업시간', o.hours)
     + '</table>';
 }
@@ -456,7 +456,7 @@ async function aboutPage() {
     + '<h2>운영 사무소</h2>'
     + (o ? ofTable(o) + (o.intro ? '<h2>사무소 소개</h2><div class="of-intro">' + esc(o.intro) + '</div>' : '')
         : ofEmpty('소개'))
-    + '<h2>문의</h2><div class="of-intro">서비스 이용 중 궁금한 점이나 정보 정정 요청은 <a href="/contact">문의 페이지</a>를 이용해 주세요.</div>'
+    + '<h2>문의</h2><div class="of-intro">서비스 이용 중 궁금한 점이나 정보 정정 요청은 <a href="/contact">고객센터</a>를 이용해 주세요.</div>'
     + '<p style="margin-top:22px"><a class="of-cta" href="/contact">문의하기</a>'
     + '<a class="of-cta sub" href="' + BASE + '/">지도 보러가기</a></p>';
   return hubHtml('아구구 소개 — 아파트 실거래가·관리비·관리사무소 정보',
@@ -465,26 +465,51 @@ async function aboutPage() {
 }
 async function contactPage() {
   const o = await fetchOffice();
-  let cta = '';
-  if (o) {
-    if (o.tel) cta += '<a class="of-cta" href="tel:' + esc(String(o.tel).replace(/[^0-9+]/g, '')) + '">📞 ' + esc(o.tel) + '</a>';
-    if (o.email) cta += '<a class="of-cta sub" href="mailto:' + esc(o.email) + '">✉️ 이메일 보내기</a>';
-    if (o.kakao_url) cta += '<a class="of-cta sub" href="' + esc(o.kakao_url) + '" rel="nofollow noopener" target="_blank">💬 카카오톡 문의</a>';
-  }
-  const body = '<div class="bc"><a href="' + BASE + '/">아구구</a> › 문의</div><h1>문의하기</h1>'
-    + '<div class="sub">서비스 문의, 정보 정정 요청, 제휴 문의를 받습니다.</div>'
-    + (o ? (cta ? '<p style="margin:0 0 18px">' + cta + '</p>' : '') + ofTable(o) : ofEmpty('문의'))
-    + '<h2>이런 문의를 받습니다</h2>'
-    + '<div class="of-intro">· <b>정보 정정 요청</b> — 단지명, 세대수, 관리사무소 전화번호 등이 실제와 다를 때 알려주시면 확인 후 수정합니다.\n'
-    + '· <b>실거래가 문의</b> — 특정 단지의 거래 내역이 보이지 않거나 이상할 때.\n'
-    + '· <b>제휴·광고 문의</b>\n'
-    + '· <b>개인정보 관련 문의</b> — 처리방침은 <a href="/privacy">개인정보처리방침</a>을 참고해 주세요.\n\n'
-    + '문의 주신 내용은 영업일 기준 1~2일 안에 회신드립니다.</div>'
-    + '<p style="margin-top:22px"><a class="of-cta sub" href="/about">아구구 소개</a>'
-    + '<a class="of-cta sub" href="' + BASE + '/">지도 보러가기</a></p>';
-  return hubHtml('문의하기 — 아구구',
-    '아구구 서비스 문의·정보 정정 요청·제휴 문의 연락처입니다.',
-    BASE + '/contact', OF_CSS + body);
+  const tel = o && o.tel ? String(o.tel).replace(/[^0-9+]/g, '') : '';
+  // 카드: [그림, 제목, 설명, 버튼 글자, 주소]. 연락 방법이 실제로 있는 것만 넣는다 (답장 못 하는 약속은 적지 않는다)
+  const cards = [
+    ['<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', '단지 정보가 틀려요', '전화번호·세대수·위치가 다르거나 지도에 없는 단지를 알려주세요. 확인하고 고칩니다.', '단지 제보하기', BASE + '/#report', ''],
+    ['<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>', '공인중개사이신가요', '가입하고 승인을 받으면 지도에 사무소가 표시되고, 전단지·안내서 도구를 쓸 수 있습니다.', '파트너스로 가기', 'https://partner.a99.co.kr/', ' rel="nofollow"'],
+  ].map(c => '<a class="ct-card" href="' + c[4] + '"' + c[5] + '><span class="ct-ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + c[0] + '</svg></span>'
+    + '<b>' + c[1] + '</b><span class="ct-d">' + c[2] + '</span><span class="ct-go">' + c[3] + ' →</span></a>').join('');
+  const css = '<style>.ct-h{padding:26px 0 20px;text-align:center}.ct-h h1{font-size:26px;letter-spacing:-.6px;margin:0 0 8px}.ct-h p{margin:0;color:#5b6470;font-size:15px;line-height:1.6}'
+    + '.ct-tel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#0f6e56;color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:14px}'
+    + '.ct-tel small{display:block;font-size:13px;opacity:.85;margin-bottom:3px}.ct-tel b{font-size:18px}.ct-tel a{background:#fff;color:#0f6e56;font-weight:800;font-size:17px;padding:12px 20px;border-radius:10px;white-space:nowrap}'
+    + '.ct-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
+    + '.ct-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e7eb;border-radius:14px;padding:20px 18px;color:#1a1a1a}.ct-card:hover{text-decoration:none;border-color:#1D9E75}'
+    + '.ct-card:focus-visible,.ct-tel a:focus-visible{outline:3px solid #1D9E75;outline-offset:2px}'
+    + '.ct-ico{width:42px;height:42px;border-radius:12px;background:#e6f4ef;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.ct-ico svg{width:22px;height:22px;fill:none;stroke:#0f6e56;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'
+    + '.ct-card b{font-size:16px;margin-bottom:6px}.ct-d{font-size:13.5px;line-height:1.6;color:#5b6470;flex:1}.ct-go{margin-top:14px;font-size:14px;font-weight:700;color:#0f6e56}'
+    + '.fq details{background:#fff;border:1px solid #e3e7eb;border-radius:10px;margin-bottom:8px}.fq summary{padding:13px 16px;font-size:14.5px;font-weight:700;cursor:pointer}.fq p{margin:0;padding:0 16px 14px;font-size:14px;line-height:1.7;color:#444}'
+    + '.ask{background:#fff;border:1px solid #e3e7eb;border-radius:14px;padding:20px 18px}.ask label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 5px}.ask label:first-child{margin-top:0}.ask small{font-weight:400;color:#5b6470}'
+    + '.ask select,.ask textarea,.ask input[type=text]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9aa3ad;border-radius:9px;font:15px/1.5 inherit;font-family:inherit;background:#fff}.ask textarea{min-height:120px;resize:vertical}'
+    + '.ask .ag{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;line-height:1.6}.ask .ag input{margin-top:4px}.ask button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:9px;background:#0f6e56;color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}.ask button:disabled{background:#737a82}#askMsg{margin-top:12px;font-size:14px;font-weight:700}'
+    + '@media(max-width:640px){.ct-g{grid-template-columns:1fr}.ct-h h1{font-size:23px}.ct-tel a{width:100%;text-align:center}}</style>';
+  const faq = '<h2>자주 묻는 질문</h2><div class="fq">' + [
+    ['방금 계약한 거래가 안 보여요', '실거래가는 국토교통부에 신고된 자료를 가져옵니다. 계약 후 30일 안에 신고하게 되어 있어서, 최근 거래는 늦게 나타날 수 있습니다.'],
+    ['관리사무소 전화번호가 달라요', '위의 <a href="' + BASE + '/#report">단지 제보하기</a>로 단지 이름과 맞는 번호를 알려주시면 확인하고 고칩니다.'],
+    ['중개사 아이디나 비밀번호를 잊었어요', '<a href="https://partner.a99.co.kr/" rel="nofollow">파트너스</a> 첫 화면의 아이디 찾기 · 비밀번호 찾기를 이용해 주세요. 휴대폰과 이메일이 모두 바뀌었다면 아래로 문의해 주세요.'],
+    ['회원가입을 해야 하나요?', '아닙니다. 지도·실거래가·단지 정보는 가입 없이 볼 수 있습니다. 가입은 공인중개사만 합니다.'],
+  ].map(f => '<details><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '</div>';
+  const ask = '<h2 id="ask">문의 남기기</h2><form class="ask" onsubmit="askSend(event)">'
+    + '<label for="q-kind">어떤 문의인가요?</label><select id="q-kind" required><option value="">골라주세요</option><option value="use">이용 방법</option><option value="price">실거래가·단지 정보</option><option value="partner">중개사 회원 (가입·아이디)</option><option value="ad">광고</option><option value="privacy">개인정보</option><option value="etc">기타</option></select>'
+    + '<label for="q-body">내용</label><textarea id="q-body" maxlength="2000" required></textarea>'
+    + '<label for="q-contact">답장 받을 연락처 <small>(선택 · 전화번호나 이메일)</small></label><input type="text" id="q-contact" maxlength="100">'
+    + '<label class="ag" id="q-agbox" hidden><input type="checkbox" id="q-ag"><span>답장을 위해 연락처를 수집·이용하는 것에 동의합니다. 처리가 끝나고 1년 뒤 지웁니다. 동의하지 않으시면 연락처를 비우고 보내실 수 있지만 답장은 드릴 수 없습니다. <a href="/privacy" target="_blank" rel="noopener">자세히</a></span></label>'
+    + '<button type="submit" id="q-btn">보내기</button><div id="askMsg" role="status"></div></form>'
+    + '<script>(function(){var g=function(i){return document.getElementById(i)};g("q-contact").addEventListener("input",function(){g("q-agbox").hidden=!this.value.trim()});'
+    + 'window.askSend=async function(e){e.preventDefault();var m=g("askMsg"),b=g("q-btn"),c=g("q-contact").value.trim();function say(ok,t){m.style.color=ok?"#0f6e56":"#b91c1c";m.textContent=t}'
+    + 'if(c&&!g("q-ag").checked){say(0,"연락처 이용 동의에 체크해 주세요.");return}b.disabled=true;say(1,"보내는 중…");'
+    + 'try{var r=await fetch(' + JSON.stringify(SUPABASE_URL + '/rest/v1/rpc/submit_inquiry') + ',{method:"POST",headers:{apikey:' + JSON.stringify(SUPABASE_ANON) + ',"Content-Type":"application/json"},body:JSON.stringify({p:{kind:g("q-kind").value,body:g("q-body").value,contact:c,agree:!!c}})});'
+    + 'var j=await r.json().catch(function(){return null});if(!r.ok)throw new Error(j&&j.message||"보내지 못했습니다. 잠시 후 다시 해주세요.");e.target.reset();g("q-agbox").hidden=true;say(1,c?"잘 받았습니다. 확인하고 연락드리겠습니다.":"잘 받았습니다. 알려주셔서 감사합니다.")}'
+    + 'catch(x){say(0,/fetch/i.test(x.message)?"인터넷 연결을 확인해 주세요.":x.message)}b.disabled=false}})()</script>';
+  const body = '<div class="ct-h"><h1>아구구 고객센터</h1><p>무엇을 도와드릴까요?</p></div>'
+    + (tel ? '<div class="ct-tel"><div><small>운영 사무소</small><b>' + esc(o.name) + '</b></div><a href="tel:' + esc(tel) + '">' + esc(o.tel) + '</a></div>' : '')
+    + '<div class="ct-g">' + cards + '</div>' + faq + ask
+    + (o ? '<h2>운영 사무소 정보</h2>' + ofTable(o) : '');
+  return hubHtml('고객센터 — 아구구',
+    '아구구 고객센터입니다. 자주 묻는 질문, 단지 정보 정정 요청, 공인중개사 가입 안내와 문의 남기기.',
+    BASE + '/contact', OF_CSS + css + body, true);
 }
 
 function regionTopPage() {

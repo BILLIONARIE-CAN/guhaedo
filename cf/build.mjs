@@ -32,6 +32,36 @@ for (const d of ['banners', 'split_output', 'apt', 'manager', 'partner']) {
   fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
 }
 
+// ── 1-b) 파트너스 도구 화면(/partner/tools): index.html 의 중개사 도구 부분을 그대로 쓰고, 광고·통계·검색용 표시는 뺀다 ──
+//     (파트너스에는 로그인 정보가 있어서 바깥 광고 코드가 같이 돌면 안 된다)
+{
+  let t = read('index.html');
+  const cut = (re, what) => { if (!re.test(t)) throw new Error('[변환 실패] 파트너스 도구: ' + what); t = t.replace(re, ''); };
+  cut(/<!-- Google Analytics \(GA4\) -->\s*<script async[^>]*><\/script>\s*<script>[\s\S]*?<\/script>\s*/, '통계 코드');
+  cut(/<script async src="https:\/\/pagead2[^>]*><\/script>\s*/, '구글 광고');
+  cut(/<script[^>]*ba\.min\.js[^>]*><\/script>\s*/, '카카오 광고');
+  t = t.replaceAll('//t1.kakaocdn.net/kas/static/ba.min.js', '');
+  cut(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '검색 정보');
+  cut(/<meta (property="og:|name="(twitter:|google-|naver-|description))[^>]*>\s*/g, '검색 표시');
+  cut(/<link rel="canonical"[^>]*>\s*/, '대표 주소');
+  const has = (a, b) => { if (!t.includes(a)) throw new Error('[변환 실패] 파트너스 도구: ' + a.slice(0, 40)); t = t.replace(a, () => b); };
+  has('<title>아구구 - 아파트 구할땐 구해줘!</title>', `<title>매물 안내서·공문서 — 아구구 파트너스</title>
+<meta name="robots" content="noindex,nofollow">
+<script>window.PARTNER_TOOLS=1;</script>
+<style>body{display:block!important;height:auto!important;overflow:auto!important}body>header,.partner-bar,#page-map{display:none!important}.page{overflow:visible!important;height:auto!important}</style>`);
+  const end = t.lastIndexOf('</body>');   // 안쪽 인쇄 코드에도 </body> 글자가 있어서 맨 끝 것을 쓴다
+  t = t.slice(0, end) + `<script src="/partner/pt.js"></script>
+<script>
+approvedOnly(function(a){
+  proUser={name:a.name,office:a.office_name,tel:a.office_tel||a.mobile||a.phone,addr:(a.addr+' '+a.addr_detail).trim()};
+  bar('tools'); showPage('pro'); if(location.hash==='#doc') showProTab(1); if(location.hash==='#hist') showProTab(2);
+});
+</script>
+` + t.slice(end);
+  if (/googletagmanager|googlesyndication|G-B2NJPFNP69/.test(t)) throw new Error('[변환 실패] 파트너스 도구에 광고·통계 코드가 남아 있음');
+  fs.writeFileSync(path.join(DIST, 'partner', 'tools.html'), t);
+}
+
 // ── 화면 검사: 페이지 안 자바스크립트가 문법 오류면 배포를 멈춘다 ──
 //    (2026-12-22 index.html 에 코드가 엉뚱한 곳에 들어가 첫 화면이 통째로 깨진 적이 있다)
 (function check(dir) {

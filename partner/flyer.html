@@ -1,0 +1,371 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>매물 전단지 메이커 — 아구구 파트너스</title>
+<link rel="icon" href="/partner/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 좌측 입력 + 우측 A4 미리보기. 전단은 HTML(mm 단위)로 그려서 그대로 인쇄한다. (사장님이 만든 '매물 전단지 메이커'를 옮겨 온 것) */
+:root{
+  --bg:#f3f5f2; --panel:#ffffff; --fg:#1b201c; --muted:#5f6961; --line:#dfe4de;
+  --accent:#0F6E56; --accent-ink:#ffffff; --field:#f7f9f6;
+  --f-ui:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:20px;font-weight:900;margin:0 0 4px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin:0;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.grp{display:flex;flex-direction:column;gap:10px}
+.grp>h2{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:0}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+input,select,textarea{font:inherit;font-size:15px;color:var(--fg);background:var(--field);border:1px solid #b9c1ba;border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+output{color:var(--fg);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.kgrp:not(.grp){display:flex;flex-direction:column;gap:16px}
+.note{margin:0;font-size:12px;color:var(--muted)}
+.chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--fg);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.seg button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--muted);padding:8px 4px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.colors{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;background:var(--sw)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg)}
+.custom{position:relative;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px var(--line);overflow:hidden;cursor:pointer;
+  background:conic-gradient(#f33,#fc0,#3c3,#0cf,#36f,#c3f,#f33)}
+.custom.on{box-shadow:0 0 0 2px var(--fg)}
+.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
+.clbl{font-size:12px;color:var(--muted);font-weight:500}
+.cname{color:var(--fg);font-weight:700;margin-left:4px}
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px;align-items:center;min-width:0}
+.stage{width:100%;max-width:560px;aspect-ratio:210/297;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 6px 28px rgba(0,0,0,.16);background:#fff}
+.stage .poster{position:absolute;left:0;top:0;transform-origin:0 0}
+.printbtn{font:inherit;font-weight:900;font-size:16px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:13px 28px;cursor:pointer}
+.hint{color:var(--muted);font-size:12.5px;text-align:center;max-width:560px;line-height:1.55;margin:0}
+
+/* ===== 전단 공통 ===== */
+.poster{--c:#05c35c;--ink:#111;width:210mm;height:297mm;background:#fff;color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;letter-spacing:-.02em}
+.poster>*,.p-body>*,.p-bot>*,.p-top>*{flex-shrink:0}
+.poster [data-fit]{white-space:nowrap;overflow:hidden;padding-block:.04em .16em}
+.p-price .u:first-child{font-size:.6em;margin:0 .15em 0 0}
+.p-price .u{font-size:.42em;margin-left:.12em;letter-spacing:0}
+.p-type{font-weight:900;line-height:1}
+.p-price{font-weight:900;line-height:1.05;text-align:center}
+.p-name{font-weight:900;line-height:1.2;text-align:center;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden}
+.p-py{font-weight:900;line-height:1;text-align:center}
+.p-info{display:flex;flex-direction:column;gap:3mm;font-weight:700;word-break:keep-all}
+.p-info .ln{display:flex;flex-wrap:wrap;align-items:center;gap:0 4mm}
+.p-info .sep{width:.6mm;height:5mm;background:currentColor;opacity:.25}
+.p-ft{display:flex;flex-direction:column;gap:1mm}
+textarea{resize:vertical;line-height:1.5}
+.p-memo{word-break:keep-all;margin-top:5mm;font-size:7.5mm;font-weight:700;display:flex;flex-direction:column;gap:2.5mm;line-height:1.25}
+.p-memo>div::before{content:"✓ ";color:var(--c);font-weight:900}
+.t1 .p-memo,.t4 .p-memo{align-items:center;text-align:center}
+.t2 .p-memo>div::before{color:#111}
+.p-phone{font-weight:900;line-height:1;align-self:stretch}
+.p-office{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.p-label{font-weight:700}
+/* 1. 지붕 */
+.t1{padding:9mm 10mm 12mm}
+.t1 .p-hd{background:var(--c);color:#fff;height:62mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9mm;clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%)}
+.t1 .p-type{font-size:31mm;max-width:76%}
+.t1 .p-price{margin-top:12mm;font-size:calc(36mm*var(--k,1))}
+.t1 .p-name{margin-top:9mm;font-size:calc(16mm*var(--k,1));max-height:39mm}
+.t1 .p-py{margin-top:5mm;font-size:calc(27mm*var(--k,1))}
+.t1 .p-rule{height:2mm;background:var(--c);margin-top:auto}
+.t1 .p-info{margin-top:6mm;font-size:8mm;align-items:center}
+.t1 .p-info .ln{justify-content:center}
+.t1 .p-ft{margin-top:8mm;align-items:center;text-align:center}
+.t1 .p-label{font-size:6mm;color:var(--c)}
+.t1 .p-phone{font-size:calc(20mm*var(--ps,1)*var(--fk,1))}
+.t1 .p-office{font-size:calc(9mm*var(--os,1)*var(--fk,1));margin-top:2mm}
+/* 2. 블랙 */
+.t2 .p-hd{background:var(--hd-bg,#111);color:var(--hd-fg,var(--c));padding:12mm 12mm 10mm;display:flex;justify-content:space-between;align-items:center}
+.t2 .p-type{font-size:30mm;max-width:100%}
+.t2 .p-py{font-size:calc(30mm*var(--k,1));text-align:left;margin-top:6mm}
+.t2 .p-body{padding:12mm 12mm 0;display:flex;flex-direction:column;flex:1;min-height:0}
+.t2 .p-price{font-size:calc(38mm*var(--k,1));text-align:left}
+.t2 .p-name{font-size:calc(17mm*var(--k,1));text-align:left;margin-top:8mm;max-height:41mm}
+.t2 .p-rule{height:3mm;background:#111;margin-top:auto}
+.t2 .p-info{margin-top:7mm;font-size:8.5mm}
+.t2 .p-ft{margin-top:10mm;background:var(--c);color:var(--on-c,#111);padding:8mm 12mm 9mm;gap:2mm}
+.t2 .p-ft .p-label{display:none}
+.t2 .p-phone{font-size:calc(19mm*var(--ps,1)*var(--fk,1))}
+.t2 .p-office{font-size:calc(8.5mm*var(--os,1)*var(--fk,1))}
+/* 3. 미니멀 */
+.t3{padding:16mm 15mm 15mm}
+.t3 .p-hd{display:flex}
+.t3 .p-type{font-size:18mm;max-width:100%;color:var(--c);border:1.2mm solid var(--c);border-radius:20mm;padding:3mm 9mm 3.5mm}
+.t3 .p-price{font-size:calc(40mm*var(--k,1));text-align:left;margin-top:14mm}
+.t3 .p-name{font-size:calc(15mm*var(--k,1));text-align:left;margin-top:10mm;font-weight:700;max-height:37mm}
+.t3 .p-py{font-size:calc(24mm*var(--k,1));text-align:left;margin-top:4mm;color:var(--c)}
+.t3 .p-rule{height:.6mm;background:#111;margin-top:auto}
+.t3 .p-info{margin-top:6mm;font-size:8mm;font-weight:500}
+.t3 .p-ft{margin-top:12mm;padding-top:8mm;border-top:.6mm solid #111}
+.t3 .p-label{font-size:6mm;color:#666}
+.t3 .p-phone{font-size:calc(22mm*var(--ps,1)*var(--fk,1));color:var(--c)}
+.t3 .p-office{font-size:calc(9mm*var(--os,1)*var(--fk,1));margin-top:2mm}
+/* 4. 프레임 */
+.t4{border:7mm solid var(--c);padding:14mm 12mm 0}
+.t4 .p-hd{display:flex;align-items:center;gap:6mm}
+.t4 .p-hd::before,.t4 .p-hd::after{content:"";flex:1;min-width:10mm;height:1.2mm;background:var(--c)}
+.t4 .p-type{font-size:26mm;max-width:calc(100% - 30mm);color:var(--c)}
+.t4 .p-price{font-size:calc(36mm*var(--k,1));margin-top:14mm}
+.t4 .p-name{font-size:calc(16mm*var(--k,1));margin-top:9mm;max-height:39mm}
+.t4 .p-py{font-size:calc(26mm*var(--k,1));margin-top:5mm}
+.t4 .p-rule{margin-top:auto}
+.t4 .p-info{font-size:8mm;align-items:center;text-align:center}
+.t4 .p-info .ln{justify-content:center}
+.t4 .p-ft{margin:10mm -12mm 0;background:var(--c);color:#fff;padding:8mm 10mm 9mm;align-items:center;text-align:center}
+.t4 .p-label{font-size:6mm;opacity:.9}
+.t4 .p-phone{font-size:calc(21mm*var(--ps,1)*var(--fk,1))}
+.t4 .p-office{font-size:calc(9mm*var(--os,1)*var(--fk,1));margin-top:1.5mm}
+/* 5. 스플릿 */
+.t5 .p-top{background:var(--c);color:#fff;padding:16mm 14mm 14mm;display:flex;flex-direction:column}
+.t5 .p-type{font-size:20mm;max-width:100%;background:#fff;color:var(--c);align-self:flex-start;padding:2.5mm 7mm 3.5mm;border-radius:3mm}
+.t5 .p-price{font-size:calc(40mm*var(--k,1));text-align:left;margin-top:10mm}
+.t5 .p-name{font-size:calc(15mm*var(--k,1));text-align:left;margin-top:8mm;max-height:37mm}
+.t5 .p-bot{padding:12mm 14mm 14mm;display:flex;flex-direction:column;flex:1;min-height:0}
+.t5 .p-py{font-size:calc(28mm*var(--k,1));text-align:left}
+.t5 .p-info{margin-top:7mm;font-size:8.5mm}
+.t5 .p-rule{margin-top:auto;height:6mm}
+.t5 .p-ft{padding-top:8mm;border-top:1.5mm solid var(--c)}
+.t5 .p-label{font-size:6mm;color:var(--c)}
+.t5 .p-phone{font-size:calc(22mm*var(--ps,1)*var(--fk,1))}
+.t5 .p-office{font-size:calc(9mm*var(--os,1)*var(--fk,1));margin-top:2mm}
+
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .wrap>*:not(.side), .side>*:not(.stage){display:none!important}
+  .wrap{display:block;padding:0;margin:0;max-width:none}
+  .side{position:static;display:block}
+  .stage{width:210mm;height:297mm;max-width:none;box-shadow:none;border-radius:0;aspect-ratio:auto}
+  .stage .poster{transform:none!important}
+}
+</style>
+</head><body>
+<div class="wrap" id="wrap" hidden>
+  <form class="panel" id="f" autocomplete="off">
+    <div><h1>매물 전단지 메이커</h1><p class="sub">입력하면 전단이 바로 바뀝니다. 상호와 연락처는 가입 정보에서 가져옵니다.</p></div>
+    <div class="grp"><h2>디자인</h2>
+      <div class="seg five" id="tpl"><button type="button" data-v="t1" aria-pressed="true">지붕</button><button type="button" data-v="t2" aria-pressed="false">블랙</button><button type="button" data-v="t3" aria-pressed="false">미니멀</button><button type="button" data-v="t4" aria-pressed="false">프레임</button><button type="button" data-v="t5" aria-pressed="false">스플릿</button></div>
+      <div class="clbl">메인 색상 <span class="cname" id="cname">초록</span></div>
+      <div class="colors" id="colors">
+        <button type="button" class="sw" data-c="#05c35c" data-n="초록" aria-label="초록"></button>
+        <button type="button" class="sw" data-c="#1e6fe0" data-n="파랑" aria-label="파랑"></button>
+        <button type="button" class="sw" data-c="#1f2f6b" data-n="네이비" aria-label="네이비"></button>
+        <button type="button" class="sw" data-c="#e0322b" data-n="빨강" aria-label="빨강"></button>
+        <button type="button" class="sw" data-c="#f07c00" data-n="주황" aria-label="주황"></button>
+        <button type="button" class="sw" data-c="#6a3fc8" data-n="보라" aria-label="보라"></button>
+        <button type="button" class="sw" data-c="#8e1b3a" data-n="와인" aria-label="와인"></button>
+        <button type="button" class="sw" data-c="#0f8b8d" data-n="청록" aria-label="청록"></button>
+        <button type="button" class="sw" data-c="#333333" data-n="차콜" aria-label="차콜"></button>
+        <span class="custom" id="customWrap" title="직접 고르기"><input type="color" id="color" value="#05c35c" aria-label="직접 고르기"></span>
+      </div>
+    </div>
+    <div class="grp"><h2>매물 종류</h2>
+      <div class="seg five" id="kind"><button type="button" data-v="아파트" aria-pressed="true">아파트</button><button type="button" data-v="상가" aria-pressed="false">상가</button><button type="button" data-v="토지" aria-pressed="false">토지</button><button type="button" data-v="공장" aria-pressed="false">공장</button><button type="button" data-v="분양권" aria-pressed="false">분양권</button></div>
+    </div>
+    <div class="grp"><h2>거래</h2>
+      <div class="seg" id="type"><button type="button" data-v="월세" aria-pressed="true" id="btnRent">월세</button><button type="button" data-v="전세" aria-pressed="false" id="btnJeonse">전세</button><button type="button" data-v="매매" aria-pressed="false">매매</button></div>
+      <label class="chk"><input type="checkbox" id="urgent"> 급매로 표시</label>
+      <div class="row" id="amtRow"><label><span id="lblA">보증금 (만원)</span><input id="amtA" inputmode="numeric"></label><label id="wrapB">월세 (만원)<input id="amtB" inputmode="numeric"></label></div>
+    </div>
+    <div class="kgrp" data-k="아파트">
+      <div class="grp"><h2>단지</h2>
+        <label>단지명<input id="name"></label>
+        <div class="row"><label>동<input id="dong"></label><label>평형 (크게 표시)<input id="pyeong"></label></div>
+      </div>
+      <div class="grp"><h2>상세</h2>
+        <div class="row"><label>공급 (평)<input id="sup"></label><label>전용 (평)<input id="excl"></label></div>
+        <div class="row"><label>방<input id="room"></label><label>화장실<input id="bath"></label></div>
+        <div class="row three"><label>층<select id="floor"><option value="">선택</option><option>저</option><option>중</option><option>고</option></select></label><label>층 직접<input id="floorNum"></label><label>총 층<input id="total"></label></div>
+        <label>향<input id="dir"></label>
+      </div>
+    </div>
+    <div class="kgrp grp" data-k="상가" hidden><h2>상가 정보</h2>
+      <label>건물명<input id="s_bld"></label>
+      <div class="row"><label>호수<input id="s_ho"></label><label>전용 (평, 크게 표시)<input id="s_area"></label></div>
+      <div class="row three"><label>층<input id="s_floor"></label><label>관리비 (만원)<input id="s_mgmt"></label><label>권리금 (만원)<input id="s_key"></label></div>
+      <label>추천업종<input id="s_biz"></label>
+    </div>
+    <div class="kgrp grp" data-k="분양권" hidden><h2>분양권 정보</h2>
+      <label>단지명<input id="b_name"></label>
+      <div class="row"><label>동<input id="b_dong"></label><label>타입 (크게 표시)<input id="b_type"></label></div>
+      <div class="row"><label>분양가 (만원)<input id="b_price" inputmode="numeric"></label><label>프리미엄 (만원, 크게 표시)<input id="b_p" inputmode="text"></label></div>
+      <div class="row three"><label>층<input id="b_floor"></label><label>향<input id="b_dir"></label><label>입주예정<input id="b_move"></label></div>
+      <p class="note">타입은 84A처럼 쓰면 '84A타입'으로 나와요. 총액은 자동 계산돼요. 마이너스 프리미엄은 앞에 - 를 붙이세요.</p>
+    </div>
+    <div class="kgrp grp" data-k="토지" hidden><h2>토지 정보</h2>
+      <label>소재지<input id="l_addr"></label>
+      <div class="row"><label>면적 (평, 크게 표시)<input id="l_area"></label><label>지목<input id="l_jimok"></label></div>
+      <div class="row"><label>용도지역<input id="l_zone"></label><label>도로<input id="l_road"></label></div>
+      <p class="note">매매가와 면적을 넣으면 평당가가 자동으로 붙어요.</p>
+    </div>
+    <div class="kgrp grp" data-k="공장" hidden><h2>공장 정보</h2>
+      <label>소재지<input id="f_addr"></label>
+      <div class="row"><label>대지 (평)<input id="f_land"></label><label>건물 (평)<input id="f_bld"></label></div>
+      <div class="row"><label>층고 (m)<input id="f_h"></label><label>전력 (kW)<input id="f_kw"></label></div>
+      <div class="row"><label>호이스트<input id="f_hoist"></label><label>진입도로<input id="f_road"></label></div>
+    </div>
+    <div class="grp"><h2>설명</h2><label>한 줄에 하나씩 (최대 4줄)<textarea id="memo" rows="4"></textarea></label></div>
+    <div class="grp"><h2>문의</h2>
+      <label>연락처<input id="phone"></label>
+      <div class="row" id="telPick" hidden></div>
+      <label>연락처 크기 <output id="psv">100%</output><input type="range" id="ps" min="50" max="160" step="5" value="100"></label>
+      <label>사무소명<input id="office"></label>
+      <label>사무소명 크기 <output id="osv">100%</output><input type="range" id="os" min="50" max="250" step="5" value="100"></label>
+    </div>
+  </form>
+  <div class="side">
+    <div class="stage" id="stage"><div class="poster t1" id="poster"></div></div>
+    <button type="button" class="printbtn" id="printBtn">바로 인쇄하기</button>
+    <p class="hint">인쇄 창에서 여백은 '없음', '배경 그래픽'은 체크해 주세요. 프린터 대신 PDF 로 저장할 수도 있습니다.</p>
+  </div>
+</div>
+<script src="/partner/pt.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let type='월세',tpl='t1',color='#05c35c',kind='아파트';
+const tLabel=()=>{const t=type==='월세'&&kind!=='아파트'?'임대':type;const u=$('urgent').checked?(t==='매매'?'급매':'급'+t):t;if(kind==='분양권')return $('urgent').checked?'분양권급매':'분양권';return kind==='아파트'?u:kind+u};
+const unit=(x,u)=>x?`${x}${new RegExp(u+'$').test(x)?'':u}`:'';
+const man=x=>/^[\d,]+$/.test(x)?(n=>n>=10000?eok(n)+(n%10000?'만':''):n+'만')(num(x)):x;
+const num=v=>{const n=parseInt(String(v).replace(/[^0-9]/g,''),10);return isNaN(n)?0:n};
+function eok(n){const e=Math.floor(n/10000),r=n%10000;if(!e)return String(r);return r?`${e}억 ${r}`:`${e}억`}
+const v=id=>$(id).value.trim();
+function priceText(){
+  if(kind==='분양권'){if(!v('b_p'))return '';const raw=v('b_p'),neg=/^-/.test(raw),pp=num(raw);if(!pp)return '무피';return `<span class="u">${neg?'마피':'P'}</span>${eok(pp)}${pp%10000?'<span class="u">만원</span>':''}`}
+  if(!v('amtA')&&!v('amtB'))return '';const a=num($('amtA').value),b=num($('amtB').value);
+  if(type==='월세')return `${eok(a)}/${b}<span class="u">만원</span>`;
+  return `${eok(a)}${a%10000?'<span class="u">만원</span>':''}`;
+}
+// 밝은 색이면 블랙 디자인 하단 글자를 검정, 어두운 색이면 흰색
+function lum(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000}
+function onColor(hex){return lum(hex)>150?'#111':'#fff'}
+function build(){
+  let name='',pyT='',l1=[],l2=[];
+  if(kind==='아파트'){
+    const dong=v('dong');
+    name=v('name')+(dong?` ${unit(dong,'동')}`:'');
+    pyT=unit(v('pyeong'),'평');
+    const fl=v('floorNum')||$('floor').value,tot=v('total');
+    l1=[v('sup')&&`공급 ${v('sup')}평`,v('excl')&&`전용 ${v('excl')}평`];
+    const rb=[v('room')&&`방${v('room')}`,v('bath')&&`화${v('bath')}`].filter(Boolean).join(', ');
+    l2=[rb,(fl||tot)&&(fl?`${fl}${tot?'/'+tot:''}층`:`총 ${tot}층`),v('dir')];
+  }else if(kind==='상가'){
+    name=[v('s_bld'),unit(v('s_ho'),'호')].filter(Boolean).join(' ');
+    pyT=v('s_area')?`전용 ${unit(v('s_area'),'평')}`:'';
+    l1=[unit(v('s_floor'),'층'),v('s_mgmt')&&`관리비 ${man(v('s_mgmt'))}`,v('s_key')&&(/권리/.test(v('s_key'))?v('s_key'):`권리금 ${man(v('s_key'))}`)];
+    l2=[v('s_biz')&&`추천업종 ${v('s_biz')}`];
+  }else if(kind==='분양권'){
+    const dong=v('b_dong');
+    name=v('b_name')+(dong?` ${unit(dong,'동')}`:'');
+    const bt=v('b_type');pyT=bt?(/타입$|형$|평$/.test(bt)?bt:bt+'타입'):'';
+    const bp=num(v('b_price')),pp=num(v('b_p'))*(/^-/.test(v('b_p'))?-1:1);
+    const won=n=>`${eok(n)}${n%10000?'만원':''}`;
+    l1=[v('b_price')&&`분양가 ${won(bp)}`,v('b_price')&&v('b_p')&&`총 ${won(bp+pp)}`];
+    l2=[v('b_floor')&&unit(v('b_floor'),'층'),v('b_dir'),v('b_move')&&`${v('b_move')} 입주`];
+  }else if(kind==='토지'){
+    name=v('l_addr');
+    const a=parseFloat(v('l_area').replace(/[^0-9.]/g,''))||0;
+    pyT=v('l_area')?unit(v('l_area'),'평'):'';
+    l1=[v('l_jimok'),v('l_zone'),v('l_road')];
+    const price=num(v('amtA'));
+    l2=[type==='매매'&&a&&price?`평당 ${Math.round(price/a)}만`:''];
+  }else{
+    name=v('f_addr');
+    pyT=[v('f_land')&&`대지 ${unit(v('f_land'),'평')}`,v('f_bld')&&`건물 ${unit(v('f_bld'),'평')}`].filter(Boolean).join(' · ');
+    l1=[v('f_h')&&`층고 ${unit(v('f_h'),'m')}`,v('f_kw')&&`전력 ${unit(v('f_kw'),'kW')}`];
+    l2=[v('f_hoist')&&`호이스트 ${v('f_hoist')}`,v('f_road')];
+  }
+  l1=l1.filter(Boolean);l2=l2.filter(Boolean);
+  const ln=a=>a.length?`<div class="ln">${a.map(esc).join('<span class="sep"></span>')}</div>`:'';
+  const memo=$('memo').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);
+  const info=`<div class="p-info">${ln(l1)}${ln(l2)}</div>`+(memo.length?`<div class="p-memo">${memo.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'');
+  const ft=`<div class="p-ft">${v('phone')?`<div class="p-label">매물 문의</div><div class="p-phone" data-fit>${esc(v('phone'))}</div>`:''}${v('office')?`<div class="p-office">${esc(v('office'))}</div>`:''}</div>`;
+  const T=`<div class="p-type" data-fit>${tLabel()}</div>`,P=`<div class="p-price" data-fit>${priceText()}</div>`,
+        N=`<div class="p-name" data-lines="2">${esc(name)}</div>`,Y=pyT?`<div class="p-py" data-fit>${esc(pyT)}</div>`:'';
+  let h;
+  if(tpl==='t2') h=`<div class="p-hd">${T}</div><div class="p-body">${P}${N}${Y}<div class="p-rule"></div>${info}</div>${ft}`;
+  else if(tpl==='t5') h=`<div class="p-top">${T}${P}${N}</div><div class="p-bot">${Y}${info}<div class="p-rule"></div>${ft}</div>`;
+  else h=`<div class="p-hd">${T}</div>${P}${N}${Y}<div class="p-rule"></div>${info}${ft}`;
+  const p=$('poster');
+  p.className='poster '+tpl;
+  p.style.setProperty('--c',color);p.style.setProperty('--on-c',onColor(color));const dark=lum(color)<90;p.style.setProperty('--hd-bg',dark?color:'#111');p.style.setProperty('--hd-fg',dark?'#fff':color);
+  p.style.setProperty('--ps',$('ps').value/100);p.style.setProperty('--os',$('os').value/100);
+  $('psv').textContent=$('ps').value+'%';$('osv').textContent=$('os').value+'%';
+  p.innerHTML=h;
+  fitAll();scale();
+}
+function fitAll(){
+  const p=$('poster');let k=1;p.style.setProperty('--k',1);
+  let fk=1;p.style.setProperty('--fk',1);
+  fitText(p);
+  const over=()=>[p,...p.querySelectorAll('.p-body,.p-bot')].some(e=>e.scrollHeight>e.clientHeight+1);
+  while(over()&&k>0.5){k-=0.05;p.style.setProperty('--k',k);fitText(p)}
+  setTimeout(()=>hideSeps(p),0);
+  while(over()&&fk>0.4){fk-=0.05;p.style.setProperty('--fk',fk);fitText(p)}
+}
+function hideSeps(p){p.querySelectorAll('.p-info .sep').forEach(sp=>{sp.style.visibility='';const prev=sp.previousSibling;if(!prev)return;const r=document.createRange(),b=sp.getBoundingClientRect();if(sp.nextSibling){r.selectNode(sp.nextSibling);const nb=r.getBoundingClientRect();if(Math.abs(nb.top-b.top)>b.height*0.5)sp.style.visibility='hidden'}})}
+function fitText(p){
+  p.querySelectorAll('[data-fit]').forEach(el=>{
+    el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>el.clientWidth+1&&s>8){s-=2;el.style.fontSize=s+'px'}
+  });
+  p.querySelectorAll('[data-lines]').forEach(el=>{
+    el.style.fontSize='';el.style.maxHeight='none';const s0=parseFloat(getComputedStyle(el).fontSize);let s=s0;
+    const ok=n=>el.scrollHeight<=s*1.2*n+2&&el.scrollWidth<=el.clientWidth+1;
+    while(!ok(2)&&s>s0*0.7){s-=2;el.style.fontSize=s+'px'}
+    if(!ok(2)){s=s0*0.85;el.style.fontSize=s+'px';while(!ok(3)&&s>8){s-=2;el.style.fontSize=s+'px'}}
+  });
+}
+function scale(){const st=$('stage'),p=$('poster');p.style.transform=`scale(${st.clientWidth/p.offsetWidth})`}
+function seg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);build()})}
+seg('tpl',x=>tpl=x);
+function syncType(){
+  $('wrapB').hidden=type!=='월세';
+  $('lblA').textContent=type==='월세'?'보증금 (만원)':type==='전세'?'전세금 (만원)':'매매가 (만원)';
+}
+seg('type',x=>{type=x;syncType()});
+seg('kind',k=>{
+  kind=k;const apt=k==='아파트',bun=k==='분양권';
+  $('type').hidden=bun;$('amtRow').hidden=bun;
+  document.querySelectorAll('.kgrp').forEach(g=>g.hidden=g.dataset.k!==k);
+  $('btnRent').textContent=apt?'월세':'임대';
+  $('btnJeonse').hidden=!apt;$('type').classList.toggle('two',!apt);
+  if(!apt&&type==='전세'){type='매매';$('type').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='매매'))}
+  syncType();
+});
+function setColor(c,name,custom){
+  color=c;$('cname').textContent=name;
+  document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',!custom&&s.dataset.c.toLowerCase()===c.toLowerCase()));
+  $('customWrap').classList.toggle('on',!!custom);
+  if(custom)$('customWrap').style.background=c;
+  try{localStorage.setItem('flyerColor',JSON.stringify({c,name,custom}))}catch(e){}
+}
+document.querySelectorAll('.sw').forEach(s=>{s.style.setProperty('--sw',s.dataset.c);
+  s.addEventListener('click',()=>{setColor(s.dataset.c,s.dataset.n,false);$('color').value=s.dataset.c;build()})});
+$('color').addEventListener('input',e=>{e.stopPropagation();setColor(e.target.value,'직접 선택 '+e.target.value,true);build()});
+try{const s=JSON.parse(localStorage.getItem('flyerColor')||'null');if(s&&/^#[0-9a-f]{6}$/i.test(s.c))setColor(s.c,s.name,s.custom);else setColor(color,'초록',false)}catch(e){setColor(color,'초록',false)}
+$('f').addEventListener('input',build);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('printBtn').addEventListener('click',()=>window.print());
+approvedOnly(a=>{
+  bar('flyer'); $('wrap').hidden=false; $('f').reset();
+  $('office').value=a.office_name; $('phone').value=a.mobile||a.phone;
+  if(a.office_tel&&a.mobile){ const w=$('telPick'); w.hidden=false; w.className='seg two'; w.innerHTML='<button type="button" data-v="'+esc(a.mobile)+'" aria-pressed="true">휴대폰</button><button type="button" data-v="'+esc(a.office_tel)+'" aria-pressed="false">사무실</button>'; seg('telPick',x=>{$('phone').value=x}); }
+  addEventListener('resize',scale); build();
+  if(document.fonts){document.fonts.ready.then(build);document.fonts.addEventListener('loadingdone',()=>{fitAll()})}
+});
+</script>
+</body></html>

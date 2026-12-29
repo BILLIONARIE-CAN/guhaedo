@@ -498,7 +498,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
 .ps-pin-nm{max-width:104px;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:700;color:#222}
 @keyframes psFlow{to{background-position:-350% 0}}
 </style>
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 </head>
 <body>
 
@@ -515,7 +515,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
     <div class="header-right">
       <div class="header-icons">
         <button class="hi pri" onclick="openSellModal()"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.5 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg><span>집내놓기</span></button>
-        <button class="hi" onclick="showPage('pro')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span>중개사</span></button>
+        <button class="hi" onclick="location.href=PARTNER_URL"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span>중개사</span></button>
         <button class="hi" onclick="openReportModal('')"><svg viewBox="0 0 24 24"><path d="M4 4v16"/><path d="M4 5h11l-1.5 3L15 11H4"/></svg><span>단지제보</span></button>
         <span class="h-div"></span>
         <a class="hi" href="/rank" style="text-decoration:none"><svg viewBox="0 0 24 24"><path d="M4 20h4V10H4z"/><path d="M10 20h4V4h-4z"/><path d="M16 20h4v-7h-4z"/></svg><span>랭킹</span></a>
@@ -526,7 +526,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
     <div id="mobile-menu" style="display:none;position:absolute;top:100%;right:10px;background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:200;overflow:hidden;min-width:140px">
       <div onclick="showPage('search');closeMobileMenu()" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">🔍 아파트검색</div>
       <div onclick="showPage('calc');closeMobileMenu()" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">🧮 계산기</div>
-      <div onclick="showPage('pro');closeMobileMenu()" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">👔 PRO 중개사</div>
+      <div onclick="location.href=PARTNER_URL" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">👔 중개사 (파트너스)</div>
       <div onclick="setMapBase('map');closeMobileMenu()" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">🗺️ 지도</div>
       <div onclick="setMapBase('sky');closeMobileMenu()" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">🛰️ 스카이뷰</div>
       <div onclick="toggleRoadview();closeMobileMenu()" style="padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f0f0">🚗 거리뷰 켜기/끄기</div>
@@ -856,8 +856,6 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
 <!-- ===== PRO 페이지 ===== -->
 <div class="page" id="page-pro" style="flex-direction:column;overflow-y:auto">
   <div class="pro-wrap">
-    <button class="back-btn" onclick="showPage('map')">← 지도로 돌아가기</button>
-
     <!-- 로그인·가입은 /partner/ 에서 한다. 승인된 중개사가 거기서 들어오면 아래 도구가 열린다 -->
     <!-- 로그인 후: 마이페이지 -->
     <div id="pro-screen-mypage" style="display:none">
@@ -869,7 +867,6 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <button onclick="toggleMyInfoPanel()" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--text2)">👤 내 정보</button>
-          <button onclick="doLogout()" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--text2)">로그아웃</button>
         </div>
       </div>
 
@@ -1093,7 +1090,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
 <div class="partner-bar">
   <div class="partner-bar-inner">
     <span style="font-size:11px;color:var(--text3);font-weight:500">아구구</span>
-    <span style="font-size:11px;color:var(--text3);margin-left:auto"><a href="/rank" style="color:var(--text3);text-decoration:none">아파트 랭킹</a> · <a href="/region" style="color:var(--text3);text-decoration:none">지역별 아파트</a> · <a href="/about" style="color:var(--text3);text-decoration:none">소개</a> · <a href="/contact" style="color:var(--text3);text-decoration:none">문의</a> · <a href="/privacy" style="color:var(--text3);text-decoration:none">개인정보처리방침</a> · <a href="/terms" style="color:var(--text3);text-decoration:none">이용약관</a> &nbsp;·&nbsp; © 2026 아구구 All rights reserved.</span>
+    <span style="font-size:11px;color:var(--text3);margin-left:auto"><a href="/rank" style="color:var(--text3);text-decoration:none">아파트 랭킹</a> · <a href="/region" style="color:var(--text3);text-decoration:none">지역별 아파트</a> · <a href="/about" style="color:var(--text3);text-decoration:none">소개</a> · <a href="/contact" style="color:var(--text3);text-decoration:none">고객센터</a> · <a href="/privacy" style="color:var(--text3);text-decoration:none">개인정보처리방침</a> · <a href="/terms" style="color:var(--text3);text-decoration:none">이용약관</a> &nbsp;·&nbsp; © 2026 아구구 All rights reserved.</span>
   </div>
 </div>
 
@@ -1481,7 +1478,7 @@ const TYPE_LABEL={apt:'아파트',bunyang:'분양',officetel:'오피스텔',vill
 const TYPE_COLOR={apt:'#3b82f6',bunyang:'#f59e0b',officetel:'#a855f7',villa:'#10b981'};
 
 function initMap(){
-  if(map) return;
+  if(map||window.PARTNER_TOOLS) return;
   if(typeof kakao==='undefined'||!kakao.maps){setTimeout(initMap,300);return;}
   const container=ge('kakao-map');
   if(!container) return;
@@ -3163,14 +3160,15 @@ function runCalc(){calcRun(curCalc);}
 
 // ===== PRO =====
 // ===== PRO 로그인/회원가입 =====
-// 로그인·가입·승인은 /partner/ (진짜 서버). 여기 proUser 는 매물 안내서에 찍을 이름·연락처일 뿐 권한이 아니다.
+// 중개사 도구(매물 안내서·공문서·인쇄 기록)는 고객 사이트에서 쓰지 않는다. 배포할 때 cf/build.mjs 가 이 파일로 /partner/tools 를 만들고,
+// 거기서만 PARTNER_TOOLS 가 켜진다. 승인 확인은 partner/pt.js, 여기 proUser 는 안내서에 찍을 이름·연락처일 뿐이다.
 let proUser=null;
-try{ proUser=JSON.parse(localStorage.getItem('proUser')||'null'); }catch(e){}
-try{ const _pc=document.cookie.match(/(?:^|; )agugu_pro=([^;]+)/); if(_pc) proUser=JSON.parse(decodeURIComponent(_pc[1])); }catch(e){}   // 파트너스에서 승인된 중개사가 건너온 경우
+try{ localStorage.removeItem('proUser'); if(!window.PARTNER_TOOLS&&/agugu_pro=/.test(document.cookie)) document.cookie='agugu_pro=;path=/;max-age=0;domain=a99.co.kr'; }catch(e){}
+const SITE_URL=/^partner\./.test(location.hostname)?'https://'+location.hostname.slice(8):location.origin;
 const PARTNER_URL=/(^|\.)a99\.co\.kr$/.test(location.hostname)?'https://partner.a99.co.kr/':'/partner/';
 
 function showPage(name){
-  if(name==='pro'&&!proUser){location.href=PARTNER_URL;return;}
+  if(name==='pro'&&!window.PARTNER_TOOLS){location.replace(PARTNER_URL);return;}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   ge('page-'+name).classList.add('active');
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
@@ -3180,7 +3178,7 @@ function showPage(name){
   if(name==='pro') initProPage();
   if(name==='print') initPrintPage();
   if(name==='search'){initSearchPage();try{loadSearchAds();}catch(e){}}
-  try{if(['search','calc','pro'].indexOf(name)>=0){history.replaceState(null,'','#'+name);}else if(location.hash){history.replaceState(null,'',location.pathname+location.search);}}catch(e){}
+  try{if(window.PARTNER_TOOLS){}else if(['search','calc'].indexOf(name)>=0){history.replaceState(null,'','#'+name);}else if(location.hash){history.replaceState(null,'',location.pathname+location.search);}}catch(e){}
 }
 
 function initPrintPage(){
@@ -3273,7 +3271,7 @@ function doPtPrint(){
   const photoHtml=ptPhotos.map(s=>`<img src="${s}" alt="매물 사진" style="width:120px;height:85px;object-fit:cover;border-radius:6px;border:1px solid #eee">`).join('');
   const now=new Date(),ds=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
   const monthlyLabel=deposit&&monthly?`보증 ${deposit}/월 ${monthly}만원`:monthly?monthly+'만원':'협의';
-  const content=`<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1D9E75;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1D9E75">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · guhaedo.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">${ds}</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">${complex}</div><div style="font-size:13px;color:#666;margin-bottom:16px">${hoFull?hoFull+' · ':''}${dir?dir+' · ':''}${addr}</div>${photoHtml?`<div style="display:flex;gap:8px;margin-bottom:16px">${photoHtml}</div>`:''}<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">${[['타입',type||'-'],['층수',floor||'-'],['방향',dir||'-'],['준공년도',built||'-'],['총 세대수',units||'-'],['총 주차',park||'-','s2'],['동/호',hoFull||'-']].map(r=>`<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px;${r[2]==='s2'?'grid-column:span 2':''}"><div style="font-size:10px;color:#999;margin-bottom:2px">${r[0]}</div><div style="font-size:13px;font-weight:700">${r[1]}</div></div>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">${[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(r=>r[0]).map(r=>`<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">${r[1]}</div><div style="font-size:16px;font-weight:700;color:#0F6E56">${r[2]}</div></div>`).join('')}</div>${special?`<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">⚡ ${special}</div>`:''}${desc?`<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">${desc.replace(/\n/g,'<br>')}</div>`:''}<div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">guhaedo.kr 매물 안내서 · ${ds}</div>`;
+  const content=`<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1D9E75;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1D9E75">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · guhaedo.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">${ds}</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">${complex}</div><div style="font-size:13px;color:#666;margin-bottom:16px">${hoFull?hoFull+' · ':''}${dir?dir+' · ':''}${addr}</div>${photoHtml?`<div style="display:flex;gap:8px;margin-bottom:16px">${photoHtml}</div>`:''}<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">${[['타입',type||'-'],['층수',floor||'-'],['방향',dir||'-'],['준공년도',built||'-'],['총 세대수',units||'-'],['총 주차',park||'-','s2'],['동/호',hoFull||'-']].map(r=>`<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px;${r[2]==='s2'?'grid-column:span 2':''}"><div style="font-size:10px;color:#999;margin-bottom:2px">${r[0]}</div><div style="font-size:13px;font-weight:700">${r[1]}</div></div>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">${[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(r=>r[0]).map(r=>`<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">${r[1]}</div><div style="font-size:16px;font-weight:700;color:#0F6E56">${r[2]}</div></div>`).join('')}</div>${special?`<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">⚡ ${special}</div>`:''}${desc?`<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">${desc.replace(/\n/g,'<br>')}</div>`:''}<div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">a99.co.kr 매물 안내서 · ${ds}</div>`;
   // 인쇄 기록 저장 (사진 제외)
   savePrintHistory({complex,addr,dong,ho,type,floor,dir,built,units,park,sale,jeonse,deposit,monthly,special,desc,
     chkSale:ge('chk-sale')?.checked,chkJeonse:ge('chk-jeonse')?.checked,chkMonthly:ge('chk-monthly')?.checked});
@@ -3298,13 +3296,6 @@ function initPriceCheckboxes(){
       if(box) box.style.display=chkMonthly.checked?'block':'none';
     };
   }
-}
-
-function doLogout(){
-  proUser=null;
-  try{localStorage.removeItem('proUser');localStorage.removeItem('proAccounts');sessionStorage.removeItem('agugu_partner');}catch(e){}
-  document.cookie='agugu_pro=;path=/;max-age=0'+(PARTNER_URL.startsWith('http')?';domain=a99.co.kr':'');
-  location.href=PARTNER_URL+'#logout';
 }
 
 function loadMypage(){
@@ -3659,12 +3650,12 @@ async function doShareLink(){
   const br={o:(proUser&&proUser.office)||'',n:(proUser&&proUser.name)||'',t:(proUser&&proUser.tel)||''};
   const obj={b:br,title:'',i:items};
   // DB 저장 → 짧은 링크(a99.co.kr/b/id). 실패 시 긴 링크 폴백.
-  const longUrl=location.origin+'/brief.html?d='+btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const longUrl=SITE_URL+'/brief.html?d='+btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   let url=longUrl;
   const id=Math.random().toString(36).slice(2,9);
   try{
     const r=await fetch(SUPABASE_URL+'/rest/v1/briefs',{method:'POST',headers:{apikey:SUPABASE_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:id,data:obj})});
-    if(r.ok) url=location.origin+'/b/'+id;
+    if(r.ok) url=SITE_URL+'/b/'+id;
   }catch(e){}
   if(navigator.share){ navigator.share({title:'매물 안내서 '+items.length+'건',text:'추천 매물 보내드려요',url:url}).catch(function(){}); }
   else { try{navigator.clipboard.writeText(url);}catch(e){} prompt('아래 링크를 복사해 카톡/문자로 보내세요 ('+items.length+'건):',url); }
@@ -3857,7 +3848,7 @@ function histReprint(id){
     ${priceBlocks.length?`<div style="display:grid;grid-template-columns:${priceBlocks.length===1?'1fr':priceBlocks.length===2?'1fr 1fr':'1fr 1fr 1fr'};gap:8px;margin-bottom:14px">${priceBlocks.map(r=>`<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">${r[1]}</div><div style="font-size:16px;font-weight:700;color:#0F6E56">${r[2]}</div></div>`).join('')}</div>`:''}
     ${h.special?`<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">⚡ ${h.special}</div>`:''}
     ${h.desc?`<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">${h.desc.replace(/\n/g,'<br>')}</div>`:''}
-    <div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">guhaedo.kr 매물 안내서 · ${ds} (재인쇄)</div>`;
+    <div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">a99.co.kr 매물 안내서 · ${ds} (재인쇄)</div>`;
   const w=window.open('','_blank','width=780,height=900');
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-${h.complex||''}</title><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{button{display:none}body{padding:12px}}</style></head><body><div class="wrap">${content}</div><div style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1D9E75;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">🖨 인쇄하기</button></div></body></html>`);
   w.document.close();
@@ -4236,7 +4227,7 @@ async function doPrintSafe(btn){
   if(btn){btn.disabled=false;btn.textContent='🖨 인쇄';}
   doPrint();
 }
-function doPrint(){const d=selectedApt||null;const complex=d?d.name:(ge('manual-complex')?.value||'단지명 미입력');const dong=ge('input-dong')?.value||'';const hoNum=ge('input-ho')?.value||'';const hoFull=dong&&hoNum?dong+' '+hoNum:dong||hoNum||'';const type=ge('input-type')?.value||'';const dir=ge('input-dir')?.value||'';const movein=ge('input-movein')?.value||'';const chkSale=ge('chk-sale')?.checked||false,chkJeonse=ge('chk-jeonse')?.checked||false,chkMonthly=ge('chk-monthly')?.checked||false;const sale=chkSale?(ge('p-sale')?.value||''):'',jeonse=chkJeonse?(ge('p-jeonse')?.value||''):'',deposit=chkMonthly?(ge('p-deposit')?.value||''):'',monthly=chkMonthly?(ge('p-monthly')?.value||''):'';const special=ge('f-special')?.value||'',desc=ge('f-desc')?.value||'';const addr=d?(d.addr||[d.sido,d.sigungu,d.emd].filter(Boolean).join(' ')):(ge('manual-addr')?.value||'');const photoHtml=photos.map(s=>'<img src="'+s+'" alt="매물 사진" style="width:120px;height:85px;object-fit:cover;border-radius:6px;border:1px solid #eee">').join('');const now=new Date(),ds=now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');const monthlyLabel=deposit&&monthly?'보증 '+deposit+'/월 '+monthly+'만원':monthly?monthly+'만원':'협의';const content='<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1D9E75;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1D9E75">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · guhaedo.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">공인중개사 전용<br>'+ds+'</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+complex+'</div><div style="font-size:13px;color:#666;margin-bottom:16px">'+(hoFull?hoFull+' · ':'')+(dir?dir+' · ':'')+addr+'</div>'+(photoHtml?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'+photoHtml+'</div>':'')+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">'+[['타입',type],['동/호',hoFull],['방향',dir],['준공',ge('ci-built')?.value||(ge('manual-built')?.value)||''],['세대수',ge('ci-units')?.value||(ge('manual-units')?.value)||''],['주차',ge('ci-park')?.value||(ge('manual-park')?.value)||''],['난방',ge('ci-heat')?.value||''],['입주가능',movein]].filter(function(r){return r[1];}).map(function(r){return '<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px"><div style="font-size:10px;color:#999;margin-bottom:2px">'+r[0]+'</div><div style="font-size:13px;font-weight:700">'+r[1]+'</div></div>';}).join('')+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(function(r){return r[0];}).map(function(r){return '<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">'+r[1]+'</div><div style="font-size:16px;font-weight:700;color:#0F6E56">'+r[2]+'</div></div>';}).join('')+'</div>'+(special?'<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">⚡ '+special+'</div>':'')+(desc?'<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">'+desc.replace(/\n/g,'<br>')+'</div>':'')+'<div id="ad-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">'+getMatchedBanners(d?d.sido:'',d?d.sigungu:'',d?d.emd:'').map(function(b){return '<img src="'+b.image+'" alt="'+(b.business_name||'지역 광고')+'" style="width:100%;height:60px;object-fit:cover;border-radius:4px;border:1px solid #eee">';}).join('')+'</div><div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">guhaedo.kr 매물 안내서 · 허위매물 금지 · '+ds+'</div>';savePrintHistory({complex,dong,ho:hoNum,type,dir,movein,chkSale,chkJeonse,chkMonthly,sale,jeonse,deposit,monthly,special,desc,addr,built:ge('ci-built')?.value||(ge('manual-built')?.value)||'',units:ge('ci-units')?.value||(ge('manual-units')?.value)||'',park:ge('ci-park')?.value||(ge('manual-park')?.value)||''});const w=window.open('','_blank','width=780,height=900');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-'+complex+'</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap\');*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}body{font-family:\'Noto Sans KR\',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{.no-print{display:none!important}body{padding:12px}}</style></head><body oncontextmenu="return false"><div class="wrap">'+content+'</div><div class="no-print" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1D9E75;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">🖨 인쇄하기</button></div><script>document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S"||e.key==="u"||e.key==="U")){e.preventDefault();}});window.onafterprint=function(){window.close();};<\/script></body></html>');w.document.close();}
+function doPrint(){const d=selectedApt||null;const complex=d?d.name:(ge('manual-complex')?.value||'단지명 미입력');const dong=ge('input-dong')?.value||'';const hoNum=ge('input-ho')?.value||'';const hoFull=dong&&hoNum?dong+' '+hoNum:dong||hoNum||'';const type=ge('input-type')?.value||'';const dir=ge('input-dir')?.value||'';const movein=ge('input-movein')?.value||'';const chkSale=ge('chk-sale')?.checked||false,chkJeonse=ge('chk-jeonse')?.checked||false,chkMonthly=ge('chk-monthly')?.checked||false;const sale=chkSale?(ge('p-sale')?.value||''):'',jeonse=chkJeonse?(ge('p-jeonse')?.value||''):'',deposit=chkMonthly?(ge('p-deposit')?.value||''):'',monthly=chkMonthly?(ge('p-monthly')?.value||''):'';const special=ge('f-special')?.value||'',desc=ge('f-desc')?.value||'';const addr=d?(d.addr||[d.sido,d.sigungu,d.emd].filter(Boolean).join(' ')):(ge('manual-addr')?.value||'');const photoHtml=photos.map(s=>'<img src="'+s+'" alt="매물 사진" style="width:120px;height:85px;object-fit:cover;border-radius:6px;border:1px solid #eee">').join('');const now=new Date(),ds=now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');const monthlyLabel=deposit&&monthly?'보증 '+deposit+'/월 '+monthly+'만원':monthly?monthly+'만원':'협의';const content='<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1D9E75;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1D9E75">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · guhaedo.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">공인중개사 전용<br>'+ds+'</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+complex+'</div><div style="font-size:13px;color:#666;margin-bottom:16px">'+(hoFull?hoFull+' · ':'')+(dir?dir+' · ':'')+addr+'</div>'+(photoHtml?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'+photoHtml+'</div>':'')+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">'+[['타입',type],['동/호',hoFull],['방향',dir],['준공',ge('ci-built')?.value||(ge('manual-built')?.value)||''],['세대수',ge('ci-units')?.value||(ge('manual-units')?.value)||''],['주차',ge('ci-park')?.value||(ge('manual-park')?.value)||''],['난방',ge('ci-heat')?.value||''],['입주가능',movein]].filter(function(r){return r[1];}).map(function(r){return '<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px"><div style="font-size:10px;color:#999;margin-bottom:2px">'+r[0]+'</div><div style="font-size:13px;font-weight:700">'+r[1]+'</div></div>';}).join('')+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(function(r){return r[0];}).map(function(r){return '<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">'+r[1]+'</div><div style="font-size:16px;font-weight:700;color:#0F6E56">'+r[2]+'</div></div>';}).join('')+'</div>'+(special?'<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">⚡ '+special+'</div>':'')+(desc?'<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">'+desc.replace(/\n/g,'<br>')+'</div>':'')+'<div id="ad-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">'+getMatchedBanners(d?d.sido:'',d?d.sigungu:'',d?d.emd:'').map(function(b){return '<img src="'+b.image+'" alt="'+(b.business_name||'지역 광고')+'" style="width:100%;height:60px;object-fit:cover;border-radius:4px;border:1px solid #eee">';}).join('')+'</div><div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">a99.co.kr 매물 안내서 · 허위매물 금지 · '+ds+'</div>';savePrintHistory({complex,dong,ho:hoNum,type,dir,movein,chkSale,chkJeonse,chkMonthly,sale,jeonse,deposit,monthly,special,desc,addr,built:ge('ci-built')?.value||(ge('manual-built')?.value)||'',units:ge('ci-units')?.value||(ge('manual-units')?.value)||'',park:ge('ci-park')?.value||(ge('manual-park')?.value)||''});const w=window.open('','_blank','width=780,height=900');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-'+complex+'</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap\');*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}body{font-family:\'Noto Sans KR\',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{.no-print{display:none!important}body{padding:12px}}</style></head><body oncontextmenu="return false"><div class="wrap">'+content+'</div><div class="no-print" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1D9E75;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">🖨 인쇄하기</button></div><script>document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S"||e.key==="u"||e.key==="U")){e.preventDefault();}});window.onafterprint=function(){window.close();};<\/script></body></html>');w.document.close();}
 
 // ===== 집내놓기 모달 =====
 function openSellModal(){ge('sell-modal').style.display='block';ge('sell-modal-form').style.display='block';ge('sell-modal-confirm').style.display='none';document.body.style.overflow='hidden';var _a=ge('m-agree');if(_a)_a.checked=false;/* ⚠️ 동의는 매번 새로 받는다 */sellInitLoc();}
@@ -4994,13 +4985,14 @@ function openRegionSidebarDefault(){
 
 // ===== 초기화 =====
 window.onload=function(){
+  if(window.PARTNER_TOOLS) return;   // 파트너스 도구 화면에는 지도가 없다
   ge('calc-fields').innerHTML=calcFields(0);
   setTimeout(()=>commUpdate(),50);
   initMap();
   setTimeout(loadPresaleData,1800); // 분양 단지 핀 (지도 초기화 후)
   openRegionSidebarDefault(); // PC: 지역(시군구) 사이드박스 기본 오픈 (?apt면 그 위에 상세가 얹힘)
   handleAptDeeplink(); // SEO 단지페이지에서 ?apt=코드로 진입 시 해당 단지 자동 오픈
-  try{var _h=(location.hash||'').replace(/^#/,'');if(['search','calc','pro'].indexOf(_h)>=0&&document.getElementById('page-'+_h))showPage(_h);}catch(e){} // 새로고침 시 현재 탭 유지
+  try{var _h=(location.hash||'').replace(/^#/,'');if(['search','calc','pro'].indexOf(_h)>=0&&document.getElementById('page-'+_h))showPage(_h);else if(_h==='report'){history.replaceState(null,'',location.pathname);openReportModal('');}}catch(e){} // 새로고침 시 현재 탭 유지
   // 듀얼 슬라이더 초기화
   var now2=new Date();
   var fe=ge('trade-year-from'),te=ge('trade-year-to');

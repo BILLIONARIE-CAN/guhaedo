@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아구구 매니저 — 제보·문의</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#e9ecf0;color:#111827;font-size:14px;line-height:1.6}
+  #app{display:none;max-width:900px;margin:0 auto;padding:20px}
+  .top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .f{display:flex}.f button{padding:9px 16px;margin-left:-1px;border:1px solid #6b7280;background:#fff;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer;font-family:inherit}.f button.on{background:#1f2937;color:#fff}
+  .t{background:#fff;border:1px solid #9ca3af;margin-bottom:10px;padding:14px 16px}
+  .t.new{border-left:5px solid #15803d}.t.doing{border-left:5px solid #b45309}.t.done{border-left:5px solid #9ca3af}
+  .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.h b{font-size:15px}.h small,.mut{color:#5b6470;font-size:12.5px}
+  .k{font-size:12px;font-weight:700;border:1px solid #6b7280;padding:1px 7px;color:#374151}
+  .x{white-space:pre-wrap;word-break:break-word;margin:8px 0}
+  .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.r input{flex:1;min-width:180px;padding:8px 10px;border:1px solid #6b7280;font:inherit}
+  .b{padding:8px 12px;border:1px solid #6b7280;background:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1f2937;text-decoration:none}.b.g{background:#15803d;border-color:#15803d;color:#fff}.b.d{border-color:#dc2626;color:#b91c1c}
+  .b:disabled{opacity:.5}
+  #say{position:sticky;bottom:10px;padding:10px 14px;font-weight:700;display:none}
+</style>
+<link rel="stylesheet" href="/manager/mgr.css">
+</head>
+<body>
+<div id="app">
+  <div class="top"><div class="f" id="src"><button data-v="report" class="on">단지 제보</button><button data-v="ask">고객 문의</button></div>
+    <div class="f" id="st"><button data-v="open" class="on">처리할 것</button><button data-v="done">끝난 것</button></div><button class="b" id="re">새로고침</button></div>
+  <div id="list"></div><div id="say" role="status"></div>
+</div>
+<script src="/manager/mgr.js"></script>
+<script>
+var U='https://nqnbbccazjanjhktknyz.supabase.co', H={apikey:'sb_publishable_05kz_04DKrC-UW6gBohfjQ_kcNgku7_','Content-Type':'application/json'};
+var D={report:[],ask:[]}, src='report', st='open';
+var KIND={use:'이용 방법',price:'실거래가·단지 정보',partner:'중개사 회원',ad:'광고',privacy:'개인정보',etc:'기타'}, ST={new:'새 글',doing:'처리 중',done:'끝남'};
+function ge(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
+async function api(p,o){ var r=await fetch(U+p,Object.assign({headers:H},o||{})); var t=await r.text(),j=null; try{j=t?JSON.parse(t):null;}catch(e){} if(!r.ok) throw new Error((j&&j.message)||('서버 오류 '+r.status)); return j; }
+function say(ok,t){ var s=ge('say'); s.style.display='block'; s.style.background=ok?'#dcfce7':'#fee2e2'; s.style.color=ok?'#166534':'#991b1b'; s.textContent=t; clearTimeout(say.t); say.t=setTimeout(function(){s.style.display='none';},4000); }
+MGR.start(function(){ ge('app').style.display='block'; reload(); });
+[['src',function(v){src=v;}],['st',function(v){st=v;}]].forEach(function(x){ document.querySelectorAll('#'+x[0]+' button').forEach(function(b){ b.onclick=function(){ x[1](b.dataset.v); draw(); }; }); });
+ge('re').onclick=reload;
+async function reload(){
+  try{ var g=await Promise.all([api('/rest/v1/apt_reports?select=*&order=created_at.desc&limit=500'),api('/rest/v1/inquiries?select=*&order=created_at.desc&limit=500')]); D={report:g[0],ask:g[1]}; }
+  catch(e){ ge('list').textContent=e.message; return; }
+  draw();
+}
+function isOpen(r){ return r.status!=='done'; }
+function draw(){
+  var N={report:'단지 제보',ask:'고객 문의'}, nr=D.report.filter(isOpen).length, na=D.ask.filter(isOpen).length;
+  document.querySelectorAll('#src button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===src); var n=b.dataset.v==='report'?nr:na; b.textContent=N[b.dataset.v]+(n?' '+n:''); });
+  document.querySelectorAll('#st button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===st); });
+  try{ if(window.parent!==window) window.parent.postMessage({agugu:'tickets',n:nr+na},location.origin); }catch(e){}
+  var l=D[src].filter(function(r){ return isOpen(r)===(st==='open'); });
+  ge('list').innerHTML=l.length?l.map(function(r){
+    var rep=src==='report', memo=rep?r.manager_memo:r.memo, s=ST[r.status]?r.status:'new';
+    return '<div class="t '+s+'" data-id="'+esc(r.id)+'"><div class="h"><span class="k">'+ST[s]+'</span><b>'+esc(rep?r.apt_name:(KIND[r.kind]||r.kind))+'</b><small>'+new Date(r.created_at).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})+'</small></div>'
+      +(rep?(r.addr?'<div class="mut">위치: '+esc(r.addr)+'</div>':'')+(r.memo?'<div class="x">'+esc(r.memo)+'</div>':''):'<div class="x">'+esc(r.body)+'</div>'+(r.contact?'<div>답장: <b>'+esc(r.contact)+'</b></div>':'<div class="mut">연락처를 남기지 않았습니다.</div>'))
+      +'<div class="r"><input type="text" class="m" maxlength="1000" aria-label="처리 메모" placeholder="처리 메모 (나만 봅니다)" value="'+esc(memo)+'">'
+      +(s==='done'?'<button class="b" data-a="new">다시 열기</button>':(s==='new'?'<button class="b" data-a="doing">처리 중</button>':'<button class="b" data-a="doing">메모 저장</button>')+'<button class="b g" data-a="done">끝냄</button>')
+      +'<button class="b d" data-a="del">지우기</button></div></div>'; }).join(''):'<div class="t mut">'+(st==='open'?'처리할 것이 없습니다.':'아직 없습니다.')+'</div>';
+}
+ge('list').addEventListener('click',async function(e){
+  var b=e.target.closest('button[data-a]'); if(!b) return; var c=b.closest('.t'), id=c.dataset.id, a=b.dataset.a;
+  if(a==='del'&&!confirm('이 글을 완전히 지울까요? 되돌릴 수 없습니다.')) return;
+  b.disabled=true;
+  try{ await api('/rest/v1/rpc/'+(a==='del'?'manager_ticket_delete':'manager_ticket'),{method:'POST',body:JSON.stringify(a==='del'?{p_src:src,p_id:id}:{p_src:src,p_id:id,p_status:a,p_memo:c.querySelector('.m').value})}); await reload(); say(true,a==='del'?'지웠습니다.':'저장했습니다.'); }
+  catch(x){ b.disabled=false; say(false,x.message); }
+});
+</script>
+</body>
+</html>
