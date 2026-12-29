@@ -924,7 +924,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
             <button class="doc-btn" onclick="docOpen('registry')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/deed.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">등기부등본</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">인터넷등기소에서 열기</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">주소 복사 후 등기소 열기</div>
             </button>
             <button class="doc-btn" onclick="docOpen('building')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/bldgdoc.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
@@ -3988,7 +3988,7 @@ async function docNed(name,key,pnu){   // 필지 하나의 속성 목록. 없는
 }
 async function docLand(pnu){
   const all=(await docNed('getLandCharacteristics','landCharacteristicss',pnu)).sort(function(a,b){return (String(b.stdrYear)+b.lastUpdtDt).localeCompare(String(a.stdrYear)+a.lastUpdtDt);}),price=[],seen={};
-  all.forEach(function(x){if(!seen[x.stdrYear]){seen[x.stdrYear]=1;price.push([x.stdrYear,Number(x.pblntfPclnd)||0]);}});
+  all.forEach(function(x){if(!seen[x.stdrYear]){seen[x.stdrYear]=1;price.push([x.stdrYear+'년'+(+x.stdrMt?' '+(+x.stdrMt)+'월':''),Number(x.pblntfPclnd)||0]);}});
   return {item:all[0]||null,price:price.slice(0,5)};
 }
 async function docOpen(type){
@@ -4009,8 +4009,14 @@ async function docOpen(type){
   }
   const GOV24='https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=';   // 토지대장 13100000026 · 지적도(임야도) 13100000027 · 건축물대장 15000000098
 
-  if(type==='registry'){
+  if(type==='registry'){   // 등기소는 주소를 넘겨받지 않고, 검색하면 로그인부터 시킨다 → 붙여넣기만 하면 되게 도와준다
     openSite('https://www.iros.go.kr/index.jsp','인터넷등기소');
+    const u=docUnitText(),A=[['도로명',d.roadAddr],['지번',d.jibunAddr]].filter((x,i,a)=>x[1]&&(!i||x[1]!==a[0][1])).map(x=>[x[0],x[1]+(u?' '+u:'')]);
+    res.innerHTML='<div role="status" style="background:var(--green-bg);border-radius:var(--radius-sm);padding:16px;font-size:14px;color:#1a1a1a;line-height:1.8">주소를 복사하고 등기소를 열었습니다. 가운데 칸에 <b>Ctrl+V</b>만 누르세요.'
+      +A.map((x,i)=>'<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:6px;padding:8px 8px 8px 12px;margin-top:6px"><span style="flex:none;font-size:12px;color:#5b6470;width:38px">'+x[0]+'</span><b style="flex:1;min-width:0;word-break:keep-all">'+docEsc(x[1])+'</b><button type="button" data-copy="'+i+'" style="flex:none;padding:8px 14px;border:1px solid var(--green-dark);background:#fff;color:var(--green-dark);border-radius:var(--radius-sm);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">'+(i?'복사':'복사됨')+'</button></div>').join('')
+      +(u?'':'<div style="margin-top:10px;color:#6b4e00">아파트·빌라는 위 칸에 <b>동·호수</b>를 적고 다시 누르시면 그 집 주소까지 복사됩니다.</div>')
+      +'<div style="margin-top:10px"><a href="https://www.iros.go.kr/index.jsp" target="_blank" rel="noopener" style="color:var(--green-dark);font-weight:700">창이 안 열렸으면 여기를 누르세요</a></div></div>';
+    res.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(A[+b.dataset.copy][1]).then(()=>{res.querySelectorAll('[data-copy]').forEach(x=>x.textContent='복사');b.textContent='복사됨';},()=>toast('복사하지 못했어요. 주소를 직접 선택해 복사해 주세요.'));});
     return;
   }
   if(type==='land'){
@@ -4024,8 +4030,8 @@ async function docOpen(type){
       docShow(res,'토지 정보',docTable([
         ['소재지',d.jibunAddr],['지목',L.lndcgrCodeNm],['면적',docArea(L.lndpclAr)],['용도지역',use],['이용상황',L.ladUseSittnNm],
         ['도로',L.roadSideCodeNm],['땅 모양',[L.tpgrphHgCodeNm,L.tpgrphFrmCodeNm].filter(Boolean).join(', ')],
-        ['개별공시지가',j.price&&j.price[0]&&j.price[0][1]?j.price[0][1].toLocaleString()+'원/㎡ ('+j.price[0][0]+'년)':'']])
-        +(j.price&&j.price.length>1?docList('공시지가 흐름',['년도','원/㎡'],j.price.map(x=>[x[0]+'년',x[1]?x[1].toLocaleString():'-'])):''),
+        ['개별공시지가',j.price&&j.price[0]&&j.price[0][1]?j.price[0][1].toLocaleString()+'원/㎡ ('+j.price[0][0]+')':'']])
+        +(j.price&&j.price.length>1?docList('공시지가',['기준','원/㎡'],j.price.map(x=>[x[0],x[1]?x[1].toLocaleString():'-'])):''),
         '국토교통부 자료로 참고용입니다. 제출용은 정부24에서 발급받으세요.',GOV24+'13100000026','정부24에서 토지대장 발급');
     }catch(e){if(my!==docSeq)return;docFail(res,'지금은 토지 정보를 받아오지 못했어요.',GOV24+'13100000026','정부24에서 토지대장 보기');}
     return;
@@ -4049,11 +4055,15 @@ async function docOpen(type){
       const floor=b=>(+b.grndFlrCnt?'지상 '+b.grndFlrCnt+'층':'')+(+b.ugrndFlrCnt?(+b.grndFlrCnt?' / ':'')+'지하 '+b.ugrndFlrCnt+'층':'');
       const parkOf=b=>+b.totPkngCnt||['indrMechUtcnt','oudrMechUtcnt','indrAutoUtcnt','oudrAutoUtcnt'].reduce((n,k)=>n+(+b[k]||0),0);
       const made=b=>[t(b.strctCdNm),t(b.roofCdNm)&&'지붕 '+t(b.roofCdNm)].filter(Boolean).join(' · '),use=b=>[...new Set([t(b.mainPurpsCdNm),t(b.etcPurps)].filter(Boolean))].join(' · ');
-      const NOTE='국토교통부 자료로 참고용입니다. 대장에 없는 항목은 빼고 보여드립니다. ',GO='정부24에서 건축물대장 발급';
+      const NOTE='국토교통부 자료로 참고용입니다. <b>위반건축물 여부와 소유자는 국토교통부가 이 자료로 내주지 않습니다.</b> 계약 전에 정부24 건축물대장에서 꼭 확인하세요. ',GO='정부24에서 건축물대장 발급';
       const name=t(R.bldNm)||t(big.bldNm),addr=t(R.newPlatPlc)||t(big.newPlatPlc)||d.roadAddr||d.jibunAddr;
       const warn=m=>'<div role="status" style="border:1px solid #e3c27a;background:#fff8eb;color:#6b4e00;border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;line-height:1.7">'+m+'</div>';
       const ask=j.ask||{},D=j.dong&&T.find(b=>t(b.dongNm)===t(j.dong)),H=x=>'<div style="font-size:15px;font-weight:700;margin:0 0 8px;color:#1243B8">'+docEsc(x)+'</div>';
       let head='';   // 적은 동·호 내용. 무엇을 적든 아래에 그 지번 전체 대장이 항상 나온다
+      // 내진설계: 1=적용. 0 은 '안 했다' 가 아니라 '안 적혀 있다' 일 수 있다(2022년 준공 아파트도 0 으로 온다) → 미적용이라고 쓰지 않는다
+      const quake=a=>{const y=a.filter(b=>t(b.rserthqkDsgnApplyYn)==='1'),p=[...new Set(a.map(b=>t(b.rserthqkAblty)).filter(Boolean))];return (y.length?(y.length===a.length?'적용':'일부 동만 적용으로 적혀 있음 ('+y.map(b=>t(b.dongNm)).filter(Boolean).slice(0,8).join(', ')+')'):'이 자료에는 적혀 있지 않음 (정부24 대장에서 확인)')+(p.length?' · 내진능력 '+p.slice(0,3).join(', '):'');};
+      const lift=a=>{const r=a.reduce((n,b)=>n+(+b.rideUseElvtCnt||0),0),e=a.reduce((n,b)=>n+(+b.emgenUseElvtCnt||0),0);return r+e?(r+e)+'대'+(e?' (비상용 '+e+'대 포함)':''):'';};
+      const green=b=>[t(b.engrGrade)&&'에너지효율 '+t(b.engrGrade),t(b.gnBldGrade)&&t(b.gnBldGrade)!=='0'&&'친환경 '+t(b.gnBldGrade)].filter(Boolean).join(' · ');
       // ① 그 집 (동·호)
       if(j.unit&&j.unit.length){
         const U=j.unit,own=U.filter(x=>x.exposPubuseGbCdNm==='전유'),pub=U.filter(x=>x.exposPubuseGbCdNm!=='전유'),S=a=>a.reduce((n,x)=>n+(+x.area||0),0),f=own[0]||U[0];
@@ -4063,19 +4073,19 @@ async function docOpen(type){
           ['층',t(f.flrNoNm)],['용도',use(f)],['구조',t(f.strctCdNm)],['전용면적',docArea(r4(a))],[home&&b?'공급면적':'',home&&b?docArea(r4(a+b))+' = 전용 + 계단·벽체 등 주거공용':''],['공용면적 합계',docArea(r4(S(pub)))],['전체 합계',docArea(r4(a+S(pub)))],
           ].filter(x=>x[0]))
           +(pub.length?docList('공용면적 자세히',['쓰임','층','면적'],pub.slice().sort((x,y)=>(+y.area||0)-(+x.area||0)).map(x=>[t(x.etcPurps)||t(x.mainPurpsCdNm)||'-',t(x.flrNoNm)||'-',(+x.area||0).toLocaleString(undefined,{maximumFractionDigits:4})+'㎡'])):'')
-          +'<p style="margin:8px 0 0;font-size:12px;color:#5b6470">소유자와 위반건축물 여부는 나오지 않습니다. 정부24와 등기부등본에서 확인하세요.</p>';
+          +'<p style="margin:8px 0 0;font-size:12px;color:#5b6470">소유자는 등기부등본에서 확인하세요.</p>';
       }
       else if(ask.ho)head=j.unitError?warn('지금은 호수 자료를 받아오지 못했어요. 잠시 후 다시 눌러주세요.'):j.many?warn(docEsc(ask.ho)+'호가 여러 동에 있습니다. <b>몇 동인지도</b> 적어주세요. 예: '+docEsc(t(j.many[0]).replace(/동$/,''))+'동 '+docEsc(ask.ho)+'호'):(ask.dong&&!D)?'':warn((D?docEsc(t(D.dongNm))+' ':'')+docEsc(ask.ho)+'호를 찾지 못했습니다. 호수를 다시 확인해 주세요.');
       if(ask.dong&&!D)head=warn(docEsc(ask.dong)+'동을 찾지 못했습니다. 아래 전체 내용에서 확인해 주세요.');
       // ② 그 동
-      if(D)head+='<div style="height:'+(head?20:0)+'px"></div>'+H(t(D.dongNm))+docTable([['용도',use(D)],['구조',made(D)],['층수',floor(D)],['세대수',+D.hhldCnt?(+D.hhldCnt).toLocaleString()+'세대':''],['승강기',+D.rideUseElvtCnt?D.rideUseElvtCnt+'대':''],['건축면적',docArea(D.archArea)],['연면적',docArea(D.totArea)],['사용승인일',docDay(t(D.useAprDay))]]);
+      if(D)head+='<div style="height:'+(head?20:0)+'px"></div>'+H(t(D.dongNm))+docTable([['용도',use(D)],['구조',made(D)],['층수',floor(D)],['세대수',+D.hhldCnt?(+D.hhldCnt).toLocaleString()+'세대':''],['내진설계',quake([D])],['높이',+D.heit?D.heit+'m':''],['승강기',lift([D])],['건축면적',docArea(D.archArea)],['연면적',docArea(D.totArea)],['사용승인일',docDay(t(D.useAprDay))]]);
       if(head&&(D||j.unit))head+='<div style="height:26px"></div>'+H('이 지번 전체');
       // ③ 단지 전체
       const sum=k=>T.reduce((n,b)=>n+(+b[k]||0),0),all=T.length&&T.length>=(j.total||0),pick=(k,add)=>+R[k]||(T.length===1?+T[0][k]||0:add&&all?sum(k):0);
       const days=L.map(b=>t(b.useAprDay)).filter(x=>x.length===8).sort(),top=L.reduce((n,b)=>Math.max(n,+b.grndFlrCnt||0),0),park=parkOf(R)||(T.length===1?parkOf(T[0]):0),hh=pick('hhldCnt',1),sub=T.length-L.length;
-      docShow(res,'건축물대장',head+docTable([['건물명',name],['주소',addr],['용도',use(big)],['구조',made(big)],['동수',L.length>1?L.length+(all?'':'+')+'동'+(sub?' + 부속건물 '+sub+'동':''):''],['층수',L.length>1?(top?'최고 '+top+'층':''):floor(big)],
+      docShow(res,'건축물대장',head+docTable([['건물명',name],['주소',addr],['용도',use(big)],['구조',made(big)],['동수',L.length>1?L.length+(all?'':'+')+'동'+(sub?' + 부속건물 '+sub+'동':''):''],['층수',L.length>1?(top?'최고 '+top+'층':''):floor(big)],['내진설계',T.length?quake(L):''],['승강기',lift(L)],
         ['세대수',hh?hh.toLocaleString()+'세대':''],['주차',park?park.toLocaleString()+'대':''],['대지면적',docArea(pick('platArea'))],['건축면적',docArea(pick('archArea'))],['연면적',docArea(pick('totArea',1))],
-        ['건폐율',pick('bcRat')?pick('bcRat')+'%':''],['용적률',pick('vlRat')?pick('vlRat')+'%':''],['사용승인일',docDay(t(R.useAprDay)||days[0])]])
+        ['건폐율',pick('bcRat')?pick('bcRat')+'%':''],['용적률',pick('vlRat')?pick('vlRat')+'%':''],['에너지·친환경',green(R)||green(big)],['사용승인일',docDay(t(R.useAprDay)||days[0])]])
         +(T.length>1?docList('동별 내용',['동','용도','층수','세대','연면적','사용승인일'],L.concat(T.filter(b=>!L.includes(b))).map(b=>[t(b.dongNm)||t(b.bldNm)||'-',t(b.mainPurpsCdNm)||'-',floor(b)||'-',+b.hhldCnt?b.hhldCnt+'세대':'-',docArea(b.totArea)||'-',docDay(t(b.useAprDay))||'-'])):''),NOTE+'제출용은 정부24에서 발급받으세요.',GOV,GO);
     }catch(e){if(my!==docSeq)return;docFail(res,'지금은 건축물대장을 받아오지 못했어요.',GOV,'정부24에서 건축물대장 보기');}
   }
