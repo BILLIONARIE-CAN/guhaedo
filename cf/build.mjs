@@ -48,13 +48,18 @@ for (const d of ['banners', 'split_output', 'apt', 'manager', 'partner']) {
   has('<title>아구구 - 아파트 구할땐 구해줘!</title>', `<title>매물 안내서·공문서 — 아구구 파트너스</title>
 <meta name="robots" content="noindex,nofollow">
 <script>window.PARTNER_TOOLS=1;</script>
-<style>body{display:block!important;height:auto!important;overflow:auto!important}body>header,.partner-bar,#page-map{display:none!important}.page{overflow:visible!important;height:auto!important}</style>`);
+<link rel="stylesheet" href="/partner/shell.css">
+<style>body{display:block!important;height:auto!important;overflow:auto!important}body>header,body>.page,.partner-bar{display:none!important}.ag-body .page{overflow:visible!important;height:auto!important}
+.pro-wrap{padding:0}.pro-tabs,#pro-screen-mypage>div:first-child{display:none!important}#pro-sub-0>div{max-width:760px!important}#pro-sub-1,#pro-sub-2{max-width:900px;margin:0 auto}</style>`);
   const end = t.lastIndexOf('</body>');   // 안쪽 인쇄 코드에도 </body> 글자가 있어서 맨 끝 것을 쓴다
   t = t.slice(0, end) + `<script src="/partner/pt.js"></script>
 <script>
 approvedOnly(function(a){
   proUser={name:a.name,office:a.office_name,tel:a.office_tel||a.mobile||a.phone,addr:(a.addr+' '+a.addr_detail).trim()};
-  bar('tools'); showPage('pro'); if(location.hash==='#doc') showProTab(1); if(location.hash==='#hist') showProTab(2);
+var T={'#doc':[1,'doc','공문서 조회','주소를 찾으면 건축물대장·토지대장과 등기·지적도 바로가기가 열립니다.'],'#hist':[2,'hist','인쇄 기록','이 컴퓨터에서 만든 안내서입니다. 누르면 다시 인쇄할 수 있습니다.'],'':[0,'tools','매물 안내서','단지를 고르면 단지 정보가 채워집니다. 인쇄하거나 링크로 손님께 보낼 수 있습니다.']};
+  shell(true).appendChild(document.getElementById('page-pro')); showPage('pro');
+  function go(){ var t=T[location.hash]||T['']; showProTab(t[0]); head(t[1],t[2],t[3]); window.scrollTo(0,0); }
+  window.addEventListener('hashchange',go); go();
 });
 </script>
 ` + t.slice(end);

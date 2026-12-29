@@ -75,16 +75,36 @@ function logout(){
 }
 // 승인된 중개사만 쓰는 화면(전단지·안내서)에서 맨 처음 부른다. 아니면 첫 화면으로 돌려보낸다.
 async function approvedOnly(cb){
+  if(!ses){ note('say','로그인해 주세요.'); location.replace(PHOME); return; }
   var a=null; try{ if(ses) a=await myApp(); }catch(e){}
   if(!a||a.status!=='approved'){ note('say',a?'승인된 뒤에 쓸 수 있습니다.':'로그인해 주세요.'); location.replace(PHOME); return; }
   cb(a);
 }
-function bar(on){   // 도구 화면 위쪽 메뉴
-  var s=document.createElement('style'); s.textContent=".ptbar{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:10px 18px;background:#fff;border-bottom:1px solid #e5e7eb;font:700 14px -apple-system,'Malgun Gothic',sans-serif}.ptbar a,.ptbar button{color:#374151;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:6px 4px}.ptbar a.logo_{color:#1D9E75;font-size:17px;font-weight:800;margin-right:8px}.ptbar a.logo_ span{color:#1a1a1a}.ptbar .on{color:#0F6E56;border-bottom:2px solid #0F6E56}.ptbar .r{margin-left:auto;color:#666;font-weight:500}@media print{.ptbar{display:none!important}}"; document.head.appendChild(s);
-  var d=document.createElement('div'); d.className='ptbar'; d.setAttribute('role','navigation');
-  d.innerHTML='<a class="logo_" href="'+PHOME+'">아구<span>구</span> 파트너스</a>'
-    +[['flyer','/partner/flyer','전단지 메이커'],['tools','/partner/tools','안내서·공문서']].map(function(x){ return '<a href="'+x[1]+'"'+(x[0]===on?' class="on" aria-current="page"':'')+'>'+x[2]+'</a>'; }).join('')
-    +'<button type="button" class="r" onclick="logout()">로그아웃</button>';
-  document.body.insertBefore(d,document.body.firstChild);
+// ── 공통 틀: 위 메뉴 + 왼쪽 메뉴 + 오른쪽 화면 (모양은 shell.css) ──
+var MENU=[['매물 자료',[['flyer','전단지 메이커','/partner/flyer'],['tools','매물 안내서','/partner/tools'],['hist','인쇄 기록','/partner/tools#hist']]],
+  ['조회',[['doc','공문서 조회','/partner/tools#doc']]],
+  ['내 사무소',[['info','사무소 정보·서류',PHOME+'#info']]]];
+function topBar(inside){
+  var t=document.createElement('div'); t.className='ag-top';
+  t.innerHTML=(inside?'<button type="button" class="ag-mb" aria-label="메뉴 열기" aria-expanded="false">☰</button>':'')+'<a class="ag-logo" href="'+PHOME+'">아구<i>구</i><b>파트너스</b></a><div class="ag-nav" role="navigation" aria-label="위 메뉴">'
+    +(inside?'<a class="w" data-k="home" href="'+PHOME+'">홈</a>':'')+'<a class="w" href="'+HOME+'/contact">고객센터</a><a class="w" href="'+HOME+'/">아구구 지도</a>'+(inside?'<button type="button" onclick="logout()">로그아웃</button>':'')+'</div>';
+  document.body.insertBefore(t,document.body.firstChild); return t;
+}
+// 틀을 한 번 만들고, 내용이 들어갈 칸을 돌려준다. ok=false(승인 전)면 도구 메뉴는 잠근다
+function shell(ok){
+  var old=document.querySelector('.ag-side'); if(old) old.remove(); var top=document.querySelector('.ag-top'); if(top) top.remove(); top=topBar(true);
+  var s=document.createElement('div'); s.className='ag-side'; s.id='ag-side'; s.setAttribute('role','navigation'); s.setAttribute('aria-label','왼쪽 메뉴');
+  s.innerHTML='<a class="m top" data-k="home" href="'+PHOME+'">홈</a>'+MENU.map(function(g){ return '<h2>'+g[0]+'</h2>'+g[1].map(function(m){ return ok||m[0]==='info'?'<a class="m" data-k="'+m[0]+'" href="'+m[2]+'">'+m[1]+'</a>':'<span class="m">'+m[1]+'<small>승인 후</small></span>'; }).join(''); }).join('')
+    +'<div class="b"><a class="go" href="'+HOME+'/">아구구 지도 바로가기<span aria-hidden="true">→</span></a><div class="h"><b>도움이 필요하세요?</b><a href="'+HOME+'/contact#ask">고객센터에 문의 남기기</a></div></div>';
+  top.after(s);
+  var m=document.querySelector('.ag-main');
+  if(!m){ m=document.createElement('div'); m.className='ag-main'; m.innerHTML='<div class="ag-head"><h1></h1><p></p></div><div class="ag-body" role="main"></div>'; s.after(m); var d=document.createElement('div'); d.className='ag-dim'; m.after(d); d.onclick=function(){ drawer(false); }; }
+  function drawer(on){ document.body.classList.toggle('ag-open',on); top.querySelector('.ag-mb').setAttribute('aria-expanded',on); }
+  top.querySelector('.ag-mb').onclick=function(){ drawer(!document.body.classList.contains('ag-open')); }; s.addEventListener('click',function(e){ if(e.target.closest('a')) drawer(false); });
+  return m.querySelector('.ag-body');
+}
+function head(key,title,desc){   // 제목과 지금 메뉴 표시
+  document.querySelector('.ag-head h1').textContent=title; document.querySelector('.ag-head p').textContent=desc||'';
+  document.querySelectorAll('.ag-top [data-k],.ag-side [data-k]').forEach(function(a){ var on=a.getAttribute('data-k')===key; a.classList.toggle('on',on); on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'); });
 }
 if(SUB) document.addEventListener('DOMContentLoaded',function(){ document.querySelectorAll('.foot a[href^="/"],.agree a[href^="/"]').forEach(function(a){ a.href=HOME+a.getAttribute('href'); }); });

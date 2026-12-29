@@ -7,57 +7,35 @@
 <title>중개사 가입 — 아구구 파트너스</title>
 <link rel="icon" href="/partner/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/partner/pt.css">
+<link rel="stylesheet" href="/partner/shell.css">
 </head>
 <body class="pt">
-<div class="wrap wide">
-  <div class="brand"><h1><a href="/partner/" id="homeA">아구<span>구</span> 파트너스</a></h1><p id="sub">중개사 가입</p></div>
-  <div class="card">
+<div class="jw">
+  <h1 id="sub">중개사 가입</h1>
+  <ol class="steps" id="st"><li class="now">1. 정보 입력</li><li>2. 이메일 인증</li><li>3. 담당자 승인</li></ol>
     <form id="jf" onsubmit="submitJoin(event)" autocomplete="off">
-      <div id="acct">
-        <b style="font-size:15px">로그인 정보</b>
-        <div id="idPart">
-          <label for="j-id">아이디 <span class="req">*</span></label>
-          <div class="addr"><input id="j-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="idMsg" required><button class="sbtn" type="button" onclick="checkId()">중복 확인</button></div>
-          <div class="hint" id="idMsg" role="status" aria-live="polite">영문 소문자·숫자 4~20자. 나중에 바꿀 수 없습니다.</div>
-        </div>
-        <div id="pwPart">
-          <div class="two">
-            <div><label for="j-pw">비밀번호 <span class="req">*</span> <span class="opt">(8자 이상)</span></label><input id="j-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
-            <div><label for="j-pw2">비밀번호 한 번 더 <span class="req">*</span></label><input id="j-pw2" type="password" autocomplete="new-password" maxlength="72" required></div>
-          </div>
-          <label for="j-em1">이메일 <span class="req">*</span></label>
-          <div class="em"><input id="j-em1" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" aria-label="이메일 앞부분" required><span>@</span><input id="j-em2" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" aria-label="이메일 뒷부분" required>
-            <select id="j-em3" aria-label="메일 회사 고르기"><option value="">직접 입력</option><option value="naver.com">네이버</option><option value="gmail.com">구글(지메일)</option><option value="daum.net">다음</option><option value="hanmail.net">한메일</option><option value="kakao.com">카카오</option><option value="nate.com">네이트</option></select></div>
-          <div class="hint">이 이메일로 인증번호를 보냅니다. 한 이메일로 한 번만 가입할 수 있습니다.</div>
-        </div>
-      </div>
-
-      <div class="sec" id="s2"><b>중개사 정보</b>
-        <label for="j-name">대표 공인중개사 성함 <span class="req">*</span></label><input id="j-name" type="text" maxlength="50" required>
-        <div class="two">
-          <div><label for="j-mob">휴대폰 번호 <span class="req">*</span></label><input id="j-mob" type="tel" inputmode="tel" maxlength="20" required></div>
-          <div><label for="j-tel">사무실 전화번호 <span class="opt">(선택)</span></label><input id="j-tel" type="tel" inputmode="tel" maxlength="20"></div>
-        </div>
-        <div class="hint">대표님 본인 휴대폰을 적어주세요. 아이디를 찾을 때도 씁니다. 지도에는 사무실 번호가 보이고, 사무실 번호가 없으면 휴대폰 번호가 보입니다.</div>
-        <label for="j-off">사무소명 <span class="req">*</span></label><input id="j-off" type="text" maxlength="80" required>
-        <div class="two">
-          <div><label for="j-reg">중개사무소 등록번호 <span class="req">*</span></label><input id="j-reg" type="text" maxlength="50" required></div>
-          <div><label for="j-biz">사업자등록번호 <span class="opt">(선택)</span></label><input id="j-biz" type="text" inputmode="numeric" maxlength="30"></div>
-        </div>
-        <label for="j-addr">사무소 주소 <span class="req">*</span></label>
-        <div class="addr"><input id="j-addr" type="text" maxlength="200" required><button class="sbtn" type="button" onclick="findAddr()">주소 찾기</button></div>
-        <input id="j-addr2" type="text" maxlength="100" placeholder="상세 주소 (동·층·호)" aria-label="상세 주소" style="margin-top:8px">
-      </div>
-
-      <div class="sec" id="s3"><b>서류</b>
-        <label for="f-reg">중개사무소 개설등록증 <span class="req">*</span></label>
-        <div class="filebox"><input id="f-reg" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-        <label for="f-biz">사업자등록증 <span class="opt">(선택)</span></label>
-        <div class="filebox"><input id="f-biz" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-        <div class="hint">사진 또는 PDF. 주민등록번호 뒷자리가 보이면 가리고 찍어주세요. 서류는 본인과 담당자만 볼 수 있습니다.</div>
-      </div>
-
-      <div class="agree" id="agreePart">
+      <section class="box" id="acct"><h3>로그인 정보</h3>
+<div class="fr" id="idPart"><label for="j-id">아이디 <span class="req">*</span></label><div><div class="addr"><input id="j-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="idMsg" required><button class="sbtn" type="button" onclick="checkId()">중복 확인</button></div><div class="hint" id="idMsg" role="status" aria-live="polite">영문 소문자·숫자 4~20자. 나중에 바꿀 수 없습니다.</div></div></div>
+<div id="pwPart">
+<div class="fr"><label for="j-pw">비밀번호 <span class="req">*</span></label><div><input id="j-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><div class=hint>8자 이상</div></div></div>
+<div class="fr"><label for="j-pw2">비밀번호 확인 <span class="req">*</span></label><div><input id="j-pw2" type="password" autocomplete="new-password" maxlength="72" required></div></div>
+<div class="fr"><label for="j-em1">이메일 <span class="req">*</span></label><div><div class="em"><input id="j-em1" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" aria-label="이메일 앞부분" required><span>@</span><input id="j-em2" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" aria-label="이메일 뒷부분" required><select id="j-em3" aria-label="메일 회사 고르기"><option value="">직접 입력</option><option value="naver.com">네이버</option><option value="gmail.com">구글(지메일)</option><option value="daum.net">다음</option><option value="hanmail.net">한메일</option><option value="kakao.com">카카오</option><option value="nate.com">네이트</option></select></div><div class=hint>이 이메일로 인증번호를 보냅니다. 한 이메일로 한 번만 가입할 수 있습니다.</div></div></div>
+</div>
+      </section>
+      <section class="box" id="s2"><h3>중개사 정보</h3>
+<div class="fr"><label for="j-name">대표 공인중개사 성함 <span class="req">*</span></label><div><input id="j-name" type="text" maxlength="50" required></div></div>
+<div class="fr"><label for="j-mob">휴대폰 번호 <span class="req">*</span></label><div><input id="j-mob" type="tel" inputmode="tel" maxlength="20" required><div class=hint>대표님 본인 휴대폰을 적어주세요. 아이디를 찾을 때도 씁니다.</div></div></div>
+<div class="fr"><label for="j-tel">사무실 전화번호 <span class="opt">(선택)</span></label><div><input id="j-tel" type="tel" inputmode="tel" maxlength="20"><div class=hint>지도에는 사무실 번호가 보입니다. 비워두면 휴대폰 번호가 보입니다.</div></div></div>
+<div class="fr"><label for="j-off">사무소명 <span class="req">*</span></label><div><input id="j-off" type="text" maxlength="80" required></div></div>
+<div class="fr"><label for="j-reg">중개사무소 등록번호 <span class="req">*</span></label><div><input id="j-reg" type="text" maxlength="50" required></div></div>
+<div class="fr"><label for="j-biz">사업자등록번호 <span class="opt">(선택)</span></label><div><input id="j-biz" type="text" inputmode="numeric" maxlength="30"></div></div>
+<div class="fr"><label for="j-addr">사무소 주소 <span class="req">*</span></label><div><div class="addr"><input id="j-addr" type="text" maxlength="200" required><button class="sbtn" type="button" onclick="findAddr()">주소 찾기</button></div><input id="j-addr2" type="text" maxlength="100" placeholder="상세 주소 (동·층·호)" aria-label="상세 주소" style="margin-top:8px"></div></div>
+      </section>
+      <section class="box" id="s3"><h3>서류</h3>
+<div class="fr"><label for="f-reg">중개사무소 개설등록증 <span class="req">*</span></label><div><div class="filebox"><input id="f-reg" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div></div></div>
+<div class="fr"><label for="f-biz">사업자등록증 <span class="opt">(선택)</span></label><div><div class="filebox"><input id="f-biz" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><div class=hint>사진 또는 PDF. 주민등록번호 뒷자리가 보이면 가리고 찍어주세요. 서류는 본인과 담당자만 볼 수 있습니다.</div></div></div>
+      </section>
+      <div class="agree box" id="agreePart" style="margin-top:0">
         <div class="row all"><input type="checkbox" id="agAll"><label for="agAll"><b>모두 동의합니다</b></label></div>
         <div class="row"><input type="checkbox" id="ag1"><label for="ag1"><b>[필수]</b> 개인정보 수집·이용 동의 · <a href="/privacy" target="_blank" rel="noopener">전문 보기</a><br>
           <span class="hint">항목: 아이디, 비밀번호, 이메일, 성함, 휴대폰 번호, 사무소명, 등록번호, 사무소 주소·위치, 개설등록증 사본, (선택) 사무실 전화번호·사업자등록번호·사업자등록증 사본 · 목적: 중개사 확인, 아이디 찾기, 서비스 제공 · 보유: 회원 탈퇴 시까지. 거부하실 수 있으나 가입이 제한됩니다.</span></label></div>
@@ -68,7 +46,7 @@
       <a class="link" id="back" href="/partner/">이미 가입하셨나요? 로그인</a>
     </form>
 
-    <form id="cf" onsubmit="submitCode(event)" style="display:none">
+    <form id="cf" class="box" onsubmit="submitCode(event)" style="display:none;max-width:480px;margin:0 auto">
       <div class="state"><div class="ico" aria-hidden="true">✉️</div><h2>인증번호를 넣어주세요</h2><p><b id="cTo"></b>
 으로 인증번호를 보냈습니다.</p></div>
       <label for="c-no" style="text-align:center">인증번호</label>
@@ -79,7 +57,6 @@
       <a class="link" href="/partner/join">이메일을 잘못 적으셨나요? 처음부터 다시 적기</a>
     </form>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
-  </div>
   <div class="foot"><a href="/">아구구 지도</a> · <a href="/contact">고객센터</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a><br>© 2026 아구구</div>
 </div>
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
@@ -88,7 +65,7 @@
 <script>
 var AGREE_VERSION='2026-12-29';   // privacy.html 시행일. 방침을 고치면 같이 올릴 것.
 var addrPos=null, addrFor='', pend=null, mailTo='', editing=false;   // pend: 인증번호를 넣을 때까지 이 창에만 들고 있는 신청 내용·서류
-['homeA','back'].forEach(function(i){ el(i).href=PHOME; });
+el('back').href=PHOME; var tb=topBar(false);
 function err(t,id){ show('err',t); if(id) el(id).focus(); return false; }
 function email(){ return (val('j-em1')+'@'+val('j-em2')).toLowerCase(); }
 el('j-em3').onchange=function(){ var d=el('j-em2'); d.value=this.value; d.readOnly=!!this.value; if(!this.value) d.focus(); };
@@ -143,7 +120,7 @@ async function submitJoin(ev){
   }catch(e){ show('err',friendly(e)); }
   finally{ btn.disabled=false; btn.textContent=was; }
 }
-function codeStep(to){ mailTo=to; el('jf').reset(); el('jf').style.display='none'; el('cf').style.display=''; el('sub').textContent='이메일 인증'; el('cTo').textContent=to; clearMsg(); window.scrollTo(0,0); el('c-no').focus(); }
+function codeStep(to){ mailTo=to; el('jf').reset(); el('jf').style.display='none'; el('cf').style.display=''; el('st').innerHTML='<li class="ok">1. 정보 입력</li><li class="now">2. 이메일 인증</li><li>3. 담당자 승인</li>'; el('cTo').textContent=to; clearMsg(); window.scrollTo(0,0); el('c-no').focus(); }
 async function submitCode(ev){
   ev.preventDefault(); clearMsg(); var btn=el('cb'); btn.disabled=true; btn.textContent='확인 중…';
   try{ if(!ses) keep(await auth('verify',{type:'signup',email:mailTo,token:el('c-no').value.replace(/\D/g,'')})); await finish(); }
@@ -166,10 +143,10 @@ async function finishDocs(br,bb,okText,bad){
 async function openEdit(){   // 로그인한 사람이 신청 내용을 고칠 때 (#edit)
   var a; try{ a=await myApp(); }catch(e){ show('err',friendly(e)); return; }
   if(a&&a.status==='approved'){ location.replace(PHOME); return; }
-  editing=true; el('sub').textContent=a?'신청 내용 고치기':'중개사 가입'; el('pwPart').style.display='none'; ['j-pw','j-pw2','j-em1','j-em2'].forEach(function(i){ el(i).required=false; });
-  if(a&&a.login_id){ el('acct').style.display='none'; el('idPart').style.display='none'; el('j-id').required=false; el('s2').className=''; }
+  editing=true; el('st').style.display=a?'none':''; el('sub').textContent=a?'신청 내용 고치기':'중개사 가입'; el('pwPart').style.display='none'; ['j-pw','j-pw2','j-em1','j-em2'].forEach(function(i){ el(i).required=false; });
+  if(a&&a.login_id){ el('acct').style.display='none'; el('idPart').style.display='none'; el('j-id').required=false; }
   el('back').textContent=a?'취소':'로그아웃하고 다른 아이디로 로그인';
-  if(!a){ el('back').onclick=function(e){ e.preventDefault(); logout(); }; el('homeA').onclick=el('back').onclick; return; }   // 안 그러면 첫 화면 ↔ 가입 화면을 계속 돈다
+  if(!a){ el('back').onclick=function(e){ e.preventDefault(); logout(); }; tb.querySelector('.ag-logo').onclick=el('back').onclick; return; }   // 안 그러면 첫 화면 ↔ 가입 화면을 계속 돈다
   el('s3').style.display='none'; el('agreePart').style.display='none'; el('jb').textContent='저장';
   [['name','name'],['mob','mobile'],['tel','office_tel'],['off','office_name'],['reg','reg_no'],['biz','biz_no'],['addr','addr'],['addr2','addr_detail']].forEach(function(x){ el('j-'+x[0]).value=a[x[1]]||''; });
   el('ag2').checked=a.marketing_agreed; addrFor=a.addr; addrPos=a.lat?{lat:a.lat,lng:a.lng}:null;
