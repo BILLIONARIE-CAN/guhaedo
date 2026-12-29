@@ -3960,6 +3960,25 @@ function docShow(res,title,body,note){
   res.innerHTML=html+'<button onclick="docPrint(this)" data-html="'+encodeURIComponent(html).replace(/'/g,'%27')+'" style="margin-top:12px;padding:9px 22px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:700;font-family:inherit">인쇄</button>';
 }
 async function docGet(u){const r=await fetch(u);const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);return j;}
+// 토지 정보: 브이월드는 해외 서버(우리 Cloudflare)를 막고 일반 호출도 막아서, 방문자 화면에서 스크립트 방식으로만 받을 수 있다.
+// 남의 스크립트가 로그인 정보에 닿지 못하게 격리된 칸(sandbox, 출처 없음) 안에서만 실행하고 결과만 넘겨받는다. allow-same-origin 을 절대 넣지 말 것.
+function docLand(pnu){
+  if(!/^\d{19}$/.test(pnu||''))return Promise.reject(new Error('필지 번호'));
+  const u='https://api.vworld.kr/ned/data/getLandCharacteristics?key=79A897D8-B433-4138-A72F-AB16ECE0CC39&domain=a99.co.kr&format=json&numOfRows=100&pageNo=1&callback=cb&pnu='+pnu;
+  return new Promise(function(ok,no){
+    const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title='토지 정보 받기';f.style.display='none';
+    const end=function(v){clearTimeout(t);window.removeEventListener('message',got);f.remove();v?ok(v):no(new Error('브이월드 응답 없음'));};
+    const got=function(e){if(e.source===f.contentWindow)end(e.data&&e.data.d);};
+    const t=setTimeout(end,10000);window.addEventListener('message',got);
+    f.srcdoc='<!doctype html><script>function cb(d){parent.postMessage({d:d},"*")}<\/script><script src="'+u.replace(/&/g,'&amp;')+'" onerror="parent.postMessage({},\'*\')" onload="setTimeout(function(){parent.postMessage({},\'*\')},500)"><\/script>';
+    document.body.appendChild(f);
+  }).then(function(d){
+    const box=d&&d.landCharacteristicss;if(!box)throw new Error('브이월드 응답 없음');
+    const all=[].concat(box.field||[]).sort(function(a,b){return (String(b.stdrYear)+b.lastUpdtDt).localeCompare(String(a.stdrYear)+a.lastUpdtDt);}),price=[],seen={};
+    all.forEach(function(x){if(!seen[x.stdrYear]){seen[x.stdrYear]=1;price.push([x.stdrYear,Number(x.pblntfPclnd)||0]);}});
+    return {item:all[0]||null,price:price.slice(0,5)};
+  });
+}
 async function docOpen(type){
   const d=docInfo;
   if(!d.bCode){toast('먼저 주소를 검색해주세요.');return;}
@@ -3984,7 +4003,7 @@ async function docOpen(type){
   if(type==='land'){
     docWait(res,'토지 정보');
     try{
-      const j=await docGet('/api/land?pnu='+encodeURIComponent(d.pnu||''));
+      const j=await docLand(d.pnu);
       const L=j.item;
       if(!L){docFail(res,'이 주소의 토지 정보를 찾을 수 없어요.','https://www.gov.kr/','정부24에서 토지대장 보기');return;}
       const use=[L.prposArea1Nm,L.prposArea2Nm].filter(x=>x&&!/지정되지/.test(x)).join(', ');

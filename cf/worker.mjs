@@ -11,7 +11,6 @@ import search from './.gen/search.cjs';
 import trade from './.gen/trade.mjs';
 import apt from '../api/apt.js';
 import building from '../api/building.js';
-import land from '../api/land.js';
 import diag from '../api/diag.js';
 
 // 원본에는 '저장은 던져놓고 바로 응답' 하는 곳이 있다(실거래 캐시 등).
@@ -19,7 +18,7 @@ import diag from '../api/diag.js';
 const rawFetch = globalThis.fetch;
 globalThis.fetch = (...a) => { const p = rawFetch(...a); const s = ctxStore.getStore(); if (s) s.ctx.waitUntil(p.then(() => {}, () => {})); return p; };
 
-const API = { apt, building, land, search, trade };
+const API = { apt, building, search, trade };
 
 // 주소 → [처리기, 쿼리]  (vercel.json 의 rewrites 와 같다)
 function route(p) {
