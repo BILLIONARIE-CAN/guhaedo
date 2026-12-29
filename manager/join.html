@@ -124,7 +124,7 @@ async function doc(r,k,at){
 function setPos(la,ln,move){ pos={lat:la,lng:ln}; if(!map) return; var p=new kakao.maps.LatLng(la,ln); if(!pin){ pin=new kakao.maps.Marker({map:map,position:p,draggable:true}); kakao.maps.event.addListener(pin,'dragend',function(){ var q=pin.getPosition(); pos={lat:q.getLat(),lng:q.getLng()}; ge('posmsg').textContent='위치를 옮겼습니다. 아래 버튼을 눌러야 저장됩니다.'; }); } else pin.setPosition(p); if(move) map.setCenter(p); }
 function drawMap(r){
   try{ kakao.maps.load(function(){
-    if(cur!==r) return; map=new kakao.maps.Map(ge('map'),{center:new kakao.maps.LatLng(pos?pos.lat:36.79,pos?pos.lng:127.0),level:pos?3:8});
+    if(cur!==r) return; map=new kakao.maps.Map(ge('map'),{center:new kakao.maps.LatLng(pos?pos.lat:36.5,pos?pos.lng:127.5),level:pos?3:13});
     kakao.maps.event.addListener(map,'click',function(e){ setPos(e.latLng.getLat(),e.latLng.getLng()); ge('posmsg').textContent='위치를 옮겼습니다. 아래 버튼을 눌러야 저장됩니다.'; });
     if(pos) setPos(pos.lat,pos.lng); else find(r.addr,false);
   }); }catch(e){ ge('posmsg').textContent='지도를 불러오지 못했습니다. 새로고침 해주세요.'; }

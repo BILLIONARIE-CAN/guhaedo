@@ -1018,7 +1018,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
     </div>
     <div style="font-size:12.5px;color:var(--text2);margin-bottom:14px;line-height:1.55">지도에 없거나 잘못 표시된 단지를 알려주세요. 확인 후 반영하겠습니다.<br>예) 안 보이는 옛날 아파트 · 오피스텔 · 1·2차가 한 핀으로 나오는 경우</div>
     <div class="field"><label>단지명 *</label><input type="text" id="report-name" placeholder="예: 행복아파트 2차"></div>
-    <div class="field"><label>위치 (선택)</label><input type="text" id="report-addr" placeholder="예: 아산시 배방읍 (동까지만 적어도 OK)"></div>
+    <div class="field"><label>위치 (선택)</label><input type="text" id="report-addr" placeholder="예: ○○시 ○○동 (동까지만 적어도 OK)"></div>
     <div class="field"><label>메모 (선택)</label><input type="text" id="report-memo" placeholder="예: 지도에 없어요 / 1차랑 2차가 한 핀으로 나와요"></div>
     <button onclick="submitReport()" style="width:100%;margin-top:6px;background:var(--green);color:#fff;border:none;border-radius:8px;padding:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">제보 보내기</button>
   </div>
@@ -3186,8 +3186,8 @@ function initPrintPage(){
     <div>
       <div class="lsec">
         <div class="lsec-title">단지 정보 직접 입력</div>
-        <div class="field"><label>단지명 *</label><input type="text" id="pt-complex" placeholder="래미안퍼스티지"></div>
-        <div class="field"><label>주소</label><input type="text" id="pt-addr" placeholder="서울시 송파구 잠실동 40"></div>
+        <div class="field"><label>단지명 *</label><input type="text" id="pt-complex" placeholder="예: 행복아파트"></div>
+        <div class="field"><label>주소</label><input type="text" id="pt-addr" placeholder="예: ○○시 ○○구 ○○동 123-4"></div>
         <div class="grid3">
           <div class="field"><label>동</label><input type="text" id="pt-dong" placeholder="예: 101동"></div>
           <div class="field"><label>호수</label><input type="text" id="pt-ho" placeholder="예: 1201호"></div>
@@ -3373,8 +3373,8 @@ function listingHTML(){
       </div>
       <div style="text-align:center;margin-top:8px"><span onclick="toggleManualInput()" style="display:inline-block;font-size:13px;color:var(--green-deeper);cursor:pointer;font-weight:700;background:var(--green-bg);border:1.5px dashed var(--green-mid);border-radius:var(--radius-sm);padding:8px 14px" id="manual-toggle">분양·미입주·신축 단지 직접입력 →</span></div>
       <div id="manual-input-area" style="display:none;margin-top:8px;background:var(--bg);border-radius:var(--radius-sm);padding:12px">
-        <div class="field"><label>단지명 *</label><input type="text" id="manual-complex" placeholder="래미안위브"></div>
-        <div class="field"><label>주소</label><input type="text" id="manual-addr" placeholder="서울시 강남구 역삼동 123-4"></div>
+        <div class="field"><label>단지명 *</label><input type="text" id="manual-complex" placeholder="예: 행복아파트"></div>
+        <div class="field"><label>주소</label><input type="text" id="manual-addr" placeholder="예: ○○시 ○○구 ○○동 123-4"></div>
         <div class="grid3">
           <div class="field"><label>세대수</label><input type="text" id="manual-units" placeholder="1,240"></div>
           <div class="field"><label>준공년도</label><input type="text" id="manual-built" placeholder="2019"></div>
@@ -4115,7 +4115,6 @@ function docPrint(){
 // ===== 즐겨찾기 =====
 let myApts=[];   // 즐겨찾기도 계정에 저장(broker_prefs). 처음 값은 cf/build.mjs 가 만든 파트너스 화면에서 넣는다
 function saveMyApts(){if(acctReady!==1){myApts=[];renderFavApts();toast('아직 계정 자료를 받는 중입니다. 잠시 후 다시 해주세요.');return;}savePrefs({favs:myApts}).catch(function(e){toast('즐겨찾기를 저장하지 못했습니다. '+friendly(e));});}
-const APT_NAMES={hilstate:'힐스테이트자이아산센텀',ipark:'아산 아이파크'};
 function renderFavApts(){const list=ge('fav-apt-list');if(!list)return;if(myApts.length===0){list.innerHTML='<span style="font-size:11px;color:var(--text3)">즐겨찾기 단지가 없어요</span>';return;}list.innerHTML=myApts.map((a,i)=>`<div style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);border:1px solid var(--green-mid);border-radius:20px;padding:4px 8px 4px 12px;font-size:12px;color:var(--green-deeper)"><span style="cursor:pointer;font-weight:500" onclick="quickFavSelect('${a.key}')">${a.name}</span><button onclick="delFavApt(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 2px">×</button></div>`).join('');}
 function toggleFavForm(){const f=ge('fav-add-form');f.style.display=f.style.display==='none'?'block':'none';}
 function addFavApt(){if(!proUser&&myApts.length>=2){toast('무료 회원은 즐겨찾기 2개까지 가능합니다. 중개사 회원은 무제한!');return;}if(!favSelectedCode){toast('단지를 선택해주세요.');return;}var apt=allAptData.find(function(d){return d.code===favSelectedCode;});var name=apt?apt.name:gv('fav-select')||'';if(myApts.find(a=>a.key===favSelectedCode)){toast('이미 즐겨찾기에 있어요.');return;}if(acctReady!==1){toast('아직 계정 자료를 받는 중입니다. 잠시 후 다시 해주세요.');return;}myApts.push({key:favSelectedCode,name:name});saveMyApts();ge('fav-add-form').style.display='none';var fs=ge('fav-select');if(fs)fs.value='';var sn=ge('fav-selected-name');if(sn)sn.style.display='none';favSelectedCode=null;renderFavApts();toast(name+' 즐겨찾기 추가!');}

@@ -155,7 +155,7 @@ var FIELDS=['units','built','dong_cnt','top_floor','heat','builder','entrance','
 var APT_KEY={units:'units',built:'built',dong_cnt:'dongCnt',top_floor:'topFloor',heat:'heat',builder:'builder',entrance:'entrance',total_park:'totalPark',addr:'addr'};
 var CCFG={buy:{cv:'c_buy',ev:'e_buy',clr:'#1d4ed8',isM:false},jeonse:{cv:'c_jeonse',ev:'e_jeonse',clr:'#f59e0b',isM:false},monthly:{cv:'c_monthly',ev:'e_monthly',clr:'#10b981',isM:true}};
 
-var apts=[], fixMap={}, idx=-1, filter='todo', currentRegion='44200', map=null, marker=null, curLat=0, curLng=0;
+var apts=[], fixMap={}, idx=-1, filter='todo', currentRegion='', map=null, marker=null, curLat=0, curLng=0;
 var tradeData={buy:[],jeonse:[],monthly:[]}, charts={buy:null,jeonse:null,monthly:null}, tradeSrc='';
 if(window.Chart){Chart.defaults.color='#4b5563';Chart.defaults.borderColor='rgba(107,114,128,.25)';}
 
@@ -171,13 +171,17 @@ function presaleToApt(it){ return {code:'PS_'+pnorm(it.n), name:it.n||'(이름�
 function init(){
   fetch('/aptfix_regions.json').then(function(r){return r.json();}).then(function(regs){
     var sel=document.getElementById('region');
-    sel.innerHTML='<option value="presale">🎈 분양 단지 (전국)</option>'+regs.map(function(r){return '<option value="'+r.code+'">'+r.name+' ('+r.count+')</option>';}).join('');
-    sel.value='44200';
-    loadRegion('44200');
+    sel.innerHTML='<option value="">지역을 고르세요</option><option value="presale">🎈 분양 단지 (전국)</option>'+regs.map(function(r){return '<option value="'+r.code+'">'+r.name+' ('+r.count+')</option>';}).join('');
+    // 처음에는 비워 두고, 마지막에 보던 지역이 있으면 그 지역으로 연다
+    var last=''; try{ last=localStorage.getItem('pins_region')||''; }catch(e){}
+    sel.value=last; if(sel.value!==last||!last){ sel.value=''; document.getElementById('list').innerHTML='<div style="padding:20px 14px;color:#4b5563;font-size:14px">위에서 지역을 고르면 단지가 나옵니다.</div>'; return; }
+    loadRegion(last);
   });
 }
 
 function loadRegion(code){
+  if(!code) return;
+  try{ localStorage.setItem('pins_region',code); }catch(e){}
   currentRegion=code; apts=[]; idx=-1;
   document.getElementById('list').innerHTML='<div style="padding:14px;color:#4b5563">불러오는 중…</div>';
   var base;

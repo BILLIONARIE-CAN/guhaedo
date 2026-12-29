@@ -624,7 +624,8 @@ const RANKS = {
   newest: {
     name: '신축', h1: s => s + ' 최근 입주 아파트',
     lead: '입주가 가장 최근인 단지입니다. 신축은 거래 표본이 적어 시세가 아직 덜 다져졌을 수 있습니다.',
-    base: ['movein=not.is.null', 'movein=gte.2015', 'movein=lte.' + (new Date().getFullYear() + 1), 'units=gte.300'],
+    // Cloudflare 는 서버가 켜질 때 날짜를 1970년으로 준다 → 올해는 요청이 올 때 계산해야 함(get)
+    get base() { return ['movein=not.is.null', 'movein=gte.2015', 'movein=lte.' + (new Date().getFullYear() + 1), 'units=gte.300']; },
     order: 'movein.desc.nullslast', noAge: true,
     basis: '입주(준공) 연도 기준',
     note: '300세대 이상 · 2015년 이후 입주 단지를 입주가 최근인 순으로 정리했습니다. 신축은 실거래 표본이 적어 시세가 아직 덜 다져졌을 수 있으니, 몇 건이 거래됐는지 함께 보세요.',
