@@ -65,6 +65,7 @@ var T={'#doc':[1,'doc','공문서 조회','주소를 찾고 필요한 서류를 
   shell(true).appendChild(document.getElementById('page-pro')); showPage('pro');
   function go(){ var t=T[location.hash]||T['']; showProTab(t[0]); head(t[1],t[2],t[3]); window.scrollTo(0,0); }
   window.addEventListener('hashchange',go); go();
+  Promise.all([loadSheets(),loadPrefs()]).then(function(){ acctReady=1; myApts=(prefs.favs||[]).filter(function(x){ return x&&x.key; }); renderFavApts(); renderHistory(); },function(e){ acctReady=-1; renderHistory(); toast('내 계정 자료를 받아오지 못했습니다. '+friendly(e)); });
 });
 </script>
 ` + t.slice(end);

@@ -3606,8 +3606,7 @@ function _collectListingData(){
 function doSave(){
   const data=_collectListingData();
   if(!data.complex){toast('단지명을 입력해주세요.');return;}
-  savePrintHistory(data);
-  toast('저장됐어요! 인쇄 기록 탭에서 확인하세요.');
+  savePrintHistory(data).then(function(ok){if(ok)toast('내 계정에 저장했습니다. 인쇄 기록에서 볼 수 있습니다.');});
 }
 // 손님에게 카톡/문자로 보낼 링크 생성 (매물정보를 링크에 담아 brief.html 뷰가 우리 데이터로 조립)
 var briefItems=[];
@@ -3698,8 +3697,7 @@ function closeHistModal(){
 }
 function renderHistModal(){
   const el=ge('hist-modal-body');if(!el)return;
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
+  let hist=histAll();
   if(!hist.length){
     el.innerHTML='<div style="text-align:center;padding:40px 0;color:#999;font-size:13px">저장된 기록이 없어요</div>';
     return;
@@ -3715,7 +3713,7 @@ function renderHistModal(){
     <div style="margin-bottom:12px">
       <div style="font-size:12px;font-weight:700;color:#6e6e6e;margin-bottom:6px;padding:0 2px">${name}</div>
       ${items.map(h=>{
-        const hoFull=h.dong&&h.ho?`${h.dong}동 ${h.ho}호`:h.dong||h.ho||'동호수 없음';
+        const hoFull=hoText(h);
         const date=new Date(h.ts).toLocaleDateString('ko-KR');
         const price=[h.chkSale&&h.sale?`매매 ${h.sale}만`:'' , h.chkJeonse&&h.jeonse?`전세 ${h.jeonse}만`:'', h.chkMonthly&&h.monthly?`월세 ${h.monthly}만`:''].filter(Boolean).join(' · ');
         return `<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #eee;border-radius:8px;margin-bottom:6px;background:#fafafa">
@@ -3730,8 +3728,7 @@ function renderHistModal(){
     </div>`).join('');
 }
 function loadHistRecord(id){
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
+  let hist=histAll();
   const h=hist.find(x=>x.id===id);
   if(!h)return;
   closeHistModal();
@@ -3757,30 +3754,44 @@ function loadHistRecord(id){
   },100);
 }
 function deleteHistRecord(id){
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
-  hist=hist.filter(x=>x.id!==id);
-  localStorage.setItem('printHistory',JSON.stringify(hist));
-  renderHistModal();
-  renderHistory(); // 탭도 갱신
+  if(!confirm('이 기록을 삭제할까요?'))return;
+  let hist=histAll();
+  histDrop(id,function(){renderHistModal();renderHistory();});
 }
 
 // ===== 인쇄 기록 =====
-function savePrintHistory(data){
-  try{
-    let hist=JSON.parse(localStorage.getItem('printHistory')||'[]');
-    hist.unshift({...data,id:Date.now(),ts:new Date().toISOString()});
-    if(hist.length>300) hist=hist.slice(0,300);
-    localStorage.setItem('printHistory',JSON.stringify(hist));
-  }catch(e){}
+// 기록은 컴퓨터가 아니라 '내 계정' 에 저장한다(partner/pt.js 의 sheets·putSheet, 표: broker_sheets). 어느 컴퓨터에서든 본인 것만 보인다
+let acctReady=0;   // 0 받는 중, 1 받음, -1 못 받음
+function histAll(){return typeof sheets==='undefined'?[]:sheets.slice();}
+async function savePrintHistory(data){   // 저장되면 true
+  try{ await putSheet(Object.assign({},data,{id:Date.now(),ts:new Date().toISOString()})); return true; }
+  catch(e){ toast('인쇄 기록을 저장하지 못했습니다. '+friendly(e)); return false; }
+}
+function histDrop(id,done){dropSheet(id).then(done,function(e){toast('지우지 못했습니다. '+friendly(e));});}
+function hoText(h){const f=(v,u)=>v?String(v).replace(new RegExp(u+'$'),'')+u:'';return [f(h.dong,'동'),f(h.ho,'호')].filter(Boolean).join(' ')||'동호수 없음';}
+// 예전에 이 컴퓨터에만 저장해 둔 것 (계정 저장으로 바꾸기 전). 누구 것인지 알 수 없어서 저절로 옮기지 않고 물어본다
+function oldLocal(){try{return {h:JSON.parse(localStorage.getItem('printHistory')||'[]'),f:JSON.parse(localStorage.getItem('myApts')||'[]')};}catch(e){return {h:[],f:[]};}}
+async function moveOld(ok){
+  const o=oldLocal();
+  if(!ok&&!confirm('이 컴퓨터에 남은 예전 기록을 지울까요? 되돌릴 수 없습니다.'))return;
+  if(ok){
+    try{ await putSheets(o.h.filter(x=>x&&x.id).map(x=>Object.assign({},x))); myApts=myApts.concat(o.f.filter(x=>x&&x.key&&!myApts.some(y=>y.key===x.key))); await savePrefs({favs:myApts}); }
+    catch(e){ toast('옮기지 못했습니다. 다시 눌러주세요. '+friendly(e)); return; }
+  }
+  localStorage.removeItem('printHistory');localStorage.removeItem('myApts');
+  toast(ok?'내 계정으로 옮겼습니다.':'지웠습니다.');renderHistory();renderFavApts();
+}
+function oldBox(){
+  const o=oldLocal(),n=o.h.length,m=o.f.length;if(!n&&!m)return '';
+  return '<div style="border:1.5px solid #1652DC;background:#F1F5FE;border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.7"><b>이 컴퓨터에 예전 기록이 남아 있습니다.</b> '+[n&&'인쇄 기록 '+n+'건',m&&'즐겨찾기 '+m+'곳'].filter(Boolean).join(', ')+'<br>본인 것이면 계정으로 옮기세요. 옮기면 다른 컴퓨터에서도 보입니다.'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button onclick="moveOld(true)" style="padding:9px 16px;background:#1652DC;color:#fff;border:0;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">내 계정으로 옮기기</button><button onclick="moveOld(false)" style="padding:9px 16px;background:#fff;color:#b91c1c;border:1px solid #f1b5b5;border-radius:6px;font-size:14px;cursor:pointer;font-family:inherit">지우기</button></div></div>';
 }
 
 function renderHistory(){
   const el=ge('hist-panel');
   if(!el)return;
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
-  if(!hist.length){el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px">아직 인쇄 기록이 없어요</div>';return;}
+  let hist=histAll();
+  if(!hist.length){el.innerHTML=(acctReady===1?oldBox():'')+'<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px">'+(acctReady===1?'아직 인쇄 기록이 없어요':acctReady?'기록을 받아오지 못했습니다. 새로고침해 주세요.':'불러오는 중...')+'</div>';return;}
   // 단지별 그룹
   const groups={};
   hist.forEach(h=>{
@@ -3788,7 +3799,7 @@ function renderHistory(){
     if(!groups[k])groups[k]=[];
     groups[k].push(h);
   });
-  el.innerHTML=Object.entries(groups).map(([name,items])=>`
+  el.innerHTML=oldBox()+Object.entries(groups).map(([name,items])=>`
     <div style="border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden">
       <div onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'"
         style="padding:11px 14px;cursor:pointer;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;background:var(--bg)">
@@ -3799,7 +3810,7 @@ function renderHistory(){
         ${items.map(h=>`
           <div onclick="showHistDetail(${h.id})"
             style="padding:10px 16px;cursor:pointer;font-size:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-            <span style="color:var(--text2)">${h.dong?h.dong+'동 ':''}${h.ho?h.ho+'호':'동호수 없음'}</span>
+            <span style="color:var(--text2)">${hoText(h)}</span>
             <span style="color:var(--text3)">${new Date(h.ts).toLocaleDateString('ko-KR')}</span>
           </div>`).join('')}
       </div>
@@ -3807,12 +3818,11 @@ function renderHistory(){
 }
 
 function showHistDetail(id){
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
+  let hist=histAll();
   const h=hist.find(x=>x.id===id);
   if(!h)return;
   const el=ge('hist-panel');
-  const hoFull=h.dong&&h.ho?`${h.dong}동 ${h.ho}호`:h.dong||h.ho||'동호수 없음';
+  const hoFull=hoText(h);
   const prices=[h.chkSale&&h.sale?`매매 ${h.sale}만원`:'',h.chkJeonse&&h.jeonse?`전세 ${h.jeonse}만원`:'',h.chkMonthly?`보증 ${h.deposit||0}/월 ${h.monthly||0}만원`:''].filter(Boolean).join(' · ');
   el.innerHTML=`
     <button onclick="renderHistory()" style="font-size:12px;color:var(--green);background:none;border:none;cursor:pointer;font-family:inherit;margin-bottom:14px;padding:0">← 목록으로</button>
@@ -3831,8 +3841,7 @@ function showHistDetail(id){
 }
 
 function histReprint(id){
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
+  let hist=histAll();
   const h=hist.find(x=>x.id===id);
   if(!h)return;
   const hoFull=h.dong&&h.ho?`${h.dong} ${h.ho}`:h.dong||h.ho||'';
@@ -3853,8 +3862,7 @@ function histReprint(id){
 }
 
 function histEdit(id){
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
+  let hist=histAll();
   const h=hist.find(x=>x.id===id);
   if(!h)return;
   showProTab(0);
@@ -3882,17 +3890,13 @@ function histEdit(id){
 
 function histDelete(id){
   if(!confirm('이 기록을 삭제할까요?'))return;
-  let hist=[];
-  try{hist=JSON.parse(localStorage.getItem('printHistory')||'[]');}catch(e){}
-  hist=hist.filter(x=>x.id!==id);
-  localStorage.setItem('printHistory',JSON.stringify(hist));
-  renderHistory();
+  let hist=histAll();
+  histDrop(id,renderHistory);
 }
 
 function clearHistory(){
   if(!confirm('인쇄 기록을 전부 삭제할까요?'))return;
-  localStorage.removeItem('printHistory');
-  renderHistory();
+  histDrop(null,renderHistory);
 }
 
 // ===== 공문서 조회 =====
@@ -4110,12 +4114,12 @@ function docPrint(){
 }
 
 // ===== 즐겨찾기 =====
-let myApts=[];try{myApts=JSON.parse(localStorage.getItem('myApts')||'[]');}catch(e){}
-function saveMyApts(){try{localStorage.setItem('myApts',JSON.stringify(myApts));}catch(e){}}
+let myApts=[];   // 즐겨찾기도 계정에 저장(broker_prefs). 처음 값은 cf/build.mjs 가 만든 파트너스 화면에서 넣는다
+function saveMyApts(){if(acctReady!==1){myApts=[];renderFavApts();toast('아직 계정 자료를 받는 중입니다. 잠시 후 다시 해주세요.');return;}savePrefs({favs:myApts}).catch(function(e){toast('즐겨찾기를 저장하지 못했습니다. '+friendly(e));});}
 const APT_NAMES={hilstate:'힐스테이트자이아산센텀',ipark:'아산 아이파크'};
 function renderFavApts(){const list=ge('fav-apt-list');if(!list)return;if(myApts.length===0){list.innerHTML='<span style="font-size:11px;color:var(--text3)">즐겨찾기 단지가 없어요</span>';return;}list.innerHTML=myApts.map((a,i)=>`<div style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);border:1px solid var(--green-mid);border-radius:20px;padding:4px 8px 4px 12px;font-size:12px;color:var(--green-deeper)"><span style="cursor:pointer;font-weight:500" onclick="quickFavSelect('${a.key}')">${a.name}</span><button onclick="delFavApt(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 2px">×</button></div>`).join('');}
 function toggleFavForm(){const f=ge('fav-add-form');f.style.display=f.style.display==='none'?'block':'none';}
-function addFavApt(){if(!proUser&&myApts.length>=2){toast('무료 회원은 즐겨찾기 2개까지 가능합니다. 중개사 회원은 무제한!');return;}if(!favSelectedCode){toast('단지를 선택해주세요.');return;}var apt=allAptData.find(function(d){return d.code===favSelectedCode;});var name=apt?apt.name:gv('fav-select')||'';if(myApts.find(a=>a.key===favSelectedCode)){toast('이미 즐겨찾기에 있어요.');return;}myApts.push({key:favSelectedCode,name:name});saveMyApts();ge('fav-add-form').style.display='none';var fs=ge('fav-select');if(fs)fs.value='';var sn=ge('fav-selected-name');if(sn)sn.style.display='none';favSelectedCode=null;renderFavApts();toast(name+' 즐겨찾기 추가!');}
+function addFavApt(){if(!proUser&&myApts.length>=2){toast('무료 회원은 즐겨찾기 2개까지 가능합니다. 중개사 회원은 무제한!');return;}if(!favSelectedCode){toast('단지를 선택해주세요.');return;}var apt=allAptData.find(function(d){return d.code===favSelectedCode;});var name=apt?apt.name:gv('fav-select')||'';if(myApts.find(a=>a.key===favSelectedCode)){toast('이미 즐겨찾기에 있어요.');return;}if(acctReady!==1){toast('아직 계정 자료를 받는 중입니다. 잠시 후 다시 해주세요.');return;}myApts.push({key:favSelectedCode,name:name});saveMyApts();ge('fav-add-form').style.display='none';var fs=ge('fav-select');if(fs)fs.value='';var sn=ge('fav-selected-name');if(sn)sn.style.display='none';favSelectedCode=null;renderFavApts();toast(name+' 즐겨찾기 추가!');}
 function delFavApt(i){myApts.splice(i,1);saveMyApts();renderFavApts();}
 function quickFavSelect(code){pickComplex(code);toast(allAptData.find(x=>x.code===code)?.name+' 선택됨');}
 

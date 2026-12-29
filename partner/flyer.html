@@ -344,17 +344,18 @@ seg('kind',k=>{
   if(!apt&&type==='전세'){type='매매';$('type').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='매매'))}
   syncType();
 });
+let ready=false,colorT;
 function setColor(c,name,custom){
   color=c;$('cname').textContent=name;
   document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',!custom&&s.dataset.c.toLowerCase()===c.toLowerCase()));
   $('customWrap').classList.toggle('on',!!custom);
   if(custom)$('customWrap').style.background=c;
-  try{localStorage.setItem('flyerColor',JSON.stringify({c,name,custom}))}catch(e){}
+  if(ready){clearTimeout(colorT);colorT=setTimeout(()=>savePrefs({flyerColor:{c,name,custom:!!custom}}).catch(()=>{}),800)}   // 고른 색은 내 계정에 저장
 }
 document.querySelectorAll('.sw').forEach(s=>{s.style.setProperty('--sw',s.dataset.c);
   s.addEventListener('click',()=>{setColor(s.dataset.c,s.dataset.n,false);$('color').value=s.dataset.c;build()})});
 $('color').addEventListener('input',e=>{e.stopPropagation();setColor(e.target.value,'직접 선택 '+e.target.value,true);build()});
-try{const s=JSON.parse(localStorage.getItem('flyerColor')||'null');if(s&&/^#[0-9a-f]{6}$/i.test(s.c))setColor(s.c,s.name,s.custom);else setColor(color,'초록',false)}catch(e){setColor(color,'초록',false)}
+setColor(color,'초록',false);
 $('f').addEventListener('input',build);
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('printBtn').addEventListener('click',()=>window.print());
@@ -362,6 +363,7 @@ approvedOnly(a=>{
   shell(true).appendChild($('wrap')); head('flyer','전단지 메이커','입력하면 전단이 바로 바뀝니다. 상호와 연락처는 가입 정보에서 가져옵니다.'); $('wrap').hidden=false; $('f').reset();
   $('office').value=a.office_name; $('phone').value=a.mobile||a.phone;
   if(a.office_tel&&a.mobile){ const w=$('telPick'); w.hidden=false; w.className='seg two'; w.innerHTML='<button type="button" data-v="'+esc(a.mobile)+'" aria-pressed="true">휴대폰</button><button type="button" data-v="'+esc(a.office_tel)+'" aria-pressed="false">사무실</button>'; seg('telPick',x=>{$('phone').value=x}); }
+  loadPrefs().then(p=>{const s=p.flyerColor;if(s&&/^#[0-9a-f]{6}$/i.test(s.c)){setColor(s.c,s.name,s.custom);build()}},()=>{}).then(()=>{ready=true});
   addEventListener('resize',scale); build();
   if(document.fonts){document.fonts.ready.then(build);document.fonts.addEventListener('loadingdone',()=>{fitAll()})}
 });

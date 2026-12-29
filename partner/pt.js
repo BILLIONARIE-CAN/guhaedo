@@ -5,12 +5,12 @@ var SUPA_URL='https://nqnbbccazjanjhktknyz.supabase.co', SUPA_KEY='sb_publishabl
 /* 주소: https://partner.a99.co.kr/ (Cloudflare 규칙이 /partner/ 화면을 보여준다). a99.co.kr/partner/ 로도 열린다. */
 var SUB=/^partner\./.test(location.hostname), HOME=SUB?'https://'+location.hostname.slice(8):'', PHOME=SUB?'/':'/partner/';
 // 약관·개인정보처리방침의 판 번호(시행일). 내용을 고치면 날짜를 올리고 AGREE_CHANGES 도 새로 적는다 → 모든 중개사가 다음에 들어올 때 한 번씩 다시 동의한다
-var AGREE_VERSION='2026-12-29';
+var AGREE_VERSION='2026-12-30';
 var AGREE_CHANGES=[
-  ['받는 정보','연락처를 휴대폰 번호(필수)와 사무실 전화번호(선택)로 나누고, 사업자등록증 사본을 필수로 받습니다.'],
-  ['지도 공개','사무실 전화번호가 보이고, 없으면 휴대폰 번호가 보입니다.'],
-  ['회원 탈퇴','탈퇴를 신청하면 7일 동안 취소할 수 있고, 7일이 지나면 회원 정보와 서류를 지웁니다.'],
-  ['보관 기간','고객센터 문의는 처리 후 1년, 유료 거래 기록은 법에 따라 최대 5년 보관합니다.']];
+  ['계정에 저장','매물 안내서 인쇄 기록, 즐겨찾기 단지, 전단지 색 설정을 회원님 계정에 저장합니다. 전에는 쓰던 컴퓨터에만 남았습니다.'],
+  ['볼 수 있는 사람','회원님 본인만 화면에서 볼 수 있습니다. 다른 중개사에게는 보이지 않습니다.'],
+  ['보관 기간','직접 지우거나 탈퇴할 때까지 보관합니다.']];
+var AGREE_OPEN='2026-12-29';   // 지도 공개 동의 문구가 마지막으로 바뀐 판. 이보다 옛 판에 동의한 사람에게만 지도 공개 동의를 다시 받는다
 function mustAgree(a){ return !a.withdraw_at&&(a.agree_version||'')<AGREE_VERSION; }
 var STORE='agugu_partner', ses=null, app=null;
 try{ ses=JSON.parse(sessionStorage.getItem(STORE)||'null'); }catch(e){}
@@ -60,6 +60,23 @@ async function call(path,opt){   // 로그인한 상태로 부르기 (만료 전
   return j;
 }
 function rpc(fn,body){ return call('/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); }
+// ── 내 계정에 저장하는 것: 안내서 기록(broker_sheets), 즐겨찾기·전단지 색(broker_prefs). 규칙은 scripts/partner_v5.sql ──
+var sheets=[], prefs={};
+var JH={'Content-Type':'application/json',Prefer:'return=minimal'};
+function tidy(h){ var o={}; Object.keys(h).forEach(function(k){ o[k]=typeof h[k]==='string'?h[k].replace(/[<>]/g,''):h[k]; }); return o; }   // 화면에 그대로 찍히는 글이라 꺾쇠는 뺀다
+async function loadSheets(n){   // n: 몇 건만 (비우면 전부)
+  var out=[], from=0, size=n||1000;
+  for(;;){ var r=await call('/rest/v1/broker_sheets?select=data&order=id.desc&limit='+size+'&offset='+from); out=out.concat(r.map(function(x){ return tidy(x.data); })); if(n||r.length<size) break; from+=size; }
+  return sheets=out;
+}
+async function loadPrefs(){ var r=await call('/rest/v1/broker_prefs?select=data&user_id=eq.'+encodeURIComponent(ses.uid)); return prefs=(r&&r[0]&&r[0].data)||{}; }
+async function putSheets(list){ list=list.map(tidy).filter(function(h){ return !sheets.some(function(x){ return x.id===h.id; }); }); if(!list.length) return;
+  await call('/rest/v1/broker_sheets',{method:'POST',headers:Object.assign({},JH,{Prefer:'return=minimal,resolution=ignore-duplicates'}),body:JSON.stringify(list.map(function(h){ return {id:h.id,data:h}; }))});
+  sheets=list.concat(sheets).sort(function(a,b){ return b.id-a.id; }); }
+function putSheet(h){ return putSheets([h]); }
+async function dropSheet(id){ await call('/rest/v1/broker_sheets?'+(id===null?'id=gt.0':'id=eq.'+(+id)),{method:'DELETE',headers:JH}); sheets=id===null?[]:sheets.filter(function(x){ return x.id!==id; }); }
+async function savePrefs(p){ await loadPrefs(); var d=Object.assign({},prefs,p);   // 다른 창에서 바꾼 것을 덮지 않게 방금 값을 다시 받아 합친다
+  await call('/rest/v1/broker_prefs?on_conflict=user_id',{method:'POST',headers:Object.assign({},JH,{Prefer:'return=minimal,resolution=merge-duplicates'}),body:JSON.stringify({user_id:ses.uid,data:d,updated_at:new Date().toISOString()})}); prefs=d; }
 async function myApp(){ var r=await call('/rest/v1/broker_accounts?select=*&user_id=eq.'+encodeURIComponent(ses.uid)); return app=(r&&r[0])||null; }
 // 서류 사진은 줄여서 올린다 (촬영 위치 같은 사진 속 숨은 정보도 이때 사라진다)
 function prepare(f){
