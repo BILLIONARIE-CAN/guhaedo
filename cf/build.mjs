@@ -61,7 +61,7 @@ for (const d of ['banners', 'icons', 'split_output', 'apt', 'manager', 'partner'
 <script>
 approvedOnly(function(a){
   proUser={name:a.name,office:a.office_name,tel:a.office_tel||a.mobile||a.phone,addr:(a.addr+' '+a.addr_detail).trim(),reg:a.reg_no};
-var T={'#doc':[1,'doc','공문서 조회','주소를 찾으면 건축물대장·토지대장과 등기·지적도 바로가기가 열립니다.'],'#hist':[2,'hist','인쇄 기록','이 컴퓨터에서 만든 안내서입니다. 누르면 다시 인쇄할 수 있습니다.'],'':[0,'tools','매물 안내서','단지를 고르면 단지 정보가 채워집니다. 인쇄하거나 링크로 손님께 보낼 수 있습니다.']};
+var T={'#doc':[1,'doc','공문서 조회','주소를 찾으면 건축물대장, 토지대장, 지적도, 토지이용계획을 바로 볼 수 있습니다.'],'#hist':[2,'hist','인쇄 기록','이 컴퓨터에서 만든 안내서입니다. 누르면 다시 인쇄할 수 있습니다.'],'':[0,'tools','매물 안내서','단지를 고르면 단지 정보가 채워집니다. 인쇄하거나 링크로 손님께 보낼 수 있습니다.']};
   shell(true).appendChild(document.getElementById('page-pro')); showPage('pro');
   function go(){ var t=T[location.hash]||T['']; showProTab(t[0]); head(t[1],t[2],t[3]); window.scrollTo(0,0); }
   window.addEventListener('hashchange',go); go();
