@@ -914,8 +914,8 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
           </div>
           <!-- 동호수 입력 (주소 선택 후 표시) -->
           <div id="doc-hosu-wrap" style="display:none;gap:8px;margin-bottom:6px">
-            <input id="doc-dong-input" placeholder="동 (예: 101동)" style="flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
-            <input id="doc-ho-input" placeholder="호 (예: 1201호)" style="flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
+            <div style="flex:1"><input id="doc-unit" aria-label="동과 호수" placeholder="동·호수 (선택)  예: 101동 1201호" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();if(docLast!=='building')docOpen('building');}" onchange="if(docLast==='building')docOpen('building')" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit">
+            <div style="font-size:12px;color:#5b6470;margin-top:5px;line-height:1.6">건축물대장은 항상 이 지번 전체가 나옵니다. 동이나 호수를 적으면 그 내용도 함께 보여드립니다.</div></div>
           </div>
           <div id="doc-addr-detail" style="font-size:12px;color:var(--text3);margin-bottom:14px;min-height:16px"></div>
 
@@ -3928,7 +3928,7 @@ function _openDocPostcode(){
         ge('doc-addr-detail').innerHTML='<span style="color:var(--green-dark);font-weight:600">✓</span> '+docInfo.jibunAddr+(docInfo.buildingName?' ('+docInfo.buildingName+')':'');
         // 동호수 입력란 표시
         const hw=ge('doc-hosu-wrap');
-        hw.style.display='flex';
+        hw.style.display='flex';ge('doc-unit').value='';docLast='';docSeq++;
         ge('doc-btns').style.opacity='1';
         ge('doc-btns').style.pointerEvents='auto';
         ge('doc-result').style.display='none';
@@ -3937,19 +3937,23 @@ function _openDocPostcode(){
   }).open();
 }
 
-function docFullAddr(){
-  const d=docInfo;
-  const dong=(ge('doc-dong-input').value||'').trim();
-  const ho=(ge('doc-ho-input').value||'').trim();
-  let full=d.roadAddr||d.jibunAddr;
-  if(dong) full+=' '+dong;
-  if(ho) full+=' '+ho;
-  return full;
+// 한 칸에 적은 동·호수 읽기: 101동 1201호 · 101-1201 · 101동 · 302호 · 가동 201 (하나만 적힌 숫자는 서버가 동인지 호인지 가린다)
+function docUnit(){
+  const t=(ge('doc-unit').value||'').replace(/\s+/g,' ').trim(),c=x=>x.replace(/^제\s*(?=\d)/,'').replace(/^\d+층\s*/,'').replace(/\s*호$/,'').replace(/^[\s,\-]+|[\s,\-]+$/g,'');
+  if(!t)return {};
+  const k=t.indexOf('동',1);
+  if(k>0)return {dong:t.slice(0,k).replace(/^제\s*(?=\d)/,'').trim(),ho:c(t.slice(k+1))};
+  const p=t.replace(/\s*호$/,'').split(/[\s\-,\/]+/).filter(Boolean);
+  if(p.length===2)return {dong:p[0],ho:c(p[1])};
+  return /호$/.test(t)?{ho:c(t)}:{one:t};
 }
+function docUnitText(){const u=docUnit();return [u.dong&&u.dong+'동',u.ho&&u.ho+'호',u.one].filter(Boolean).join(' ');}
+function docFullAddr(){const d=docInfo;return [d.roadAddr||d.jibunAddr,docUnitText()].filter(Boolean).join(' ');}
+let docLast='',docSeq=0;   // docSeq: 나중에 누른 것만 화면에 그린다
 
 // 공문서 결과 그리기 (인쇄 창에서도 같은 모양이 나오게 색을 직접 적는다)
 function docEsc(x){return String(x==null?'':x).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');}
-function docArea(x){return +x?Number(x).toLocaleString()+'㎡ ('+(x/3.305785).toLocaleString(undefined,{maximumFractionDigits:1})+'평)':'';}
+function docArea(x){return +x?Number(x).toLocaleString(undefined,{maximumFractionDigits:4})+'㎡ ('+(x/3.305785).toLocaleString(undefined,{maximumFractionDigits:1})+'평)':'';}
 function docDay(x){x=String(x||'');return /^\d{8}$/.test(x)?x.slice(0,4)+'. '+(+x.slice(4,6))+'. '+(+x.slice(6))+'.':'';}
 function docTable(rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px;border-top:2px solid #1a1a1a">'+rows.filter(r=>r[1]).map(r=>'<tr><td style="width:110px;padding:9px 12px;border-bottom:1px solid #dfe3e8;background:#f6f8f9;color:#374151;font-weight:600">'+r[0]+'</td><td style="padding:9px 12px;border-bottom:1px solid #dfe3e8">'+docEsc(r[1])+'</td></tr>').join('')+'</table>';}
 function docList(title,th,rows){return '<div style="font-size:14px;font-weight:700;margin:20px 0 8px">'+title+'</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;border-top:2px solid #1a1a1a"><tr>'+th.map(x=>'<th style="padding:8px 10px;background:#eef1f4;text-align:left;border-bottom:1px solid #dfe3e8">'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td style="width:auto;background:none;color:#1a1a1a;padding:8px 10px;border-bottom:1px solid #dfe3e8">'+docEsc(x)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
@@ -3991,11 +3995,12 @@ async function docOpen(type){
   const d=docInfo;
   if(!d.bCode){toast('먼저 주소를 검색해주세요.');return;}
   const res=ge('doc-result');
+  docLast=type;const my=++docSeq;
   res.style.display='block';
-  const fullAddr=docFullAddr();
 
   // 공식 사이트를 새 창으로 연다. direct=그 땅이 바로 뜨는 주소, 아니면 주소를 복사해 두고 붙여넣게 한다
-  function openSite(url,label,direct){
+  function openSite(url,label,direct,land){
+    const fullAddr=land?d.jibunAddr||d.roadAddr:docFullAddr();
     if(!direct)navigator.clipboard.writeText(fullAddr).catch(()=>{});
     window.open(url,'_blank','noopener');
     res.innerHTML='<div role="status" style="background:var(--green-bg);border-radius:var(--radius-sm);padding:14px 16px;font-size:14px;color:#1a1a1a;line-height:1.7"><b>'+label+'</b> 화면을 새 창으로 열었습니다.<br>'
@@ -4012,6 +4017,7 @@ async function docOpen(type){
     docWait(res,'토지 정보');
     try{
       const j=await docLand(d.pnu);
+      if(my!==docSeq)return;
       const L=j.item;
       if(!L){docFail(res,'이 주소의 토지 정보를 찾을 수 없어요.',GOV24+'13100000026','정부24에서 토지대장 보기');return;}
       const use=[L.prposArea1Nm,L.prposArea2Nm].filter(x=>x&&!/지정되지/.test(x)).join(', ');
@@ -4021,37 +4027,57 @@ async function docOpen(type){
         ['개별공시지가',j.price&&j.price[0]&&j.price[0][1]?j.price[0][1].toLocaleString()+'원/㎡ ('+j.price[0][0]+'년)':'']])
         +(j.price&&j.price.length>1?docList('공시지가 흐름',['년도','원/㎡'],j.price.map(x=>[x[0]+'년',x[1]?x[1].toLocaleString():'-'])):''),
         '국토교통부 자료로 참고용입니다. 제출용은 정부24에서 발급받으세요.',GOV24+'13100000026','정부24에서 토지대장 발급');
-    }catch(e){docFail(res,'지금은 토지 정보를 받아오지 못했어요.',GOV24+'13100000026','정부24에서 토지대장 보기');}
+    }catch(e){if(my!==docSeq)return;docFail(res,'지금은 토지 정보를 받아오지 못했어요.',GOV24+'13100000026','정부24에서 토지대장 보기');}
     return;
   }
-  if(type==='jijuk'){openSite(GOV24+'13100000027','정부24 지적도 신청');return;}
-  if(type==='imya'){openSite(GOV24+'13100000027','정부24 임야도 신청');return;}
+  if(type==='jijuk'){openSite(GOV24+'13100000027','정부24 지적도 신청',false,true);return;}
+  if(type==='imya'){openSite(GOV24+'13100000027','정부24 임야도 신청',false,true);return;}
   if(type==='landuse'){   // 토지이음은 필지 번호로 그 땅 화면을 바로 연다
-    if(/^\d{19}$/.test(d.pnu||''))openSite('https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?isNoScr=script&mode=search&pnu='+d.pnu,'토지이음 토지이용계획',true);
-    else openSite('https://www.eum.go.kr/','토지이음');
+    if(/^\d{19}$/.test(d.pnu||''))openSite('https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?isNoScr=script&mode=search&pnu='+d.pnu,'토지이음 토지이용계획',true,true);
+    else openSite('https://www.eum.go.kr/','토지이음',false,true);
     return;
   }
   if(type==='building'){
     docWait(res,'건축물대장');
-    const GOV=GOV24+'15000000098';
+    const GOV=GOV24+'15000000098',q=docUnit();
     try{
-      const j=await docGet(`/api/building?sigunguCd=${d.sigunguCd}&bjdongCd=${d.bjdongCd}&bun=${d.bun}&ji=${d.ji||0}&san=${d.san||0}`);
+      const j=await docGet(`/api/building?sigunguCd=${d.sigunguCd}&bjdongCd=${d.bjdongCd}&bun=${d.bun}&ji=${d.ji||0}&san=${d.san||0}`+['dong','ho','one'].map(k=>q[k]?'&'+k+'='+encodeURIComponent(q[k]):'').join(''));
+      if(my!==docSeq)return;
       const T=(j.list||[]).slice().sort((a,b)=>String(a.dongNm||'').localeCompare(String(b.dongNm||''),'ko',{numeric:true})),R=(j.recap||[])[0]||{};
       if(!T.length&&!R.platPlc){docFail(res,'이 주소의 건축물대장을 찾을 수 없어요.',GOV,'정부24에서 건축물대장 보기');return;}
-      const M=T.filter(b=>b.mainAtchGbCdNm!=='부속건축물'),big=(M.length?M:T).slice().sort((a,b)=>(+b.totArea||0)-(+a.totArea||0))[0]||R;
-      const t=x=>String(x==null?'':x).trim(),sum=k=>T.reduce((n,b)=>n+(+b[k]||0),0),all=T.length&&T.length>=(j.total||0);
-      const pick=(k,add)=>+R[k]||(T.length===1?+T[0][k]||0:add&&all?sum(k):0);
-      const days=T.map(b=>t(b.useAprDay)).filter(x=>x.length===8).sort(),floor=b=>(+b.grndFlrCnt?'지상 '+b.grndFlrCnt+'층':'')+(+b.ugrndFlrCnt?' / 지하 '+b.ugrndFlrCnt+'층':'');
-      const top=(M.length?M:T).reduce((n,b)=>Math.max(n,+b.grndFlrCnt||0),0),parkOf=b=>+b.totPkngCnt||['indrMechUtcnt','oudrMechUtcnt','indrAutoUtcnt','oudrAutoUtcnt'].reduce((n,k)=>n+(+b[k]||0),0);
-      const park=parkOf(R)||(T.length===1?parkOf(T[0]):0),hh=pick('hhldCnt',1);
-      docShow(res,'건축물대장',docTable([
-        ['건물명',t(R.bldNm)||t(big.bldNm)],['주소',t(R.newPlatPlc)||t(big.newPlatPlc)||d.roadAddr||d.jibunAddr],['용도',[...new Set([t(big.mainPurpsCdNm),t(big.etcPurps)].filter(Boolean))].join(' · ')],
-        ['구조',[t(big.strctCdNm),t(big.roofCdNm)&&'지붕 '+t(big.roofCdNm)].filter(Boolean).join(' · ')],['동수',M.length>1?M.length+(all?'':'+')+'동':''],['층수',M.length>1?(top?'최고 '+top+'층':''):floor(big)],
+      const t=x=>String(x==null?'':x).trim(),M=T.filter(b=>b.mainAtchGbCdNm!=='부속건축물'),L=M.length?M:T,big=L.slice().sort((a,b)=>(+b.totArea||0)-(+a.totArea||0))[0]||R;
+      const floor=b=>(+b.grndFlrCnt?'지상 '+b.grndFlrCnt+'층':'')+(+b.ugrndFlrCnt?(+b.grndFlrCnt?' / ':'')+'지하 '+b.ugrndFlrCnt+'층':'');
+      const parkOf=b=>+b.totPkngCnt||['indrMechUtcnt','oudrMechUtcnt','indrAutoUtcnt','oudrAutoUtcnt'].reduce((n,k)=>n+(+b[k]||0),0);
+      const made=b=>[t(b.strctCdNm),t(b.roofCdNm)&&'지붕 '+t(b.roofCdNm)].filter(Boolean).join(' · '),use=b=>[...new Set([t(b.mainPurpsCdNm),t(b.etcPurps)].filter(Boolean))].join(' · ');
+      const NOTE='국토교통부 자료로 참고용입니다. 대장에 없는 항목은 빼고 보여드립니다. ',GO='정부24에서 건축물대장 발급';
+      const name=t(R.bldNm)||t(big.bldNm),addr=t(R.newPlatPlc)||t(big.newPlatPlc)||d.roadAddr||d.jibunAddr;
+      const warn=m=>'<div role="status" style="border:1px solid #e3c27a;background:#fff8eb;color:#6b4e00;border-radius:6px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;line-height:1.7">'+m+'</div>';
+      const ask=j.ask||{},D=j.dong&&T.find(b=>t(b.dongNm)===t(j.dong)),H=x=>'<div style="font-size:15px;font-weight:700;margin:0 0 8px;color:#1243B8">'+docEsc(x)+'</div>';
+      let head='';   // 적은 동·호 내용. 무엇을 적든 아래에 그 지번 전체 대장이 항상 나온다
+      // ① 그 집 (동·호)
+      if(j.unit&&j.unit.length){
+        const U=j.unit,own=U.filter(x=>x.exposPubuseGbCdNm==='전유'),pub=U.filter(x=>x.exposPubuseGbCdNm!=='전유'),S=a=>a.reduce((n,x)=>n+(+x.area||0),0),f=own[0]||U[0];
+        const live=pub.filter(x=>x.mainAtchGbCdNm!=='부속건축물'&&/^02/.test(x.mainPurpsCd||'')&&!/주차|관리|경비|기계|전기|발전|펌프|MDF|방재|경로|노인|어린이|보육|도서|놀이|주민|커뮤니티|운동|복리|부대/.test(t(x.etcPurps))),a=S(own),b=S(live),home=/^02/.test(f.mainPurpsCd||'');
+        const r4=n=>Math.round(n*1e4)/1e4;
+        head=H([t(j.dong)||t(f.dongNm),t(f.hoNm).replace(/호$/,'')+'호'].filter(Boolean).join(' '))+docTable([
+          ['층',t(f.flrNoNm)],['용도',use(f)],['구조',t(f.strctCdNm)],['전용면적',docArea(r4(a))],[home&&b?'공급면적':'',home&&b?docArea(r4(a+b))+' = 전용 + 계단·벽체 등 주거공용':''],['공용면적 합계',docArea(r4(S(pub)))],['전체 합계',docArea(r4(a+S(pub)))],
+          ].filter(x=>x[0]))
+          +(pub.length?docList('공용면적 자세히',['쓰임','층','면적'],pub.slice().sort((x,y)=>(+y.area||0)-(+x.area||0)).map(x=>[t(x.etcPurps)||t(x.mainPurpsCdNm)||'-',t(x.flrNoNm)||'-',(+x.area||0).toLocaleString(undefined,{maximumFractionDigits:4})+'㎡'])):'')
+          +'<p style="margin:8px 0 0;font-size:12px;color:#5b6470">소유자와 위반건축물 여부는 나오지 않습니다. 정부24와 등기부등본에서 확인하세요.</p>';
+      }
+      else if(ask.ho)head=j.unitError?warn('지금은 호수 자료를 받아오지 못했어요. 잠시 후 다시 눌러주세요.'):j.many?warn(docEsc(ask.ho)+'호가 여러 동에 있습니다. <b>몇 동인지도</b> 적어주세요. 예: '+docEsc(t(j.many[0]).replace(/동$/,''))+'동 '+docEsc(ask.ho)+'호'):(ask.dong&&!D)?'':warn((D?docEsc(t(D.dongNm))+' ':'')+docEsc(ask.ho)+'호를 찾지 못했습니다. 호수를 다시 확인해 주세요.');
+      if(ask.dong&&!D)head=warn(docEsc(ask.dong)+'동을 찾지 못했습니다. 아래 전체 내용에서 확인해 주세요.');
+      // ② 그 동
+      if(D)head+='<div style="height:'+(head?20:0)+'px"></div>'+H(t(D.dongNm))+docTable([['용도',use(D)],['구조',made(D)],['층수',floor(D)],['세대수',+D.hhldCnt?(+D.hhldCnt).toLocaleString()+'세대':''],['승강기',+D.rideUseElvtCnt?D.rideUseElvtCnt+'대':''],['건축면적',docArea(D.archArea)],['연면적',docArea(D.totArea)],['사용승인일',docDay(t(D.useAprDay))]]);
+      if(head&&(D||j.unit))head+='<div style="height:26px"></div>'+H('이 지번 전체');
+      // ③ 단지 전체
+      const sum=k=>T.reduce((n,b)=>n+(+b[k]||0),0),all=T.length&&T.length>=(j.total||0),pick=(k,add)=>+R[k]||(T.length===1?+T[0][k]||0:add&&all?sum(k):0);
+      const days=L.map(b=>t(b.useAprDay)).filter(x=>x.length===8).sort(),top=L.reduce((n,b)=>Math.max(n,+b.grndFlrCnt||0),0),park=parkOf(R)||(T.length===1?parkOf(T[0]):0),hh=pick('hhldCnt',1),sub=T.length-L.length;
+      docShow(res,'건축물대장',head+docTable([['건물명',name],['주소',addr],['용도',use(big)],['구조',made(big)],['동수',L.length>1?L.length+(all?'':'+')+'동'+(sub?' + 부속건물 '+sub+'동':''):''],['층수',L.length>1?(top?'최고 '+top+'층':''):floor(big)],
         ['세대수',hh?hh.toLocaleString()+'세대':''],['주차',park?park.toLocaleString()+'대':''],['대지면적',docArea(pick('platArea'))],['건축면적',docArea(pick('archArea'))],['연면적',docArea(pick('totArea',1))],
         ['건폐율',pick('bcRat')?pick('bcRat')+'%':''],['용적률',pick('vlRat')?pick('vlRat')+'%':''],['사용승인일',docDay(t(R.useAprDay)||days[0])]])
-        +(T.length>1?docList('동별 내용',['동','용도','층수','세대','연면적','사용승인일'],T.map(b=>[t(b.dongNm)||t(b.bldNm)||'-',t(b.mainPurpsCdNm)||'-',floor(b)||'-',+b.hhldCnt?b.hhldCnt+'세대':'-',docArea(b.totArea)||'-',docDay(t(b.useAprDay))||'-'])):''),
-        '국토교통부 자료로 참고용입니다. 대장에 없는 항목은 빼고 보여드립니다. 제출용은 정부24에서 발급받으세요.',GOV,'정부24에서 건축물대장 발급');
-    }catch(e){docFail(res,'지금은 건축물대장을 받아오지 못했어요.',GOV,'정부24에서 건축물대장 보기');}
+        +(T.length>1?docList('동별 내용',['동','용도','층수','세대','연면적','사용승인일'],L.concat(T.filter(b=>!L.includes(b))).map(b=>[t(b.dongNm)||t(b.bldNm)||'-',t(b.mainPurpsCdNm)||'-',floor(b)||'-',+b.hhldCnt?b.hhldCnt+'세대':'-',docArea(b.totArea)||'-',docDay(t(b.useAprDay))||'-'])):''),NOTE+'제출용은 정부24에서 발급받으세요.',GOV,GO);
+    }catch(e){if(my!==docSeq)return;docFail(res,'지금은 건축물대장을 받아오지 못했어요.',GOV,'정부24에서 건축물대장 보기');}
   }
 }
 
