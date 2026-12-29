@@ -929,12 +929,12 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
             <button class="doc-btn" onclick="docOpen('building')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/bldgdoc.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">건축물대장</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">공공데이터 API</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">층수·면적·승인일</div>
             </button>
             <button class="doc-btn" onclick="docOpen('land')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/landdoc.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">토지대장</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">정부24</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">지목·면적·공시지가</div>
             </button>
             <button class="doc-btn" onclick="docOpen('jijuk')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/parcel.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
@@ -3846,7 +3846,7 @@ function histReprint(id){
     ${priceBlocks.length?`<div style="display:grid;grid-template-columns:${priceBlocks.length===1?'1fr':priceBlocks.length===2?'1fr 1fr':'1fr 1fr 1fr'};gap:8px;margin-bottom:14px">${priceBlocks.map(r=>`<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">${r[1]}</div><div style="font-size:16px;font-weight:700;color:#1243B8">${r[2]}</div></div>`).join('')}</div>`:''}
     ${h.special?`<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">${h.special}</div>`:''}
     ${h.desc?`<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">${h.desc.replace(/\n/g,'<br>')}</div>`:''}
-    <div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">a99.co.kr 매물 안내서 · ${ds} (재인쇄)</div>`;
+    ${officeBox()}<div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#6e6e6e">a99.co.kr 매물 안내서 · ${ds}</div>`;
   const w=window.open('','_blank','width=780,height=900');
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-${h.complex||''}</title><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Noto Sans KR',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{button{display:none}body{padding:12px}}</style></head><body><div class="wrap">${content}</div><div style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1652DC;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">인쇄하기</button></div></body></html>`);
   w.document.close();
@@ -3922,7 +3922,8 @@ function _openDocPostcode(){
           bun, ji,
           buildingName:d.buildingName||'',
           isApt:d.buildingName&&(d.buildingName.includes('아파트')||d.buildingName.includes('APT')),
-          pnu:bCode+'1'+String(bun).padStart(4,'0')+String(ji).padStart(4,'0'),
+          san:addr.mountain_yn==='Y'?1:0,
+          pnu:bCode+(addr.mountain_yn==='Y'?'2':'1')+String(bun).padStart(4,'0')+String(ji).padStart(4,'0'),
         };
         ge('doc-addr-detail').innerHTML='<span style="color:var(--green-dark);font-weight:600">✓</span> '+docInfo.jibunAddr+(docInfo.buildingName?' ('+docInfo.buildingName+')':'');
         // 동호수 입력란 표시
@@ -3946,6 +3947,19 @@ function docFullAddr(){
   return full;
 }
 
+// 공문서 결과 그리기 (인쇄 창에서도 같은 모양이 나오게 색을 직접 적는다)
+function docEsc(x){return String(x==null?'':x).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');}
+function docArea(x){return +x?Number(x).toLocaleString()+'㎡ ('+(x/3.305785).toLocaleString(undefined,{maximumFractionDigits:1})+'평)':'';}
+function docDay(x){x=String(x||'');return /^\d{8}$/.test(x)?x.slice(0,4)+'. '+(+x.slice(4,6))+'. '+(+x.slice(6))+'.':'';}
+function docTable(rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px;border-top:2px solid #1a1a1a">'+rows.filter(r=>r[1]).map(r=>'<tr><td style="width:110px;padding:9px 12px;border-bottom:1px solid #dfe3e8;background:#f6f8f9;color:#374151;font-weight:600">'+r[0]+'</td><td style="padding:9px 12px;border-bottom:1px solid #dfe3e8">'+docEsc(r[1])+'</td></tr>').join('')+'</table>';}
+function docList(title,th,rows){return '<div style="font-size:14px;font-weight:700;margin:20px 0 8px">'+title+'</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;border-top:2px solid #1a1a1a"><tr>'+th.map(x=>'<th style="padding:8px 10px;background:#eef1f4;text-align:left;border-bottom:1px solid #dfe3e8">'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td style="width:auto;background:none;color:#1a1a1a;padding:8px 10px;border-bottom:1px solid #dfe3e8">'+docEsc(x)+'</td>').join('')+'</tr>').join('')+'</table></div>';}
+function docWait(res,n){res.innerHTML='<div role="status" style="padding:16px;text-align:center;color:var(--text3);font-size:13px">'+n+' 찾는 중...</div>';}
+function docFail(res,msg,url,label){res.innerHTML='<div role="status" style="padding:14px;background:#fff3cd;border-radius:var(--radius-sm);font-size:13px;color:#6b4e00;line-height:1.8"><img src="/icons/warn.png" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:5px">'+msg+'<br><a href="'+url+'" target="_blank" rel="noopener" style="color:var(--green-dark);font-weight:700">'+label+'</a></div>';}
+function docShow(res,title,body,note){
+  const html='<div style="font-size:16px;font-weight:700;margin-bottom:10px;color:#1a1a1a">'+title+'</div>'+body+'<p style="margin-top:10px;font-size:12px;color:#5b6470">'+note+'</p>';
+  res.innerHTML=html+'<button onclick="docPrint(this)" data-html="'+encodeURIComponent(html).replace(/'/g,'%27')+'" style="margin-top:12px;padding:9px 22px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:700;font-family:inherit">인쇄</button>';
+}
+async function docGet(u){const r=await fetch(u);const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);return j;}
 async function docOpen(type){
   const d=docInfo;
   if(!d.bCode){toast('먼저 주소를 검색해주세요.');return;}
@@ -3968,35 +3982,19 @@ async function docOpen(type){
     return;
   }
   if(type==='land'){
-    res.innerHTML='<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">토지대장 조회 중...</div>';
+    docWait(res,'토지 정보');
     try{
-      if(!d.pnu||d.pnu.length<15){throw new Error('PNU 계산 실패 — 지번주소로 다시 검색해주세요');}
-      const r=await fetch(`/api/land?pnu=${d.pnu}`);
-      const j=await r.json();
-      const items=j?.landCharacterStis?.landCharacterSti;
-      const list=items?(Array.isArray(items)?items:[items]):[];
-      if(list.length===0){
-        res.innerHTML='<div style="padding:14px;background:#fff3cd;border-radius:var(--radius-sm);font-size:13px;color:#856404"><img src="/icons/warn.png" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:5px">토지대장 정보를 찾을 수 없어요.<br><small><a href="https://kras.go.kr/home/contents/contentsView.do?cntntsId=CM0152" target="_blank" style="color:var(--green)">부동산종합공부시스템</a>에서 직접 조회해주세요.</small></div>';
-        return;
-      }
-      const lnd=list[0];
-      const rows=`
-        <tr><td>소재지</td><td>${d.jibunAddr||'-'}</td></tr>
-        <tr><td>지목</td><td>${lnd.lndcgrCodeNm||'-'}</td></tr>
-        <tr><td>면적</td><td>${lnd.lndpclAr?Number(lnd.lndpclAr).toLocaleString()+'㎡':'-'}</td></tr>
-        <tr><td>용도지역(1)</td><td>${lnd.ladUseSittnNm||'-'}</td></tr>
-        <tr><td>용도지역(2)</td><td>${lnd.ladUseSittnNm2||'-'}</td></tr>
-        <tr><td>개별공시지가</td><td>${lnd.pblntfPclnd?Number(lnd.pblntfPclnd).toLocaleString()+'원/㎡':'-'}</td></tr>
-        <tr><td>공시기준일</td><td>${lnd.lastUpdtDt||'-'}</td></tr>
-      `;
-      const html=`<div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text)">토지대장</div>
-        <table class="doc-tbl" style="width:100%;border-collapse:collapse;font-size:13px">
-          <colgroup><col style="width:110px"><col></colgroup>${rows}
-        </table>`;
-      res.innerHTML=html+`<button onclick="docPrint(this)" data-html="${encodeURIComponent(html)}" style="margin-top:12px;padding:7px 18px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px">인쇄</button>`;
-    }catch(e){
-      res.innerHTML='<div style="padding:14px;background:#fff3cd;border-radius:var(--radius-sm);font-size:13px;color:#856404"><img src="/icons/warn.png" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:5px">조회 실패: '+e.message+'</div>';
-    }
+      const j=await docGet('/api/land?pnu='+encodeURIComponent(d.pnu||''));
+      const L=j.item;
+      if(!L){docFail(res,'이 주소의 토지 정보를 찾을 수 없어요.','https://www.gov.kr/','정부24에서 토지대장 보기');return;}
+      const use=[L.prposArea1Nm,L.prposArea2Nm].filter(x=>x&&!/지정되지/.test(x)).join(', ');
+      docShow(res,'토지 정보',docTable([
+        ['소재지',d.jibunAddr],['지목',L.lndcgrCodeNm],['면적',docArea(L.lndpclAr)],['용도지역',use],['이용상황',L.ladUseSittnNm],
+        ['도로',L.roadSideCodeNm],['땅 모양',[L.tpgrphHgCodeNm,L.tpgrphFrmCodeNm].filter(Boolean).join(', ')],
+        ['개별공시지가',j.price&&j.price[0]&&j.price[0][1]?j.price[0][1].toLocaleString()+'원/㎡ ('+j.price[0][0]+'년)':'']])
+        +(j.price&&j.price.length>1?docList('공시지가 흐름',['년도','원/㎡'],j.price.map(x=>[x[0]+'년',x[1]?x[1].toLocaleString():'-'])):''),
+        '국토교통부 토지특성 자료입니다. 제출용 토지대장은 정부24에서 발급받으세요.');
+    }catch(e){docFail(res,'지금은 토지 정보를 받아오지 못했어요.','https://www.gov.kr/','정부24에서 토지대장 보기');}
     return;
   }
   if(type==='jijuk'){
@@ -4023,38 +4021,26 @@ async function docOpen(type){
     return;
   }
   if(type==='building'){
-    res.innerHTML='<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">건축물대장 조회 중...</div>';
+    docWait(res,'건축물대장');
+    const GOV='https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000016';
     try{
-      const url=`/api/building?sigunguCd=${d.sigunguCd}&bjdongCd=${d.bjdongCd}&bun=${d.bun}&ji=${d.ji||0}`;
-      const r=await fetch(url);
-      const j=await r.json();
-      const items=j?.response?.body?.items?.item;
-      const list=items?(Array.isArray(items)?items:[items]):[];
-      if(list.length===0){
-        res.innerHTML='<div style="padding:14px;background:#fff3cd;border-radius:var(--radius-sm);font-size:13px;color:#856404"><img src="/icons/warn.png" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:5px">건축물대장 정보를 찾을 수 없어요.<br><small>지번주소가 정확한지 확인하거나 <a href="https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000016" target="_blank" style="color:var(--green)">정부24 건축물대장</a>에서 직접 조회해주세요.</small></div>';
-        return;
-      }
-      const rows=list.map(b=>`
-        <tr><td>건물명</td><td>${b.bldNm||'-'}</td></tr>
-        <tr><td>용도</td><td>${b.mainPurpsCdNm||'-'} ${b.etcPurps||''}</td></tr>
-        <tr><td>구조</td><td>${b.strctCdNm||'-'}</td></tr>
-        <tr><td>지붕</td><td>${b.roofCdNm||'-'}</td></tr>
-        <tr><td>연면적</td><td>${b.totArea?Number(b.totArea).toLocaleString()+'㎡':'-'}</td></tr>
-        <tr><td>건축면적</td><td>${b.archArea?Number(b.archArea).toLocaleString()+'㎡':'-'}</td></tr>
-        <tr><td>대지면적</td><td>${b.platArea?Number(b.platArea).toLocaleString()+'㎡':'-'}</td></tr>
-        <tr><td>층수</td><td>${b.grndFlrCnt||'-'}층(지상) / ${b.ugrndFlrCnt||'0'}층(지하)</td></tr>
-        <tr><td>사용승인일</td><td>${b.useAprDay||'-'}</td></tr>
-        <tr><td>허가일</td><td>${b.pmsDay||'-'}</td></tr>
-      `).join('<tr><td colspan="2" style="background:var(--border);height:1px;padding:0"></td></tr>');
-      const html=`<div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text)">건축물대장 표제부</div>
-        <table class="doc-tbl" style="width:100%;border-collapse:collapse;font-size:13px">
-          <colgroup><col style="width:110px"><col></colgroup>${rows}
-        </table>
-        <style>.doc-tbl td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top} .doc-tbl td:first-child{color:var(--text3);font-weight:500;background:var(--bg)}</style>`;
-      res.innerHTML=html+`<button onclick="docPrint(this)" data-html="${encodeURIComponent(html)}" style="margin-top:12px;padding:7px 18px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px">인쇄</button>`;
-    }catch(e){
-      res.innerHTML='<div style="padding:14px;background:#fff3cd;border-radius:var(--radius-sm);font-size:13px;color:#856404"><img src="/icons/warn.png" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:5px">조회 실패: '+e.message+'<br><a href="https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000016" target="_blank" style="color:var(--green)">정부24에서 직접 조회</a></div>';
-    }
+      const j=await docGet(`/api/building?sigunguCd=${d.sigunguCd}&bjdongCd=${d.bjdongCd}&bun=${d.bun}&ji=${d.ji||0}&san=${d.san||0}`);
+      const T=(j.list||[]).slice().sort((a,b)=>String(a.dongNm||'').localeCompare(String(b.dongNm||''),'ko',{numeric:true})),R=(j.recap||[])[0]||{};
+      if(!T.length&&!R.platPlc){docFail(res,'이 주소의 건축물대장을 찾을 수 없어요.',GOV,'정부24에서 건축물대장 보기');return;}
+      const M=T.filter(b=>b.mainAtchGbCdNm!=='부속건축물'),big=(M.length?M:T).slice().sort((a,b)=>(+b.totArea||0)-(+a.totArea||0))[0]||R;
+      const t=x=>String(x==null?'':x).trim(),sum=k=>T.reduce((n,b)=>n+(+b[k]||0),0),all=T.length&&T.length>=(j.total||0);
+      const pick=(k,add)=>+R[k]||(T.length===1?+T[0][k]||0:add&&all?sum(k):0);
+      const days=T.map(b=>t(b.useAprDay)).filter(x=>x.length===8).sort(),floor=b=>(+b.grndFlrCnt?'지상 '+b.grndFlrCnt+'층':'')+(+b.ugrndFlrCnt?' / 지하 '+b.ugrndFlrCnt+'층':'');
+      const top=(M.length?M:T).reduce((n,b)=>Math.max(n,+b.grndFlrCnt||0),0),parkOf=b=>+b.totPkngCnt||['indrMechUtcnt','oudrMechUtcnt','indrAutoUtcnt','oudrAutoUtcnt'].reduce((n,k)=>n+(+b[k]||0),0);
+      const park=parkOf(R)||(T.length===1?parkOf(T[0]):0),hh=pick('hhldCnt',1);
+      docShow(res,'건축물대장',docTable([
+        ['건물명',t(R.bldNm)||t(big.bldNm)],['주소',t(R.newPlatPlc)||t(big.newPlatPlc)||d.roadAddr||d.jibunAddr],['용도',[...new Set([t(big.mainPurpsCdNm),t(big.etcPurps)].filter(Boolean))].join(' · ')],
+        ['구조',[t(big.strctCdNm),t(big.roofCdNm)&&'지붕 '+t(big.roofCdNm)].filter(Boolean).join(' · ')],['동수',M.length>1?M.length+(all?'':'+')+'동':''],['층수',M.length>1?(top?'최고 '+top+'층':''):floor(big)],
+        ['세대수',hh?hh.toLocaleString()+'세대':''],['주차',park?park.toLocaleString()+'대':''],['대지면적',docArea(pick('platArea'))],['건축면적',docArea(pick('archArea'))],['연면적',docArea(pick('totArea',1))],
+        ['건폐율',pick('bcRat')?pick('bcRat')+'%':''],['용적률',pick('vlRat')?pick('vlRat')+'%':''],['사용승인일',docDay(t(R.useAprDay)||days[0])]])
+        +(T.length>1?docList('동별 내용',['동','용도','층수','세대','연면적','사용승인일'],T.map(b=>[t(b.dongNm)||t(b.bldNm)||'-',t(b.mainPurpsCdNm)||'-',floor(b)||'-',+b.hhldCnt?b.hhldCnt+'세대':'-',docArea(b.totArea)||'-',docDay(t(b.useAprDay))||'-'])):''),
+        '국토교통부 건축물대장 자료입니다. 대장에 없는 항목은 빼고 보여드립니다. 제출용은 정부24에서 발급받으세요.');
+    }catch(e){docFail(res,'지금은 건축물대장을 받아오지 못했어요.',GOV,'정부24에서 건축물대장 보기');}
   }
 }
 
@@ -4070,7 +4056,7 @@ function docPrint(btn){
   </style></head><body>
   ${html}
   <div style="margin-top:20px;text-align:center">
-    <button onclick="window.print()" style="padding:10px 28px;background:#2d6a4f;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer">인쇄</button>
+    <button onclick="window.print()" style="padding:10px 28px;background:#1652DC;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer">인쇄</button>
   </div>
   </body></html>`);
   w.document.close();
@@ -4149,10 +4135,24 @@ function searchComplex(q){
   box.style.display='block';
 }
 
+// 목록에는 이름·주소·세대수만 있다. 고른 단지 하나만 동수·난방·시공사·주차까지 마저 받아 빈칸을 채운다(손으로 적은 칸은 그대로 둔다)
+async function fillComplex(d){
+  if(!d._full){
+    try{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/apt_map?select=top_floor,dong_cnt,total_park,heat,builder,entrance,sale&code=eq.'+encodeURIComponent(d.code),{headers:{apikey:SUPABASE_ANON}});
+      const x=r.ok&&(await r.json())[0]; if(!x)return;
+      Object.assign(d,{topFloor:x.top_floor||'',dongCnt:x.dong_cnt||'',totalPark:x.total_park||0,heat:x.heat||'',builder:x.builder||'',entrance:x.entrance||'',sale:x.sale||'',_full:1});
+    }catch(e){return;}
+  }
+  if(selectedApt!==d)return;
+  const u=parseInt(String(d.units).replace(/[^0-9]/g,''))||0;
+  [['ci-dong',d.dongCnt],['ci-top',d.topFloor],['ci-heat',d.heat],['ci-sale',d.sale],['ci-builder',d.builder],['ci-entrance',d.entrance],['ci-park',d.totalPark?d.totalPark+'대':''],['ci-parkper',d.totalPark&&u?(d.totalPark/u).toFixed(2)+'대':'']]
+    .forEach(function(r){const i=ge(r[0]);if(i&&!i.value&&r[1])i.value=r[1];});
+}
 function pickComplex(code){
   const d=allAptData.find(x=>x.code===code);
   if(!d)return;
-  selectedApt=d;
+  selectedApt=d;setTimeout(function(){fillComplex(d);},0);
   var sc=ge('sel-complex');if(sc)sc.value=d.name;
   var cr=ge('complex-results');if(cr)cr.style.display='none';
   var la=ge('loc-apt-list');if(la)la.style.display='none';
@@ -4237,7 +4237,14 @@ async function doPrintSafe(btn){
   if(btn){btn.disabled=false;btn.innerHTML='<img src="/icons/print.png" width="20" height="20" alt="" style="vertical-align:-5px;margin-right:6px;background:#fff;border-radius:5px;padding:2px;box-sizing:content-box;vertical-align:-7px">인쇄';}
   doPrint();
 }
-function doPrint(){const d=selectedApt||null;const complex=d?d.name:(ge('manual-complex')?.value||'단지명 미입력');const dong=ge('input-dong')?.value||'';const hoNum=ge('input-ho')?.value||'';const hoFull=dong&&hoNum?dong+' '+hoNum:dong||hoNum||'';const type=ge('input-type')?.value||'';const dir=ge('input-dir')?.value||'';const movein=ge('input-movein')?.value||'';const chkSale=ge('chk-sale')?.checked||false,chkJeonse=ge('chk-jeonse')?.checked||false,chkMonthly=ge('chk-monthly')?.checked||false;const sale=chkSale?(ge('p-sale')?.value||''):'',jeonse=chkJeonse?(ge('p-jeonse')?.value||''):'',deposit=chkMonthly?(ge('p-deposit')?.value||''):'',monthly=chkMonthly?(ge('p-monthly')?.value||''):'';const special=ge('f-special')?.value||'',desc=ge('f-desc')?.value||'';const addr=d?(d.addr||[d.sido,d.sigungu,d.emd].filter(Boolean).join(' ')):(ge('manual-addr')?.value||'');const photoHtml=photos.map(s=>'<img src="'+s+'" alt="매물 사진" style="width:120px;height:85px;object-fit:cover;border-radius:6px;border:1px solid #eee">').join('');const now=new Date(),ds=now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');const monthlyLabel=deposit&&monthly?'보증 '+deposit+'/월 '+monthly+'만원':monthly?monthly+'만원':'협의';const content='<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1652DC;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1652DC">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · a99.co.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">공인중개사 전용<br>'+ds+'</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+complex+'</div><div style="font-size:13px;color:#666;margin-bottom:16px">'+(hoFull?hoFull+' · ':'')+(dir?dir+' · ':'')+addr+'</div>'+(photoHtml?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'+photoHtml+'</div>':'')+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">'+[['타입',type],['동/호',hoFull],['방향',dir],['준공',ge('ci-built')?.value||(ge('manual-built')?.value)||''],['세대수',ge('ci-units')?.value||(ge('manual-units')?.value)||''],['주차',ge('ci-park')?.value||(ge('manual-park')?.value)||''],['난방',ge('ci-heat')?.value||''],['입주가능',movein]].filter(function(r){return r[1];}).map(function(r){return '<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px"><div style="font-size:10px;color:#999;margin-bottom:2px">'+r[0]+'</div><div style="font-size:13px;font-weight:700">'+r[1]+'</div></div>';}).join('')+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(function(r){return r[0];}).map(function(r){return '<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">'+r[1]+'</div><div style="font-size:16px;font-weight:700;color:#1243B8">'+r[2]+'</div></div>';}).join('')+'</div>'+(special?'<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">'+special+'</div>':'')+(desc?'<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">'+desc.replace(/\n/g,'<br>')+'</div>':'')+'<div id="ad-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">'+getMatchedBanners(d?d.sido:'',d?d.sigungu:'',d?d.emd:'').map(function(b){return '<img src="'+b.image+'" alt="'+(b.business_name||'지역 광고')+'" style="width:100%;height:60px;object-fit:cover;border-radius:4px;border:1px solid #eee">';}).join('')+'</div><div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">a99.co.kr 매물 안내서 · 허위매물 금지 · '+ds+'</div>';savePrintHistory({complex,dong,ho:hoNum,type,dir,movein,chkSale,chkJeonse,chkMonthly,sale,jeonse,deposit,monthly,special,desc,addr,built:ge('ci-built')?.value||(ge('manual-built')?.value)||'',units:ge('ci-units')?.value||(ge('manual-units')?.value)||'',park:ge('ci-park')?.value||(ge('manual-park')?.value)||''});const w=window.open('','_blank','width=780,height=900');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-'+complex+'</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap\');*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}body{font-family:\'Noto Sans KR\',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{.no-print{display:none!important}body{padding:12px}}</style></head><body oncontextmenu="return false"><div class="wrap">'+content+'</div><div class="no-print" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1652DC;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">인쇄하기</button></div><script>document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S"||e.key==="u"||e.key==="U")){e.preventDefault();}});window.onafterprint=function(){window.close();};<\/script></body></html>');w.document.close();}
+// 안내서 아래에 찍는 내 사무소 (가입 정보에서 가져온다). 중개 매물 광고에 적어야 하는 이름·소재지·연락처·등록번호·대표자를 모두 넣는다
+function officeBox(){
+  if(!proUser||!proUser.office)return '';
+  const e=docEsc;
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;border:1.5px solid #1652DC;border-radius:8px;padding:14px 16px;margin-bottom:12px;break-inside:avoid"><div style="font-size:12px;color:#4b5563;line-height:1.7"><div style="font-size:17px;font-weight:700;color:#1a1a1a">'+e(proUser.office)+'</div>'
+    +'대표 공인중개사 '+e(proUser.name)+(proUser.reg?' · 등록번호 '+e(proUser.reg):'')+'<br>'+e(proUser.addr)+'</div><div style="text-align:right;flex:none"><div style="font-size:11px;color:#4b5563">매물 문의</div><div style="font-size:21px;font-weight:700;color:#1243B8;white-space:nowrap">'+e(proUser.tel)+'</div></div></div>';
+}
+function doPrint(){const d=selectedApt||null;const complex=d?d.name:(ge('manual-complex')?.value||'단지명 미입력');const dong=ge('input-dong')?.value||'';const hoNum=ge('input-ho')?.value||'';const hoFull=dong&&hoNum?dong+' '+hoNum:dong||hoNum||'';const type=ge('input-type')?.value||'';const dir=ge('input-dir')?.value||'';const movein=ge('input-movein')?.value||'';const chkSale=ge('chk-sale')?.checked||false,chkJeonse=ge('chk-jeonse')?.checked||false,chkMonthly=ge('chk-monthly')?.checked||false;const sale=chkSale?(ge('p-sale')?.value||''):'',jeonse=chkJeonse?(ge('p-jeonse')?.value||''):'',deposit=chkMonthly?(ge('p-deposit')?.value||''):'',monthly=chkMonthly?(ge('p-monthly')?.value||''):'';const special=ge('f-special')?.value||'',desc=ge('f-desc')?.value||'';const addr=d?(d.addr||[d.sido,d.sigungu,d.emd].filter(Boolean).join(' ')):(ge('manual-addr')?.value||'');const photoHtml=photos.map(s=>'<img src="'+s+'" alt="매물 사진" style="width:120px;height:85px;object-fit:cover;border-radius:6px;border:1px solid #eee">').join('');const now=new Date(),ds=now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');const monthlyLabel=deposit&&monthly?'보증 '+deposit+'/월 '+monthly+'만원':monthly?monthly+'만원':'협의';const content='<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1652DC;padding-bottom:14px;margin-bottom:18px"><div><div style="font-size:20px;font-weight:700;color:#1652DC">아구<span style="color:#1a1a1a">구</span></div><div style="font-size:11px;color:#6e6e6e;margin-top:2px">매물 안내서 · a99.co.kr</div></div><div style="text-align:right;font-size:11px;color:#6e6e6e;line-height:1.6">'+ds+'</div></div><div style="font-size:26px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+complex+'</div><div style="font-size:13px;color:#666;margin-bottom:16px">'+(hoFull?hoFull+' · ':'')+(dir?dir+' · ':'')+addr+'</div>'+(photoHtml?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'+photoHtml+'</div>':'')+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">'+[['타입',type],['동/호',hoFull],['방향',dir],['준공',ge('ci-built')?.value||(ge('manual-built')?.value)||''],['세대수',ge('ci-units')?.value||(ge('manual-units')?.value)||''],['주차',ge('ci-park')?.value||(ge('manual-park')?.value)||''],['난방',ge('ci-heat')?.value||''],['입주가능',movein]].filter(function(r){return r[1];}).map(function(r){return '<div style="background:#f8f8f8;border-radius:6px;padding:9px 10px"><div style="font-size:10px;color:#999;margin-bottom:2px">'+r[0]+'</div><div style="font-size:13px;font-weight:700">'+r[1]+'</div></div>';}).join('')+'</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+[[chkSale,'매매',sale?sale+'만원':'협의'],[chkJeonse,'전세',jeonse?jeonse+'만원':'협의'],[chkMonthly,'월세',monthlyLabel]].filter(function(r){return r[0];}).map(function(r){return '<div style="border:1.5px solid #e8e8e8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:12px;color:#6e6e6e;margin-bottom:4px">'+r[1]+'</div><div style="font-size:16px;font-weight:700;color:#1243B8">'+r[2]+'</div></div>';}).join('')+'</div>'+(special?'<div style="background:#fffbe6;border-radius:6px;padding:9px 12px;font-size:12px;color:#6b5a00;margin-bottom:12px;border:1px solid #f0de8a">'+special+'</div>':'')+(desc?'<div style="background:#f8f8f8;border-radius:6px;padding:12px;font-size:13px;color:#444;line-height:1.8;margin-bottom:14px">'+desc.replace(/\n/g,'<br>')+'</div>':'')+officeBox()+'<div id="ad-area" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">'+getMatchedBanners(d?d.sido:'',d?d.sigungu:'',d?d.emd:'').map(function(b){return '<img src="'+b.image+'" alt="'+(b.business_name||'지역 광고')+'" style="width:100%;height:60px;object-fit:cover;border-radius:4px;border:1px solid #eee">';}).join('')+'</div><div style="border-top:1px solid #eee;padding-top:10px;text-align:center;font-size:10px;color:#bbb">a99.co.kr 매물 안내서 · 허위매물 금지 · '+ds+'</div>';savePrintHistory({complex,dong,ho:hoNum,type,dir,movein,chkSale,chkJeonse,chkMonthly,sale,jeonse,deposit,monthly,special,desc,addr,built:ge('ci-built')?.value||(ge('manual-built')?.value)||'',units:ge('ci-units')?.value||(ge('manual-units')?.value)||'',park:ge('ci-park')?.value||(ge('manual-park')?.value)||''});const w=window.open('','_blank','width=780,height=900');w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>매물안내서-'+complex+'</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap\');*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}body{font-family:\'Noto Sans KR\',sans-serif;background:#fff;padding:32px}.wrap{max-width:660px;margin:0 auto}@media print{.no-print{display:none!important}body{padding:12px}}</style></head><body oncontextmenu="return false"><div class="wrap">'+content+'</div><div class="no-print" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="background:#1652DC;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">인쇄하기</button></div><script>document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S"||e.key==="u"||e.key==="U")){e.preventDefault();}});window.onafterprint=function(){window.close();};<\/script></body></html>');w.document.close();}
 
 // ===== 집내놓기 모달 =====
 function openSellModal(){ge('sell-modal').style.display='block';ge('sell-modal-form').style.display='block';ge('sell-modal-confirm').style.display='none';document.body.style.overflow='hidden';var _a=ge('m-agree');if(_a)_a.checked=false;/* ⚠️ 동의는 매번 새로 받는다 */sellInitLoc();}
