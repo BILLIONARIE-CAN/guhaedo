@@ -46,8 +46,25 @@ function call(handler, query) {
 // 옛 비밀키 검사를 통과하기 위한 값. 이제 외부에 열린 주소가 없어 비밀이 아니다.
 const passOf = (file, name) => (fs.readFileSync(new URL(file, import.meta.url), 'utf8').match(new RegExp(`const ${name} = '([^']+)'`)) || [])[1];
 
+// 탈퇴 신청하고 7일이 지난 중개사: 서류 파일 → 계정 순서로 지운다. (규칙은 scripts/partner_v3.sql)
+// 누구를 지웠는지는 남기지 않고 건수만 적는다. 이 기록은 공개 저장소에서 누구나 볼 수 있다.
+async function purge() {
+  const U = process.env.SUPABASE_URL, K = process.env.SUPABASE_KEY, H = { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' };
+  const send = async (m, p, b) => { const r = await fetch(U + p, { method: m, headers: H, body: JSON.stringify(b), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(p.split('?')[0].replace(/[0-9a-f-]{36}/g, '*') + ' ' + r.status); return r.json(); };
+  let done = 0, bad = 0;
+  try {
+    for (const id of await send('POST', '/rest/v1/rpc/expired_withdrawals', {})) {
+      try { await send('DELETE', '/storage/v1/object/broker-docs', { prefixes: [id + '/reg', id + '/biz'] }); if (await send('POST', '/rest/v1/rpc/purge_withdrawn', { p_user: id })) done++; }
+      catch (e) { bad++; console.log('❌ 탈퇴 처리 실패: ' + e.message); }
+    }
+    console.log(`탈퇴 7일 지난 계정 정리: ${done}건` + (bad ? ` / 실패 ${bad}건 (다음 회차에 다시 시도)` : ''));
+  } catch (e) { bad++; console.log('❌ 탈퇴 정리 실패: ' + e.message); }
+  return !bad;
+}
+
 async function warm() {
   if (!process.env.SUPABASE_KEY) { console.log('❌ GitHub Secret 에 SUPABASE_KEY 가 없습니다. 저장소 Settings → Secrets and variables → Actions 에서 넣어주세요.'); process.exit(1); }
+  const purged = await purge();
   const handler = require('../api/warm.js'), secret = passOf('../api/warm.js', 'WARM_SECRET');
   const until = Date.now() + (Number(process.env.WARM_MINUTES) || 25) * 60000;
   let ok = 0, soft = 0, stuck = 0, last = -1, stop = '정상완주';
@@ -68,6 +85,7 @@ async function warm() {
   }
   console.log(`정상 처리: ${ok}회 / 종료사유: ${stop}`);
   await saveStatus(handler);
+  if (!purged) { console.log('❌ 탈퇴한 회원 정리가 안 됐습니다. 위 내용을 확인하세요.'); process.exit(1); }   // 약속한 날에 안 지워지는 일이 조용히 넘어가지 않게
   // 빨간불은 진짜 문제일 때만: 한도 도달이 아닌데 한 건도 처리 못 했을 때
   if (!ok && stop !== '한도도달') { console.log('❌ 이번 회차에 한 건도 처리하지 못했습니다.'); process.exit(1); }
 }

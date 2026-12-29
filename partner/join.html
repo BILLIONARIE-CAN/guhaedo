@@ -33,12 +33,12 @@
       </section>
       <section class="box" id="s3"><h3>서류</h3>
 <div class="fr"><label for="f-reg">중개사무소 개설등록증 <span class="req">*</span></label><div><div class="filebox"><input id="f-reg" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div></div></div>
-<div class="fr"><label for="f-biz">사업자등록증 <span class="opt">(선택)</span></label><div><div class="filebox"><input id="f-biz" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><div class=hint>사진 또는 PDF. 주민등록번호 뒷자리가 보이면 가리고 찍어주세요. 서류는 본인과 담당자만 볼 수 있습니다.</div></div></div>
+<div class="fr"><label for="f-biz">사업자등록증 <span class="req">*</span></label><div><div class="filebox"><input id="f-biz" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><div class=hint>사진 또는 PDF. 끌어다 놓아도 됩니다. 주민등록번호 뒷자리가 보이면 가리고 찍어주세요. 서류는 본인과 담당자만 볼 수 있습니다.</div></div></div>
       </section>
       <div class="agree box" id="agreePart" style="margin-top:0">
         <div class="row all"><input type="checkbox" id="agAll"><label for="agAll"><b>모두 동의합니다</b></label></div>
         <div class="row"><input type="checkbox" id="ag1"><label for="ag1"><b>[필수]</b> 개인정보 수집·이용 동의 · <a href="/privacy" target="_blank" rel="noopener">전문 보기</a><br>
-          <span class="hint">항목: 아이디, 비밀번호, 이메일, 성함, 휴대폰 번호, 사무소명, 등록번호, 사무소 주소·위치, 개설등록증 사본, (선택) 사무실 전화번호·사업자등록번호·사업자등록증 사본 · 목적: 중개사 확인, 아이디 찾기, 서비스 제공 · 보유: 회원 탈퇴 시까지. 거부하실 수 있으나 가입이 제한됩니다.</span></label></div>
+          <span class="hint">항목: 아이디, 비밀번호, 이메일, 성함, 휴대폰 번호, 사무소명, 등록번호, 사무소 주소·위치, 개설등록증·사업자등록증 사본, (선택) 사무실 전화번호·사업자등록번호 · 목적: 중개사 확인, 아이디 찾기, 서비스 제공 · 보유: 회원 탈퇴 시까지(탈퇴 신청 뒤 7일은 취소할 수 있도록 보관). 거부하실 수 있으나 가입이 제한됩니다.</span></label></div>
         <div class="row"><input type="checkbox" id="ag3"><label for="ag3"><b>[필수]</b> 승인되면 사무소명·주소·위치와 사무실 전화번호(없으면 휴대폰 번호)가 아구구 지도에 공개되는 것에 동의합니다.</label></div>
         <div class="row"><input type="checkbox" id="ag2"><label for="ag2"><b>[선택]</b> 서비스 소식·혜택 안내 받기</label></div>
       </div>
@@ -47,7 +47,7 @@
     </form>
 
     <form id="cf" class="box" onsubmit="submitCode(event)" style="display:none;max-width:480px;margin:0 auto">
-      <div class="state"><div class="ico" aria-hidden="true">✉️</div><h2>인증번호를 넣어주세요</h2><p><b id="cTo"></b>
+      <div class="state"><img src="/partner/mail.png" width="64" height="64" alt=""><h2>인증번호를 넣어주세요</h2><p><b id="cTo"></b>
 으로 인증번호를 보냈습니다.</p></div>
       <label for="c-no" style="text-align:center">인증번호</label>
       <input class="code" id="c-no" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
@@ -63,7 +63,6 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=a7a67059ffadc0b7c6e4318639cdedeb&libraries=services&autoload=false" async></script>
 <script src="/partner/pt.js"></script>
 <script>
-var AGREE_VERSION='2026-12-29';   // privacy.html 시행일. 방침을 고치면 같이 올릴 것.
 var addrPos=null, addrFor='', pend=null, mailTo='', editing=false;   // pend: 인증번호를 넣을 때까지 이 창에만 들고 있는 신청 내용·서류
 el('back').href=PHOME; var tb=topBar(false);
 function err(t,id){ show('err',t); if(id) el(id).focus(); return false; }
@@ -73,6 +72,10 @@ el('j-em1').addEventListener('input',function(){ var p=this.value.split('@'); if
 el('agAll').onchange=function(){ ['ag1','ag2','ag3'].forEach(function(i){ el(i).checked=el('agAll').checked; }); };
 ['ag1','ag2','ag3'].forEach(function(i){ el(i).onchange=function(){ el('agAll').checked=el('ag1').checked&&el('ag2').checked&&el('ag3').checked; }; });
 ['reg','biz'].forEach(function(k){ el('f-'+k).addEventListener('change',function(){ this.parentNode.classList.toggle('on',!!this.files.length); }); });
+// 서류를 끌어다 놓기. 칸 밖에 떨어뜨려도 화면이 바뀌지 않게 막는다
+document.addEventListener('dragover',function(e){ e.preventDefault(); document.querySelectorAll('.filebox').forEach(function(b){ b.classList.toggle('over',b.contains(e.target)); }); });
+document.addEventListener('drop',function(e){ e.preventDefault(); document.querySelectorAll('.filebox.over').forEach(function(b){ b.classList.remove('over'); }); var b=e.target.closest&&e.target.closest('.filebox'), f=e.dataTransfer.files[0]; if(!b||!f) return;
+  if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){ err('사진(JPG·PNG)이나 PDF 로 올려주세요.'); return; } var d=new DataTransfer(); d.items.add(f); var i=b.querySelector('input'); i.files=d.files; i.dispatchEvent(new Event('change')); });
 // 아이디: 영문 소문자로 시작, 소문자·숫자 4~20자. 진짜 중복 검사는 저장할 때 DB 가 한 번 더 한다.
 async function checkId(){
   var v=el('j-id').value=val('j-id').toLowerCase(), m=el('idMsg'), r; m.style.color='';
@@ -103,6 +106,7 @@ async function submitJoin(ev){
   if(!/^01[016789]\d{7,8}$/.test(mob)) return err('휴대폰 번호를 다시 확인해 주세요.','j-mob');
   if(tel&&!/^(0\d{8,11}|1\d{7})$/.test(tel)) return err('사무실 전화번호를 다시 확인해 주세요. (없으면 비워두세요)','j-tel');
   if(files&&!fr) return err('중개사무소 개설등록증 사진을 올려주세요.','f-reg');
+  if(files&&!fb) return err('사업자등록증 사진을 올려주세요.','f-biz');
   if(el('agreePart').style.display!=='none'&&(!el('ag1').checked||!el('ag3').checked)) return err('[필수] 동의 두 가지를 확인해 주세요.');
   var btn=el('jb'), was=btn.textContent; btn.disabled=true; btn.textContent='보내는 중…';
   try{

@@ -10,16 +10,16 @@
   body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#e9ecf0;color:#111827}
   /* 앱 */
   #app{display:none}
-  header{background:#111827;color:#fff;padding:10px 20px;border-bottom:3px solid #15803d;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+  header{background:#111827;color:#fff;padding:10px 20px;border-bottom:3px solid #1652DC;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
   header .logo{grid-column:2;text-align:center}header .logo+div{grid-column:3;justify-self:end;white-space:nowrap}
   @media(max-width:760px){header{grid-template-columns:1fr}header .logo,header .logo+div{grid-column:1;justify-self:center}header .who{display:none}}
-  header .logo{font-weight:800;font-size:20px}header .logo b{color:#4ade80}
+  header .logo{font-weight:800;font-size:20px}header .logo b{color:#FFC800}
   header .out{font-size:12px;color:#cbd5e1;cursor:pointer;background:none;border:1px solid #334155;padding:6px 12px;border-radius:6px}
   nav{background:#fff;border-bottom:1px solid #6b7280;display:flex;padding:0;overflow-x:auto}
   nav button{background:#fff;border:0;border-right:1px solid #cbd0d8;padding:13px 20px;font-size:14px;font-weight:700;color:#374151;cursor:pointer;white-space:nowrap;font-family:inherit}
   nav button:hover{background:#f1f3f6}
   nav button.on{background:#1f2937;color:#fff}
-  nav button:focus-visible{outline:2px solid #15803d;outline-offset:-3px}
+  nav button:focus-visible{outline:2px solid #1652DC;outline-offset:-3px}
   main{max-width:900px;margin:0 auto;padding:24px 20px}
   .tab{display:none}.tab.on{display:block}
   #frames{display:none}#frames.on{display:block}
@@ -37,7 +37,7 @@
   .agree .row input{margin-top:2px}
   .agree .req{color:#dc2626;font-weight:700}.agree .opt{color:#555}
   .agree .doc{font-size:11px;color:#555;background:#fff;border:1px solid #eee;border-radius:6px;padding:8px;max-height:70px;overflow:auto;margin-top:4px}
-  .btn{margin-top:16px;width:100%;padding:13px;background:#15803d;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
+  .btn{margin-top:16px;width:100%;padding:13px;background:#1652DC;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
 </style>
 <link rel="stylesheet" href="/manager/mgr.css">
 </head>
@@ -108,7 +108,7 @@ async function changePw(){
   m.style.color='#b91c1c';
   if(a!==document.getElementById('pw-new2').value){ m.textContent='새 비밀번호 두 칸이 서로 다릅니다.'; return; }
   m.style.color='#555'; m.textContent='바꾸는 중…';
-  try{ await MGR.changePassword(document.getElementById('pw-cur').value,a); m.style.color='#15803d'; m.textContent='바꿨습니다. 다음부터 새 비밀번호로 로그인하세요.'; ids.forEach(function(i){document.getElementById(i).value='';}); }
+  try{ await MGR.changePassword(document.getElementById('pw-cur').value,a); m.style.color='#1652DC'; m.textContent='바꿨습니다. 다음부터 새 비밀번호로 로그인하세요.'; ids.forEach(function(i){document.getElementById(i).value='';}); }
   catch(e){ m.style.color='#b91c1c'; m.textContent=e.message; }
 }
 // 가입 승인·제보문의 탭이 알려주는 대기 건수를 탭 이름 옆에 보여준다
@@ -129,7 +129,7 @@ async function ticketCount(){
 function esc(v){ return String(v==null?'':v).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
 const ACT_LABEL={'office.create':['사무소 등록','#16a34a'],'office.update':['사무소 수정','#2563eb'],
   'office.delete':['사무소 삭제','#dc2626'],'admin.pw':['비밀번호 변경','#7c3aed'],
-  'broker.approve':['중개사 승인','#16a34a'],'broker.update':['중개사 위치 수정','#2563eb'],'broker.reject':['중개사 거절','#dc2626'],'office.operator':['운영 사무소 지정','#7c3aed']};
+  'broker.approve':['중개사 승인','#16a34a'],'broker.update':['중개사 위치 수정','#2563eb'],'broker.reject':['중개사 거절','#dc2626'],'broker.edit':['회원 정보 고침','#2563eb'],'broker.email':['회원 이메일 바꿈','#7c3aed'],'office.operator':['운영 사무소 지정','#7c3aed']};
 async function ofLog(){
   const el=ge2('of-log'); el.style.color='#555'; el.textContent='불러오는 중…';
   try{

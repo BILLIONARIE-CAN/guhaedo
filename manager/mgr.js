@@ -58,7 +58,7 @@
         + '<div style="font-size:20px;font-weight:800;color:#111;margin-bottom:4px;text-align:center">아구구 매니저</div><div style="font-size:13px;color:#555;margin-bottom:18px;text-align:center">매니저 전용 화면입니다</div>'
         + '<label for="mgr-em" style="font-size:12px;color:#555">이메일</label><input id="mgr-em" type="email" autocomplete="username" required style="' + I + '">'
         + '<label for="mgr-pw" style="font-size:12px;color:#555">비밀번호</label><input id="mgr-pw" type="password" autocomplete="current-password" required style="' + I + '">'
-        + '<button type="submit" style="width:100%;padding:13px;border:0;border-radius:8px;background:#15803d;color:#fff;font-size:15px;font-weight:700;cursor:pointer">로그인</button>'
+        + '<button type="submit" style="width:100%;padding:13px;border:0;border-radius:8px;background:#1652DC;color:#fff;font-size:15px;font-weight:700;cursor:pointer">로그인</button>'
         + '<div role="alert" style="min-height:18px;margin-top:12px;font-size:13px;line-height:1.5;color:#b91c1c"></div></form>';
       box.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); login(); });
       document.body.appendChild(box);

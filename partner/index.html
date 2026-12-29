@@ -31,6 +31,7 @@
       <div class="tabs" role="tablist">
         <button id="tId" role="tab" type="button" onclick="find('id')">아이디 찾기</button>
         <button id="tPw" role="tab" type="button" onclick="find('pw')">비밀번호 찾기</button>
+        <button id="tHelp" role="tab" type="button" onclick="find('help')">둘 다 안 될 때</button>
       </div>
       <form id="fId" onsubmit="findId(event)">
         <label for="fn">대표 공인중개사 성함</label><input id="fn" type="text" autocomplete="name" required>
@@ -40,10 +41,19 @@
       </form>
       <form id="fPw" onsubmit="findPw(event)">
         <label for="fe">가입한 이메일</label><input id="fe" type="email" autocomplete="email" required>
-        <div class="hint">비밀번호를 새로 정하는 메일을 보내드립니다. 어떤 이메일로 가입했는지 모르시면 '아이디 찾기'에서 확인할 수 있습니다.</div>
+        <div class="hint">비밀번호를 새로 정하는 메일을 보내드립니다. 어떤 이메일로 가입했는지 모르시면 '아이디 찾기'에서, 그 이메일을 못 쓰시면 '둘 다 안 될 때'에서 도와드립니다.</div>
         <button class="btn" type="submit">메일 받기</button>
       </form>
-      <div class="hint" style="text-align:center;margin-top:14px">휴대폰도 이메일도 바뀌었다면 <a href="/contact" id="cs" style="color:var(--g2)">고객센터</a>에 남겨주세요. 담당자가 확인하고 찾아드립니다.</div>
+      <form id="fHelp" onsubmit="askHelp(event)" style="display:none">
+        <div class="hint" style="margin-top:0">비밀번호도 모르고 가입한 이메일도 못 쓰실 때입니다. 담당자가 가입 서류로 본인인지 확인한 뒤, 새 이메일로 비밀번호를 다시 정하는 메일을 보내드립니다.</div>
+        <label for="h1">대표 공인중개사 성함</label><input id="h1" type="text" maxlength="50" required>
+        <label for="h2">사무소명</label><input id="h2" type="text" maxlength="80" required>
+        <label for="h3">중개사무소 등록번호</label><input id="h3" type="text" maxlength="50" required>
+        <label for="h4">연락받을 전화번호</label><input id="h4" type="tel" inputmode="tel" maxlength="30" required>
+        <label for="h5">앞으로 쓸 새 이메일</label><input id="h5" type="email" maxlength="100" required>
+        <div class="agree" style="margin-top:14px"><div class="row"><input type="checkbox" id="h6" required><label for="h6">계정을 찾는 데 위 정보를 쓰는 것에 동의합니다. 처리가 끝나고 1년 뒤 지웁니다.</label></div></div>
+        <button class="btn" type="submit" id="h7">계정 찾기 요청</button>
+      </form>
       <button class="link" type="button" onclick="view('loginForm')">로그인으로</button>
     </div>
 
@@ -58,7 +68,6 @@
 </div>
 <script src="/partner/pt.js"></script>
 <script>
-if(SUB) el('cs').href=HOME+'/contact';
 topBar(false); var body_=null;
 function view(id){   // 로그인 전 화면들
   document.body.classList.remove('in'); if(document.querySelector('.ag-main')){ location.href=PHOME; return; }
@@ -79,7 +88,17 @@ async function doLogin(ev){
     show('err',friendly(e));
   }finally{ btn.disabled=false; btn.textContent='로그인'; }
 }
-function find(w){ view('findBox'); el('fRes').innerHTML=''; el('tId').setAttribute('aria-selected',w==='id'); el('tPw').setAttribute('aria-selected',w!=='id'); el('fId').style.display=w==='id'?'':'none'; el('fPw').style.display=w==='id'?'none':''; el(w==='id'?'fn':'fe').focus(); }
+function find(w){
+  view('findBox'); el('fRes').innerHTML='';
+  [['id','tId','fId','fn'],['pw','tPw','fPw','fe'],['help','tHelp','fHelp','h1']].forEach(function(x){ var on=x[0]===w; el(x[1]).setAttribute('aria-selected',on); el(x[2]).style.display=on?'':'none'; if(on) el(x[3]).focus(); });
+}
+async function askHelp(ev){   // 매니저의 제보·문의 탭으로 간다
+  ev.preventDefault(); clearMsg(); var b=el('h7'); b.disabled=true;
+  try{
+    await pub('submit_inquiry',{p:{kind:'partner',agree:true,name:val('h1'),contact:val('h4'),body:'[계정 찾기 요청]\n성함: '+val('h1')+'\n사무소명: '+val('h2')+'\n등록번호: '+val('h3')+'\n새 이메일: '+val('h5')}});
+    el('fHelp').reset(); show('ok','요청을 받았습니다. 담당자가 가입 서류로 본인인지 확인하고 연락드립니다.');
+  }catch(e){ show('err',friendly(e)); }finally{ b.disabled=false; }
+}
 async function findId(ev){
   ev.preventDefault(); clearMsg(); var b=el('fRes'); b.innerHTML='';
   try{
@@ -117,47 +136,87 @@ async function load(){
     keep(null); view('loginForm'); el('loginForm').reset(); show('err','중개사로 가입된 계정이 아닙니다.\n파트너스에 가입할 때 만든 아이디로 로그인해 주세요.'); return;
   }
   if(el('out')) el('out').remove();   // 로그인하면 안쪽 화면(왼쪽 메뉴)으로 바뀐다
-  body_=shell(a.status==='approved'); draw();
+  var must=mustAgree(a); body_=shell(a.status==='approved'&&!a.withdraw_at&&!must,a.withdraw_at?'탈퇴 신청 중':must?'동의 후':''); if(must) reAgree(); else draw();
   var s=note('say'); if(s) show(s[0]==='!'?'err':'ok',s.replace(/^!/,''));
 }
-window.addEventListener('hashchange',function(){ if(body_&&app) draw(); });
+window.addEventListener('hashchange',function(){ if(body_&&app) mustAgree(app)?reAgree():draw(); });
 function draw(){
   var a=app, st=a.status, ok=st==='approved', info=location.hash==='#info', D=function(x){ return x?new Date(x).toLocaleDateString('ko-KR'):''; };
   function kv(k,v){ return '<div><dt>'+k+'</dt><dd>'+(v?esc(v):'<span class="mut">-</span>')+'</dd></div>'; }
-  function doc(k,n,at){ return '<div class="line"><div><b>'+n+'</b><span>'+(at?D(at)+' 올림':'아직 올리지 않았습니다')+'</span></div>'+(ok?'':'<button class="sbtn" type="button" onclick="pick(\''+k+'\')">'+(at?'다시 올리기':'올리기')+'</button>')+'</div>'; }
-  var badge=ok?'<span class="bd g">승인됨</span>':st==='rejected'?'<span class="bd r">다시 확인 필요</span>':a.doc_reg_at?'<span class="bd y">승인 기다리는 중</span>':'<span class="bd y">서류 필요</span>';
-  var office='<section class="box"><div class="bh"><div>'+badge+'<h2>'+esc(a.office_name)+'</h2><p>'+esc((a.addr+' '+a.addr_detail).trim())+'</p></div>'+(info?(ok?'':'<a class="sbtn" href="/partner/join#edit">'+(st==='rejected'?'고쳐서 다시 신청':'내용 고치기')+'</a>'):'<a class="sbtn" href="#info">자세히 보기</a>')+'</div>'
-    +'<dl class="kv2">'+kv('대표',a.name)+kv('아이디',a.login_id)+kv('휴대폰',a.mobile)+kv('사무실 전화',a.office_tel)+kv('지도에 보이는 번호',a.phone)+kv('등록번호',a.reg_no)+(info?kv('사업자번호',a.biz_no)+kv('이메일',a.email)+kv('가입한 날',D(a.created_at)):'')+'</dl></section>';
-  var docs='<section class="box"><h3>등록 서류</h3>'+doc('reg','중개사무소 개설등록증',a.doc_reg_at)+doc('biz','사업자등록증 (선택)',a.doc_biz_at)+'<p class="mut" style="margin-top:10px">사진 또는 PDF. 서류는 본인과 담당자만 볼 수 있습니다.</p></section>';
+  var both=a.doc_reg_at&&a.doc_biz_at;
+  function doc(k,n,at){ return '<tr><th scope="row">'+n+'</th><td>'+(at?'<span class="bd g">올림</span>':'<span class="bd r">아직 없음</span>')+'</td><td>'+(at?D(at):'-')+'</td><td>'+(ok&&at?'<span class="mut">바꾸려면 고객센터</span>':'<button class="sbtn" type="button" onclick="pick(\''+k+'\')">'+(at?'다시 올리기':'올리기')+'</button>')+'</td></tr>'; }
+  function tr(){ var o=''; for(var i=0;i<arguments.length;i+=2) o+='<th scope="row">'+arguments[i]+'</th><td>'+(arguments[i+1]?esc(arguments[i+1]):'<span class="mut">-</span>')+'</td>'; return '<tr>'+o+'</tr>'; }
+  var badge=ok?'<span class="bd g">승인됨</span>':st==='rejected'?'<span class="bd r">다시 확인 필요</span>':both?'<span class="bd y">승인 기다리는 중</span>':'<span class="bd y">서류 필요</span>';
+  var office='<section class="box"><div class="bh"><div>'+badge+'<h2>'+esc(a.office_name)+'</h2><p>'+esc((a.addr+' '+a.addr_detail).trim())+'</p></div>'+'<a class="sbtn" href="#info">자세히 보기</a></div>'
+    +'<dl class="kv2">'+kv('대표',a.name)+kv('아이디',a.login_id)+kv('휴대폰',a.mobile)+kv('사무실 전화',a.office_tel)+kv('지도에 보이는 번호',a.phone)+kv('등록번호',a.reg_no)+'</dl></section>';
+  var docs='<section class="box"><h3>등록 서류</h3><table class="tb d"><thead><tr><th scope="col">서류</th><th scope="col">상태</th><th scope="col">올린 날</th><th scope="col">관리</th></tr></thead><tbody>'+doc('reg','중개사무소 개설등록증',a.doc_reg_at)+doc('biz','사업자등록증',a.doc_biz_at)+'</tbody></table><p class="mut" style="margin-top:10px">사진 또는 PDF. 주민등록번호 뒷자리는 가리고 올려주세요. 서류는 본인과 담당자만 볼 수 있습니다.</p></section>';
+  var table='<section class="box"><div class="th"><h3>사무소 정보 '+badge+'</h3>'+(ok?'':'<a class="sbtn" href="/partner/join#edit">'+(st==='rejected'?'고쳐서 다시 신청':'내용 고치기')+'</a>')+'</div><table class="tb f"><tbody>'
+    +tr('사무소명',a.office_name,'대표',a.name)+tr('등록번호',a.reg_no,'사업자번호',a.biz_no)+tr('휴대폰',a.mobile,'사무실 전화',a.office_tel)+tr('지도에 보이는 번호',a.phone,'가입한 날',D(a.created_at))
+    +'<tr><th scope="row">주소</th><td colspan="3">'+esc((a.addr+' '+a.addr_detail).trim())+'</td></tr></tbody></table></section>'
+    +'<section class="box"><h3>로그인 정보</h3><table class="tb f"><tbody>'+tr('아이디',a.login_id,'이메일',a.email)+'</tbody></table><p class="mut" style="margin-top:10px">비밀번호를 잊으면 이 이메일로 다시 정합니다. 이메일이 바뀌면 미리 고객센터로 알려주세요.</p></section>';
+  if(a.withdraw_at&&!info){ leaving(a); return; }
   var h='<div class="ptw"><div class="msg" id="msg" role="status" aria-live="polite" style="margin:0 0 12px"></div>';
   if(info){
     head('info','사무소 정보·서류',ok?'내용이 바뀌면 고객센터에 남겨주세요. 확인하고 고쳐 드립니다.':'승인되기 전에는 직접 고칠 수 있습니다.');
-    h+=office+docs+'<p style="text-align:right"><button type="button" class="quit" onclick="quit()">'+(ok?'회원 탈퇴':'가입 취소(탈퇴)')+'</button></p>';
+    h+=table+docs+'<p style="text-align:right"><button type="button" class="quit" onclick="'+(a.withdraw_at?'location.hash=\'\'':'askQuit()')+'">'+(a.withdraw_at?'탈퇴 신청 보기':ok?'회원 탈퇴':'가입 취소(탈퇴)')+'</button></p>';
   }else if(ok){
     head('home','홈',a.name+' 중개사님, 안녕하세요.');
     var H=[]; try{ H=JSON.parse(localStorage.getItem('printHistory')||'[]').slice().sort(function(x,y){return (y.ts||0)-(x.ts||0);}).slice(0,5); }catch(e){}
+    if(!both) h+='<section class="box need"><div class="line" style="border:0;padding:0"><div><b>'+[a.doc_reg_at?'':'개설등록증',a.doc_biz_at?'':'사업자등록증'].filter(Boolean).join(', ')+'이 아직 없습니다</b><span>사진이나 PDF 로 올려주세요.</span></div><a class="sbtn" href="#info">서류 올리기</a></div></section>';
     h+='<section class="box"><h3>바로 하기</h3>'
       +[['전단지 메이커','매물 정보를 넣고 A4 전단지를 인쇄합니다','/partner/flyer','전단지 만들기'],['매물 안내서','단지 정보가 담긴 안내서를 인쇄하거나 링크로 보냅니다','/partner/tools','안내서 만들기'],['공문서 조회','주소로 건축물대장·토지대장을 확인합니다','/partner/tools#doc','조회하기']]
       .map(function(x){ return '<div class="line"><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div><a class="sbtn" href="'+x[2]+'">'+x[3]+'</a></div>'; }).join('')+'</section>'+office
       +'<section class="box"><h3>최근 만든 안내서</h3>'+(H.length?H.map(function(x){ return '<div class="line"><div><b>'+esc(x.complex||'단지명 없음')+'</b><span>'+esc([x.dong&&x.dong+'동',x.ho&&x.ho+'호'].filter(Boolean).join(' '))+' · '+D(x.ts)+'</span></div><a class="sbtn" href="/partner/tools#hist">보기</a></div>'; }).join(''):'<p class="mut">아직 만든 안내서가 없습니다.</p>')+'</section>';
   }else{
-    var bad=st==='rejected', sent=!!a.doc_reg_at;
+    var bad=st==='rejected', sent=!!both;
     head('home','가입 진행 상황','승인되면 왼쪽 메뉴의 도구를 모두 쓸 수 있습니다.');
     h+='<section class="box"><ol class="steps"><li class="ok">가입·이메일 인증</li><li class="'+(sent&&!bad?'ok':'now')+'">서류 올리기</li><li class="'+(sent&&!bad?'now':'')+'">담당자 확인</li><li>승인</li></ol>'
-      +'<p class="big">'+(bad?'신청을 다시 확인해 주세요.':sent?'신청을 잘 받았습니다. 담당자가 서류를 확인하고 있습니다.':'중개사무소 개설등록증을 올려주시면 확인 후 승인해 드립니다.')+'</p>'+(bad&&a.reject_memo?'<p class="why">'+esc(a.reject_memo)+'</p>':'')+'</section>'+docs+office;
+      +'<p class="big">'+(bad?'신청을 다시 확인해 주세요.':sent?'신청을 잘 받았습니다. 담당자가 서류를 확인하고 있습니다.':'개설등록증과 사업자등록증을 올려주시면 확인 후 승인해 드립니다.')+'</p>'+(bad&&a.reject_memo?'<p class="why">'+esc(a.reject_memo)+'</p>':'')+'</section>'+docs+office;
   }
   body_.innerHTML=h+'</div><input type="file" id="f-one" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>';
 }
 function pick(kind){
   var f=el('f-one'); f.value=''; f.onchange=async function(){
     if(!f.files[0]) return; show('ok','올리는 중…');
-    try{ await upload(kind,await prepare(f.files[0])); await rpc('sync_broker_docs',{});
+    try{ await upload(kind,await prepare(f.files[0]),app.status!=='approved'); await rpc('sync_broker_docs',{});
       if(app.status==='rejected') await rpc('save_my_application',{p:app});   // 거절됐던 신청은 서류를 다시 올리면 다시 확인 대기로
       await load(); show('ok','서류를 올렸습니다.'); }catch(e){ show('err',friendly(e)); }
   }; f.click();
 }
+// 약관·처리방침이 바뀌었을 때: 동의해야 쓸 수 있다. 한 번 동의하면 다음 판이 나올 때까지 다시 묻지 않는다
+function reAgree(){
+  head('','약관과 개인정보처리방침이 바뀌었습니다','확인하고 동의하시면 바로 이어서 쓸 수 있습니다.');
+  body_.innerHTML='<div class="ptw"><div class="msg" id="msg" role="status" aria-live="polite" style="margin:0 0 12px"></div><section class="box"><h3>바뀐 내용 <span class="mut" style="font-weight:400">'+AGREE_VERSION.replace(/-/g,'. ')+' 시행</span></h3><table class="tb f q"><tbody>'
+    +AGREE_CHANGES.map(function(x){ return '<tr><th scope="row">'+x[0]+'</th><td>'+x[1]+'</td></tr>'; }).join('')+'</tbody></table>'
+    +'<p class="mut" style="margin-top:12px">전문: <a href="'+HOME+'/privacy" target="_blank" rel="noopener" style="color:var(--g2)">개인정보처리방침</a> · <a href="'+HOME+'/terms" target="_blank" rel="noopener" style="color:var(--g2)">이용약관</a></p>'
+    +'<form onsubmit="agreeNow(event)"><div class="agree"><div class="row"><input type="checkbox" id="ra1" required><label for="ra1"><b>[필수]</b> 바뀐 이용약관과 개인정보 수집·이용에 동의합니다.</label></div><div class="row"><input type="checkbox" id="ra2" required><label for="ra2"><b>[필수]</b> 승인되면 사무소명·주소·위치와 사무실 전화번호(없으면 휴대폰 번호)가 지도에 공개되는 것에 동의합니다.</label></div></div>'
+    +'<div class="qb"><button type="button" class="btn sub" onclick="logout()">나중에 (로그아웃)</button><button type="submit" class="btn" id="rab">동의하고 계속</button></div></form>'
+    +'<p style="text-align:center"><button type="button" class="quit" onclick="askQuit()">동의하지 않고 탈퇴하기</button></p></section></div>';
+}
+async function agreeNow(ev){
+  ev.preventDefault(); var b=el('rab'); b.disabled=true;
+  try{ await rpc('agree_latest',{p_version:AGREE_VERSION}); note('say','동의해 주셔서 감사합니다.'); await load(); }catch(e){ show('err',friendly(e)); b.disabled=false; }
+}
+// 탈퇴: 신청하면 지도에서 바로 내려가고, 7일 동안은 로그인해서 취소할 수 있다
+function askQuit(){
+  head('info','회원 탈퇴','신청하기 전에 확인해 주세요.');
+  body_.innerHTML='<div class="ptw"><div class="msg" id="msg" role="status" aria-live="polite" style="margin:0 0 12px"></div><section class="box"><h3>탈퇴하면 이렇게 됩니다</h3><table class="tb f q"><tbody>'
+    +'<tr><th scope="row">바로</th><td>아구구 지도에서 사무소가 내려가고, 전단지·안내서 도구를 쓸 수 없습니다.</td></tr>'
+    +'<tr><th scope="row">7일 동안</th><td>로그인해서 탈퇴를 취소할 수 있습니다. 취소하면 원래대로 돌아옵니다. 이 기간에 회원 정보와 서류는 취소할 때를 위해서만 보관합니다.</td></tr>'
+    +'<tr><th scope="row">7일 뒤</th><td>회원 정보와 서류를 모두 지웁니다. 지운 뒤에는 되돌릴 수 없습니다. 유료 서비스를 이용했다면 계약·결제 기록은 법에 따라 5년 동안 따로 보관합니다.</td></tr></tbody></table>'
+    +'<div class="qb"><button type="button" class="btn sub" onclick="mustAgree(app)?reAgree():draw()">그만두기</button><button type="button" class="btn red" onclick="reqQuit()">탈퇴 신청</button></div><p style="text-align:center"><button type="button" class="quit" onclick="quit()">7일 기다리지 않고 지금 바로 지우기</button></p></section></div>';
+  window.scrollTo(0,0);
+}
+async function reqQuit(){ try{ await rpc('request_withdrawal',{}); location.hash=''; note('say','탈퇴 신청을 받았습니다.'); await load(); }catch(e){ show('err',friendly(e)); } }
+async function undoQuit(){ try{ await rpc('cancel_withdrawal',{}); note('say','탈퇴를 취소했습니다. 원래대로 돌아왔습니다.'); await load(); }catch(e){ show('err',friendly(e)); } }
+function leaving(a){
+  var t=new Date(a.withdraw_at), left=Math.ceil((t-Date.now())/86400000), over=t<=Date.now(), when=t.toLocaleString('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+  head('home','탈퇴 신청 중',over?'':'취소할 수 있는 기간입니다.');
+  body_.innerHTML='<div class="ptw"><div class="msg" id="msg" role="status" aria-live="polite" style="margin:0 0 12px"></div><section class="box need"><p class="big" style="margin-top:0">'+(over?'7일이 지나 회원 정보를 지우고 있습니다.':'<b>'+left+'일</b> 남았습니다. '+when+'까지 취소할 수 있고, 그 뒤 모두 지워집니다.')+'</p><p class="mut" style="margin-top:6px">사무소는 지금 지도에서 내려가 있습니다.</p>'
+    +(over?'':'<div class="qb"><button type="button" class="btn" onclick="undoQuit()">탈퇴 취소하기</button></div><p style="text-align:center"><button type="button" class="quit" onclick="quit()">기다리지 않고 지금 바로 지우기</button></p>')+'</section></div>';
+}
 async function quit(){
-  if(!confirm('탈퇴하면 신청 내용과 서류가 모두 지워지고 지도에서도 내려갑니다. 되돌릴 수 없습니다. 탈퇴할까요?')) return;
+  if(!confirm('지금 바로 회원 정보와 서류를 모두 지웁니다. 되돌릴 수 없습니다. 지울까요?')) return;
   show('ok','처리 중…');
   try{
     await call('/storage/v1/object/broker-docs',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[ses.uid+'/reg',ses.uid+'/biz']})});

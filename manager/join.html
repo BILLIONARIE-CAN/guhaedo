@@ -14,18 +14,19 @@
   .f button{flex:1;padding:9px 4px;margin-left:-1px;border:1px solid #6b7280;background:#fff;border-radius:8px;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer;font-family:inherit}
   .f button.on{background:#1f2937;color:#fff}
   .it{display:block;width:100%;text-align:left;border:1px solid #9ca3af;background:#fff;border-radius:10px;padding:11px 12px;margin-bottom:-1px;cursor:pointer;font-family:inherit;font-size:14px;color:#1a1a1a}
-  .it.on{border-left:5px solid #15803d;background:#f1f3f6}
+  .it.on{border-left:5px solid #1652DC;background:#f1f3f6}
   .it small,.mut{color:#5b6470;font-size:12.5px}
   h2{font-size:17px;margin:-16px -16px 0;padding:11px 16px;background:#1f2937;color:#fff}h3{font-size:14px;margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid #1f2937}
   .kv{display:grid;grid-template-columns:110px 1fr;font-size:14px;border-top:1px solid #9ca3af;margin-top:16px}.kv>*{padding:7px 10px;border-bottom:1px solid #d1d5db;font-weight:400}.kv span{color:#374151;background:#f1f3f6;border-right:1px solid #d1d5db}.kv b{word-break:break-all;font-weight:600}
   .b{padding:10px 14px;border-radius:8px;border:1px solid #6b7280;background:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:#1f2937}
-  .b.g{background:#15803d;border-color:#15803d;color:#fff}.b.r{border-color:#dc2626;color:#b91c1c}
+  .b.g{background:#1652DC;border-color:#1652DC;color:#fff}.b.r{border-color:#dc2626;color:#b91c1c}
   .b:disabled{opacity:.5;cursor:default}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .docs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.doc{border:1px solid #9ca3af;border-radius:10px;padding:10px;min-height:90px}
   .doc img{width:100%;max-height:340px;object-fit:contain;background:#f8fafc;border-radius:6px;cursor:zoom-in;display:block;margin-top:6px}
   #map{width:100%;height:340px;border:1px solid #6b7280;background:#eef1f4}
   input[type=text],textarea{width:100%;padding:10px;border:1px solid #6b7280;border-radius:8px;font-size:14px;font-family:inherit}
   .warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:9px 12px;font-size:13px;margin:10px 0}
+  .mg{border:1px solid #9ca3af;margin-bottom:8px;padding:10px 14px}.mg summary{cursor:pointer;font-weight:700}.mg ol{margin:10px 0 10px 18px}.mg li{margin-bottom:4px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}.g2 label{font-size:12.5px;color:#374151}
   #say{position:sticky;bottom:10px;margin-top:14px;padding:10px 14px;border-radius:8px;font-weight:700;display:none}
   @media(max-width:800px){#app{grid-template-columns:1fr!important}.docs{grid-template-columns:1fr}}
 </style>
@@ -37,7 +38,7 @@
   <div class="card">
     <div class="f" id="fil"><button data-s="pending" class="on">대기</button><button data-s="approved">승인</button><button data-s="rejected">거절</button></div>
     <div id="list"></div>
-    <div class="mut" style="margin-top:12px">가입 주소: <a href="https://partner.a99.co.kr/" target="_blank" style="color:#15803d">partner.a99.co.kr</a></div>
+    <div class="mut" style="margin-top:12px">가입 주소: <a href="https://partner.a99.co.kr/" target="_blank" style="color:#1652DC">partner.a99.co.kr</a></div>
   </div>
   <div class="card" id="view"><div class="mut">왼쪽에서 신청한 중개사를 고르세요.</div></div>
 </div>
@@ -58,7 +59,7 @@ async function reload(pick){
     var g=await Promise.all([api('/rest/v1/broker_accounts?select=*,brokers(lat,lng,active)&order=created_at.desc'),api('/rest/v1/offices?select=reg_no&is_primary=is.true')]);
     rows=g[0]; op=(g[1][0]&&g[1][0].reg_no)||'';
   }catch(e){ ge('list').textContent=e.message; return; }
-  try{ if(window.parent!==window) window.parent.postMessage({agugu:'join',n:rows.filter(function(r){return r.status==='pending'&&r.doc_reg_at;}).length},location.origin); }catch(e){}
+  try{ if(window.parent!==window) window.parent.postMessage({agugu:'join',n:rows.filter(function(r){return r.status==='pending'&&r.doc_reg_at&&r.doc_biz_at;}).length},location.origin); }catch(e){}
   if(pick){ var r=rows.find(function(x){return x.user_id===pick;}); if(r) fil=r.status; }
   draw(); if(pick) open_(pick);
 }
@@ -66,7 +67,7 @@ function draw(){
   var N={pending:'대기',approved:'승인',rejected:'거절'};
   document.querySelectorAll('#fil button').forEach(function(b){ b.classList.toggle('on',b.dataset.s===fil); b.textContent=N[b.dataset.s]+' '+rows.filter(function(r){return r.status===b.dataset.s;}).length; });
   var l=rows.filter(function(r){return r.status===fil;});
-  ge('list').innerHTML=l.length?l.map(function(r){ return '<button class="it'+(cur&&cur.user_id===r.user_id?' on':'')+'" data-u="'+r.user_id+'"><b>'+esc(r.office_name||'(이름 없음)')+'</b>'+(op&&op===r.reg_no?' ⭐':'')+'<br><small>'+esc(r.name)+' · '+new Date(r.created_at).toLocaleDateString('ko-KR')+(r.doc_reg_at?'':' · 서류 기다리는 중')+'</small></button>'; }).join(''):'<div class="mut" style="padding:14px 0">없습니다.</div>';
+  ge('list').innerHTML=l.length?l.map(function(r){ return '<button class="it'+(cur&&cur.user_id===r.user_id?' on':'')+'" data-u="'+r.user_id+'"><b>'+esc(r.office_name||'(이름 없음)')+'</b>'+(op&&op===r.reg_no?' ⭐':'')+'<br><small>'+esc(r.name)+' · '+new Date(r.created_at).toLocaleDateString('ko-KR')+(r.withdraw_at?' · 탈퇴 신청 중':r.doc_reg_at&&r.doc_biz_at?'':' · 서류 덜 올림')+'</small></button>'; }).join(''):'<div class="mut" style="padding:14px 0">없습니다.</div>';
   document.querySelectorAll('.it').forEach(function(b){ b.onclick=function(){ open_(b.dataset.u); }; });
 }
 function open_(u){
@@ -74,11 +75,14 @@ function open_(u){
   urls.forEach(function(x){URL.revokeObjectURL(x);}); urls=[];
   var b=r.brokers||null, ap=r.status==='approved', la=ap&&b?b.lat:r.lat, ln=ap&&b?b.lng:r.lng; pos=la&&ln?{lat:la,lng:ln}:null; map=pin=null;
   ge('view').innerHTML='<h2>'+esc(r.office_name)+'</h2>'
+    +(r.withdraw_at?'<div class="warn" style="margin-top:28px">탈퇴 신청 중입니다. '+new Date(r.withdraw_at).toLocaleString('ko-KR')+'까지 본인이 취소할 수 있고, 그 뒤 모두 지워집니다.</div>':'')
     +(r.status==='rejected'?'<div class="warn">거절 사유: '+esc(r.reject_memo)+'</div>':'')
     +(rows.some(function(x){return x.user_id!==r.user_id&&r.reg_no&&x.reg_no===r.reg_no;})?'<div class="warn" style="margin-top:28px">같은 등록번호로 가입한 계정이 또 있습니다.</div>':'')
     +'<div class="kv"><span>아이디</span><b>'+(esc(r.login_id)||'-')+'</b><span>대표</span><b>'+esc(r.name)+'</b><span>휴대폰</span><b>'+(esc(r.mobile||r.phone)||'-')+'</b><span>사무실 전화</span><b>'+(esc(r.office_tel)||'-')+'</b><span>등록번호</span><b>'+esc(r.reg_no)+'</b><span>사업자번호</span><b>'+(esc(r.biz_no)||'-')+'</b><span>주소</span><b>'+esc(r.addr+' '+r.addr_detail)+'</b><span>이메일</span><b>'+esc(r.email)+'</b></div>'
     +'<div class="row" style="margin-top:10px"><a class="b" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.vworld.kr/dtld/broker/dtld_list_s001.do">국가 중개업 조회에서 등록번호 확인 ↗</a></div>'
     +'<h3>서류</h3><div class="docs"><div class="doc" id="d-reg"><b>중개사무소 개설등록증</b></div><div class="doc" id="d-biz"><b>사업자등록증</b></div></div>'
+    +'<h3>회원 관리</h3><details class="mg"><summary>회원 정보 고치기</summary><div class="g2">'+[['name','대표'],['office_name','사무소명'],['mobile','휴대폰'],['office_tel','사무실 전화'],['reg_no','등록번호'],['biz_no','사업자번호'],['addr','주소'],['addr_detail','상세 주소']].map(function(x){ return '<label>'+x[1]+'<input type="text" id="e-'+x[0]+'" value="'+esc(r[x[0]])+'"></label>'; }).join('')+'</div><div class="mut">저장하면 지도에 보이는 정보도 바뀝니다. 주소를 바꿨으면 아래 지도 위치도 옮겨주세요.</div><button class="b g" id="bed" style="margin-top:8px">저장</button></details>'
+    +'<details class="mg"><summary>계정 찾아주기 (이메일도 비밀번호도 못 쓸 때)</summary><ol><li><b>가입할 때 적은 번호</b>('+esc(r.mobile||r.phone)+(r.office_tel?', '+esc(r.office_tel):'')+')나 개설등록증의 사무소로 <b>직접 전화</b>해서 본인인지 확인합니다. 문의에 적힌 번호만 믿지 마세요.</li><li>확인되면 새 이메일을 적고 누릅니다. 새 이메일로 비밀번호 다시 정하는 메일이 바로 갑니다.</li></ol><div class="row"><input type="text" id="nem" style="flex:1;min-width:200px" aria-label="새 이메일" placeholder="새 이메일"><button class="b g" id="bem">이메일 바꾸고 메일 보내기</button></div></details>'
     +'<h3>지도 위치</h3><div class="mut" id="posmsg">지도를 누르거나 핀을 끌어서 옮기세요.</div>'
     +'<div class="row" style="margin:6px 0"><input type="text" id="q" style="flex:1;min-width:180px" value="'+esc(r.addr)+'" aria-label="주소로 위치 찾기"><button class="b" id="bq">주소로 찾기</button></div><div id="map"></div>'
     +'<label class="row" style="margin-top:12px"><input type="checkbox" id="showit" '+(!ap||(b&&b.active)?'checked':'')+'> 아구구 지도에 보이기</label>'
@@ -86,8 +90,14 @@ function open_(u){
     +(r.status==='rejected'?'':'<button class="b r" id="bno">'+(ap?'승인 취소':'거절')+'</button>')
     +'</div><div id="say" role="status"></div>'
     // 사이트 주인 사무소 한 곳만 쓰는 기능이라 승인 버튼과 떼어 놓는다 (2026-12-26 사장님이 승인과 헷갈려 하심)
-    +(ap?'<div class="mut" style="margin-top:26px;padding-top:12px;border-top:1px solid #d1d5db">'+(op&&op===r.reg_no?'⭐ 사이트 주인(내 사무소)으로 표시 중입니다. ':'이 사무소가 아구구 주인(내 사무소)인가요? 다른 중개사라면 누르지 마세요. ')+'<button type="button" id="bop" style="border:0;background:none;padding:4px;color:#15803d;text-decoration:underline;cursor:pointer;font:inherit">'+(op&&op===r.reg_no?'표시 내리기':'내 사무소입니다')+'</button></div>':'');
-  ge('bok').onclick=function(){ act(this,function(){ return rpc('manager_approve_broker',{p_user:r.user_id,p_lat:pos&&pos.lat,p_lng:pos&&pos.lng,p_show:ge('showit').checked}); },ap?'저장했습니다.':'승인했습니다.',!ap&&!r.doc_reg_at?'개설등록증이 아직 없습니다. 그래도 승인할까요?':''); };
+    +(ap?'<div class="mut" style="margin-top:26px;padding-top:12px;border-top:1px solid #d1d5db">'+(op&&op===r.reg_no?'⭐ 사이트 주인(내 사무소)으로 표시 중입니다. ':'이 사무소가 아구구 주인(내 사무소)인가요? 다른 중개사라면 누르지 마세요. ')+'<button type="button" id="bop" style="border:0;background:none;padding:4px;color:#1652DC;text-decoration:underline;cursor:pointer;font:inherit">'+(op&&op===r.reg_no?'표시 내리기':'내 사무소입니다')+'</button></div>':'');
+  ge('bok').onclick=function(){ act(this,function(){ return rpc('manager_approve_broker',{p_user:r.user_id,p_lat:pos&&pos.lat,p_lng:pos&&pos.lng,p_show:ge('showit').checked}); },ap?'저장했습니다.':'승인했습니다.',!ap&&!(r.doc_reg_at&&r.doc_biz_at)?[r.doc_reg_at?'':'개설등록증',r.doc_biz_at?'':'사업자등록증'].filter(Boolean).join(', ')+'이 아직 없습니다. 그래도 승인할까요?':''); };
+  ge('bed').onclick=function(){ var p={}; ['name','office_name','mobile','office_tel','reg_no','biz_no','addr','addr_detail'].forEach(function(k){ p[k]=ge('e-'+k).value.trim(); }); act(this,function(){ return rpc('manager_edit_broker',{p_user:r.user_id,p:p}); },'회원 정보를 고쳤습니다.'); };
+  ge('bem').onclick=function(){ var em=ge('nem').value.trim(); act(this,async function(){
+      em=await rpc('manager_change_email',{p_user:r.user_id,p_email:em});
+      var q=await fetch(U+'/auth/v1/recover?redirect_to='+encodeURIComponent('https://partner.a99.co.kr/'),{method:'POST',headers:{apikey:H.apikey,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+      if(!q.ok) throw new Error('이메일은 바꿨지만 메일을 못 보냈습니다. 중개사에게 파트너스에서 비밀번호 찾기를 새 이메일로 하라고 알려주세요.');
+    },'새 이메일로 바꾸고 메일을 보냈습니다.','전화로 본인인지 확인하셨나요? '+em+' 로 바꾸면 옛 이메일과 옛 비밀번호로는 못 들어옵니다.'); };
   if(ge('bno')) ge('bno').onclick=function(){ var m=prompt('중개사에게 보일 사유를 적어주세요.',''); if(m===null) return; if(!m.trim()){ say(false,'사유를 적어주세요.'); return; } act(this,function(){ return rpc('manager_reject_broker',{p_user:r.user_id,p_memo:m}); },'처리했습니다.'); };
   if(ge('bop')) ge('bop').onclick=function(){ var on=!(op&&op===r.reg_no); act(this,function(){ return rpc('manager_set_operator',{p_user:r.user_id,p_on:on}); },on?'소개·문의 페이지에 표시됩니다.':'내렸습니다.',on?'손님이 보는 소개·문의 페이지에 아구구 운영자로 표시됩니다. (상호·대표·전화·주소·등록번호·사업자번호) 내 사무소가 맞나요?':''); };
   ge('bq').onclick=function(){ find(ge('q').value.trim(),true); }; ge('q').onkeydown=function(e){ if(e.key==='Enter') ge('bq').click(); };

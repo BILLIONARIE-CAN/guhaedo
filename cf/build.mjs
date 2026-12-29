@@ -27,11 +27,16 @@ fs.mkdirSync(path.join(DIST, '_d', 'apt'), { recursive: true }); fs.mkdirSync(GE
 const ROOT_FILES = /^(index|brief|privacy|terms)\.html$|^(favicon|og-).*\.(png|ico|svg)$|^robots.*\.txt$|^ads\.txt$|^[0-9a-f]{32}\.txt$|^(google|naver).*\.html$|sitemap.*\.xml$|^coords\.json$|^aptfix_regions\.json$/;
 for (const f of fs.readdirSync(ROOT)) if (ROOT_FILES.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(DIST, f));
 const PUBLIC_EXT = /\.(html|json|png|jpe?g|webp|gif|svg|ico|xml|txt|css|js)$/i;
-for (const d of ['banners', 'split_output', 'apt', 'manager', 'partner']) {
+for (const d of ['banners', 'icons', 'split_output', 'apt', 'manager', 'partner']) {
   if (!fs.existsSync(path.join(ROOT, d))) continue;
   fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
 }
 
+// 개인정보처리방침 시행일과 파트너스 동의 판 번호가 다르면 멈춘다 (방침만 고치고 다시 동의받는 걸 빠뜨리지 않게)
+{
+  const v = (read('partner/pt.js').match(/AGREE_VERSION='(\d{4})-(\d{2})-(\d{2})'/) || []).slice(1).map(Number), d = (read('privacy.html').match(/시행일: (\d{4})년 (\d{1,2})월 (\d{1,2})일/) || []).slice(1).map(Number);
+  if (v.length !== 3 || v.join() !== d.join()) throw new Error(`[동의 확인] privacy.html 시행일(${d.join('-')})과 partner/pt.js AGREE_VERSION(${v.join('-')})이 다릅니다`);
+}
 // ── 1-b) 파트너스 도구 화면(/partner/tools): index.html 의 중개사 도구 부분을 그대로 쓰고, 광고·통계·검색용 표시는 뺀다 ──
 //     (파트너스에는 로그인 정보가 있어서 바깥 광고 코드가 같이 돌면 안 된다)
 {
@@ -152,6 +157,8 @@ fs.writeFileSync(path.join(DIST, 'apt-sitemap.xml'), (await render({ sitemap: 'a
 // ── 헤더 ─────────────────────────────────────────────────────
 fs.writeFileSync(path.join(DIST, '_headers'), `/split_output/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  Cache-Control: public, max-age=604800
 /region*
   Cache-Control: public, max-age=3600
 /_d/*

@@ -75,10 +75,10 @@ function nearbyLinks(a) {
   const sido2 = String(a.sigunguCode || '').slice(0, 2);
   const sidoNm = (typeof SIDO2 !== 'undefined' && SIDO2[sido2]) ? SIDO2[sido2] : '';
   const rankLink = sidoNm
-    ? ' · <a href="/rank/py/' + sido2 + '" style="font-size:13px;color:#15803d;font-weight:600">' + esc(sidoNm) + ' 평당가 순위</a>'
-    : ' · <a href="/rank" style="font-size:13px;color:#15803d;font-weight:600">아파트 랭킹</a>';
-  const hubLink = '<div style="margin-top:10px"><a href="/region/' + encodeURIComponent(k) + '" style="font-size:13px;color:#15803d;font-weight:600">→ ' + esc(a.sigungu || a.sido || '') + ' 아파트 단지 전체 보기</a>' + rankLink + '</div>';
-  return '<section class="nearby"><h2>🏢 ' + label + '</h2><ul class="nearby-list">' + items + '</ul>' + hubLink + '</section>';
+    ? ' · <a href="/rank/py/' + sido2 + '" style="font-size:13px;color:#1652DC;font-weight:600">' + esc(sidoNm) + ' 평당가 순위</a>'
+    : ' · <a href="/rank" style="font-size:13px;color:#1652DC;font-weight:600">아파트 랭킹</a>';
+  const hubLink = '<div style="margin-top:10px"><a href="/region/' + encodeURIComponent(k) + '" style="font-size:13px;color:#1652DC;font-weight:600">→ ' + esc(a.sigungu || a.sido || '') + ' 아파트 단지 전체 보기</a>' + rankLink + '</div>';
+  return '<section class="nearby"><h2>' + label + '</h2><ul class="nearby-list">' + items + '</ul>' + hubLink + '</section>';
 }
 
 // 평형대별 관리비 추정 섹션
@@ -110,7 +110,7 @@ function feeSection(avgFee, useArea, units, areaBreak) {
   if (!rows) return '';
   const sqmStr = Math.round(sqmPrice).toLocaleString();
   return '<section>'
-    + '<h2>💰 관리비 추정 <small style="font-size:11px;font-weight:400;color:#999">(K-apt 기준, ㎡당 ' + sqmStr + '원)</small></h2>'
+    + '<h2 class="hy">관리비 추정 <small style="font-size:11px;font-weight:400;color:#999">(K-apt 기준, ㎡당 ' + sqmStr + '원)</small></h2>'
     + '<div class="fee-box">' + rows + '</div>'
     + '<p style="font-size:11px;color:#aaa;margin-top:6px">* 단지 평균 기준 추정치. 사용량·타입에 따라 실제와 다를 수 있어요.</p>'
     + '</section>';
@@ -150,7 +150,7 @@ function faqSection(a, tel, fax, m) {
   qa.push([nm + ' 관리비는 얼마인가요?', nm + '의 세대당 월 공용관리비는 이 페이지의 관리비 항목에서 확인할 수 있습니다. (K-apt 공개자료 기준)']);
   if (a.addr) qa.push([nm + '의 주소는 어디인가요?', nm + '의 도로명주소는 ' + esc(a.addr) + '입니다.']);
   const strip = s => s.replace(/<[^>]+>/g, '');
-  const html = '<section class="faq"><h2>❓ ' + nm + ' 자주 묻는 질문</h2>'
+  const html = '<section class="faq"><h2>' + nm + ' 자주 묻는 질문</h2>'
     + qa.map(x => '<details class="faq-item"><summary>' + x[0] + '</summary><div class="faq-a">' + x[1] + '</div></details>').join('')
     + '</section>';
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(x => ({ '@type': 'Question', name: strip(x[0]), acceptedAnswer: { '@type': 'Answer', text: strip(x[1]) } })) };
@@ -178,23 +178,24 @@ function saleSection(m, a){
   if(!m||!m.price_m){
     const st = String((a && a.sale) || '').trim();
     if(st === '임대')
-      return '<section class="nodeal"><h2>💹 실거래가·시세</h2>'
+      return '<section class="nodeal"><h2>실거래가·시세</h2>'
         + '<p>임대단지입니다. 분양 세대가 없어 매매 실거래가가 집계되지 않습니다.</p></section>';
     if(st === '혼합')
-      return '<section class="nodeal"><h2>💹 실거래가·시세</h2>'
+      return '<section class="nodeal"><h2>실거래가·시세</h2>'
         + '<p>분양·임대가 섞인 단지입니다. 최근 18개월 매매 실거래가 없어 시세를 표시하지 않습니다.</p></section>';
-    return '<section class="nodeal"><h2>💹 실거래가·시세</h2>'
+    return '<section class="nodeal"><h2>실거래가·시세</h2>'
       + '<p>최근 18개월 국토교통부 공개 실거래가 없습니다.</p></section>';
   }
   const py=m.rep_area_m2?Math.round(m.rep_area_m2/0.75/3.3058*10)/10:0;
   const repArea=m.rep_area_m2?(Math.round(m.rep_area_m2)+'㎡'+(py?' ('+py+'평형)':'')):'';
-  const rows=[['대표 매매가', wonMan(m.price_m)]];
-  if(m.py_m) rows.push(['평당가', Number(m.py_m).toLocaleString()+'만원']);
-  if(m.jeonse_m) rows.push(['대표 전세가', wonMan(m.jeonse_m)]);
-  if(m.j_rate) rows.push(['전세가율', m.j_rate+'%']);
+  const pct=Math.max(0,Math.min(100,Number(m.j_rate)||0));
+  const top='<div class="pr"><div class="pb s"><span>대표 매매가</span><b>'+wonMan(m.price_m)+'</b>'+(m.py_m?'<small>평당 '+Number(m.py_m).toLocaleString()+'만원</small>':'')+'</div>'
+    +(m.jeonse_m?'<div class="pb j"><span>대표 전세가</span><b>'+wonMan(m.jeonse_m)+'</b>'+(m.j_rate?'<small>매매가의 '+esc(m.j_rate)+'%</small>':'')+'</div>':'')+'</div>'
+    +(pct?'<div class="jr" role="img" aria-label="전세가율 '+esc(m.j_rate)+'%"><i style="width:'+pct+'%"></i></div><div class="jl"><span>전세가율 '+esc(m.j_rate)+'%</span><span>매매가 100%</span></div>':'');
+  const rows=[];
   if(m.gap_m!=null&&Number(m.gap_m)!==0) rows.push([Number(m.gap_m)<0?'매매·전세 갭 (역전세)':'매매·전세 갭', wonMan(m.gap_m)]);
   if(m.deal_cnt) rows.push(['최근 18개월 매매', m.deal_cnt+'건']);
-  return '<section><h2>💹 실거래가·시세'+(repArea?' <small style="font-size:11px;font-weight:400;color:#16a34a">대표 '+repArea+' · 최근 18개월</small>':'')+'</h2>'
+  return '<section><h2>실거래가·시세'+(repArea?' <small style="font-size:11px;font-weight:400;color:#1652DC">대표 '+repArea+' · 최근 18개월</small>':'')+'</h2>' + top
     + rows.map(r=>'<div class="info-row"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>').join('')
     + '<div class="mgmt-note" style="margin-top:8px">※ 대표평형 최근 실거래 기준. 국토교통부 공개 실거래가 자료 기반이며 실제와 차이가 있을 수 있습니다.</div>'
     + '</section>';
@@ -213,8 +214,8 @@ function page(a, m) {
     + '를 아구구에서 확인하세요.';
   const url = BASE + '/apt/' + a.code;
   const telBlock = tel
-    ? '<a class="tel" href="tel:' + tel.replace(/-/g, '') + '">📞 ' + tel + '</a><div class="tel-sub">관리사무소</div>'
-      + (fax ? '<div class="fax">📠 ' + fax + '<span class="fax-lab"> 팩스</span></div>' : '')
+    ? '<a class="tel" href="tel:' + tel.replace(/-/g, '') + '"><span class="tel-lab">관리사무소</span>' + tel + '</a>'
+      + (fax ? '<div class="fax"><span class="fax-lab">팩스</span>' + fax + '</div>' : '')
     : '';
   const facts = [
     ['세대수', a.units ? a.units + '세대' : '-'],
@@ -253,37 +254,39 @@ function page(a, m) {
 + '*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,\'Malgun Gothic\',sans-serif;background:#f5f7fa;color:#1a1a1a;line-height:1.5}'
 + '.wrap{max-width:640px;margin:0 auto;background:#fff;min-height:100vh}'
 + 'header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee}'
-+ '.logo{font-weight:800;font-size:18px;color:#16a34a}.logo span{color:#1a1a1a}'
++ '.logo{display:inline-flex;align-items:center;font-weight:800;font-size:18px;color:#1a1a1a}.logo span{color:#1652DC}'
 + '.bc{font-size:12px;color:#888;padding:10px 16px 0}.hero{padding:6px 16px 16px}'
-+ '.badge{display:inline-block;background:#f0fdf4;color:#16a34a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-bottom:8px}'
++ '.badge{display:inline-block;background:#F1F5FE;color:#1652DC;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-bottom:8px}'
 + 'h1{font-size:22px;font-weight:800}.addr{color:#666;font-size:13px;margin-top:4px}'
-+ '.telbox{margin:14px 0;padding:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;text-align:center}'
-+ '.tel{display:inline-block;font-size:24px;font-weight:800;color:#15803d;text-decoration:none}'
-+ '.tel-sub{font-size:14px;font-weight:700;color:#16a34a;margin-top:2px}.tel-none{color:#999;font-size:14px}'
-+ '.fax{margin-top:8px;padding-top:8px;border-top:1px dashed #bbf7d0;font-size:15px;font-weight:700;color:#15803d}.fax-lab{font-size:13px;font-weight:700;color:#16a34a}'
++ '.telbox{margin:14px 0;background:#fff;border:2px solid #1652DC;border-radius:12px;overflow:hidden}'
++ '.tel{display:flex;align-items:center;gap:14px;padding:14px 16px;font-size:25px;font-weight:800;color:#1652DC;text-decoration:none;letter-spacing:-.3px}.tel-lab{background:#1652DC;color:#fff;font-size:14px;font-weight:700;padding:7px 12px;border-radius:7px;letter-spacing:0;white-space:nowrap}'
++ '.tel-sub{font-size:14px;font-weight:700;color:#1652DC;margin-top:2px}.tel-none{color:#999;font-size:14px}'
++ '.fax{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#F3F4F6;font-size:16px;font-weight:700;color:#374151}.fax-lab{background:#6B7280;color:#fff;font-size:13px;font-weight:700;padding:5px 12px;border-radius:7px;min-width:88px;text-align:center}'
 + '.mgmt-box{margin:14px 0}.mgmt-load{padding:14px;color:#999;font-size:13px;text-align:center;background:#fafafa;border-radius:12px}'
-+ '.mgmt{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:16px}.mgmt h2{font-size:16px;margin:0 0 10px}.mgmt h2 small{font-size:11px;font-weight:400;color:#16a34a;margin-left:4px}'
-+ '.mgmt-avg{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:#fff;border-radius:10px}.mgmt-avg span{font-size:13px;color:#444}.mgmt-avg b{font-size:22px;font-weight:800;color:#15803d}'
-+ '.mgmt-det{margin-top:8px}.mgmt-det summary{cursor:pointer;font-size:13px;color:#15803d;font-weight:600;padding:6px 2px;list-style:revert}.mgmt-list{margin-top:4px;background:#fff;border-radius:10px;overflow:hidden}'
-+ '.mgmt-row{display:flex;justify-content:space-between;padding:9px 12px;font-size:13px;border-bottom:1px solid #f0fdf4}.mgmt-row:last-child{border-bottom:none}.mgmt-row span:first-child{color:#555}.mgmt-row span:last-child{font-weight:600;color:#333}'
++ '.mgmt{background:#F1F5FE;border:1px solid #C5D6FB;border-radius:12px;padding:16px}.mgmt h2{border-color:#FFC800;margin:0 0 10px}.mgmt h2 small{font-size:11px;font-weight:400;color:#1652DC;margin-left:4px}'
++ '.mgmt-avg{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:#fff;border-radius:10px}.mgmt-avg span{font-size:13px;color:#444}.mgmt-avg b{font-size:22px;font-weight:800;color:#1652DC}'
++ '.mgmt-det{margin-top:8px}.mgmt-det summary{cursor:pointer;font-size:13px;color:#1652DC;font-weight:600;padding:6px 2px;list-style:revert}.mgmt-list{margin-top:4px;background:#fff;border-radius:10px;overflow:hidden}'
++ '.mgmt-row{display:flex;justify-content:space-between;padding:9px 12px;font-size:13px;border-bottom:1px solid #F1F5FE}.mgmt-row:last-child{border-bottom:none}.mgmt-row span:first-child{color:#555}.mgmt-row span:last-child{font-weight:600;color:#333}'
 + '.mgmt-note{margin-top:8px;font-size:11px;color:#9ca3af;line-height:1.5}'
 + '.intro{font-size:14px;line-height:1.75;color:#374151;margin:14px 0;padding:14px 16px;background:#fff;border:1px solid #eee;border-radius:12px}'
-+ '.nodeal{margin:16px 0;background:#f8f9fa;border:1px solid #eee;border-radius:10px;padding:13px 15px}.nodeal h2{font-size:15px;margin:0 0 6px}.nodeal p{font-size:13px;color:#666;line-height:1.7}'
-+ '.faq{margin:16px 0}.faq h2{font-size:16px;margin:0 0 8px}.faq-item{background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:8px;overflow:hidden}'
++ '.nodeal{margin:16px 0;background:#f8f9fa;border:1px solid #eee;border-radius:10px;padding:13px 15px}.nodeal h2{margin:0 0 8px}.nodeal p{font-size:13px;color:#666;line-height:1.7}'
++ '.faq{margin:0}.faq h2{margin:0 0 12px}.faq-item{background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:8px;overflow:hidden}'
 + '.faq-item summary{cursor:pointer;padding:13px 15px;font-size:14px;font-weight:600;color:#1a1a1a;list-style:revert}.faq-a{padding:0 15px 14px;font-size:13px;line-height:1.7;color:#555}'
-+ '.cta{display:block;width:100%;background:#16a34a;color:#fff;text-align:center;font-weight:700;font-size:16px;padding:15px;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(22,163,74,.3)}'
++ '.cta{display:block;width:100%;background:#1652DC;color:#fff;text-align:center;font-weight:700;font-size:16px;padding:15px;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(22,82,220,.3)}'
 + '.cta small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:2px}'
 + '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#eee;border-top:1px solid #eee;border-bottom:1px solid #eee}'
-+ '.cell{background:#fff;padding:12px 6px;text-align:center}.cell .k{font-size:11px;color:#999}.cell .v{font-size:13px;font-weight:700;margin-top:3px}'
-+ 'section{padding:18px 16px;border-bottom:8px solid #f5f7fa}h2{font-size:15px;font-weight:800;margin-bottom:10px}'
-+ '.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:14px}.info-row .k{color:#888}.info-row .v{font-weight:600;text-align:right}'
++ '.cell{background:#fff;padding:14px 6px;text-align:center}.cell .k{font-size:12.5px;color:#5B6470}.cell .v{font-size:16px;font-weight:800;margin-top:3px;color:#111827;word-break:keep-all}.cell:nth-child(-n+3){background:#F1F5FE}.cell:nth-child(-n+3) .v{color:#1243B8}'
++ 'section{padding:18px 16px;border-bottom:8px solid #f5f7fa}h2{font-size:17px;font-weight:800;margin-bottom:12px;padding-left:11px;border-left:5px solid #1652DC;line-height:1.35}h2.hy{border-color:#FFC800}h2.hd{border-color:#374151}'
++ '.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px}.pb{border-radius:12px;padding:14px 16px}.pb span{display:block;font-size:13px;font-weight:700}.pb b{display:block;font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.35}.pb small{font-size:13px}.pb.s{background:#1652DC;color:#fff}.pb.j{background:#FFF3C4;color:#4A3500}'
++ '.jr{height:12px;border-radius:6px;background:#1652DC;overflow:hidden}.jr i{display:block;height:100%;background:#FFC800;border-right:2px solid #fff;box-sizing:border-box}.jl{display:flex;justify-content:space-between;font-size:12.5px;color:#4B5563;margin:4px 0 8px}'
++ '.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:14px}.info-row .k{color:#5B6470}.info-row .v{font-weight:600;text-align:right}'
 + '.fee-box{border:1px solid #e8f5e9;border-radius:10px;overflow:hidden;margin-bottom:6px}'
-+ '.fee-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f0fdf4;font-size:14px}.fee-row:last-child{border-bottom:none}'
-+ '.fee-py{color:#444}.fee-py small{color:#aaa;font-size:11px}.fee-amt{font-weight:600;color:#15803d}'
++ '.fee-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #F1F5FE;font-size:14px}.fee-row:last-child{border-bottom:none}'
++ '.fee-py{color:#444}.fee-py small{color:#aaa;font-size:11px}.fee-amt{font-weight:600;color:#1652DC}'
 + '.ad{margin:0 16px 14px;border-radius:12px;padding:12px;text-align:center;font-size:11px}'
 + '.adA{background:linear-gradient(90deg,#fff7ed,#ffedd5);border:1.5px dashed #fdba74;color:#c2410c}'
 + 'footer{padding:18px 16px 40px;font-size:11px;color:#aaa;text-align:center}'
-+ '.nearby ul{list-style:none;margin:0;padding:0}.nearby li{border-bottom:1px solid #f5f5f5}.nearby a{display:block;padding:11px 2px;font-size:14px;color:#1a1a1a;text-decoration:none}.nearby a:hover{color:#16a34a}'
++ '.nearby ul{list-style:none;margin:0;padding:0}.nearby li{border-bottom:1px solid #f5f5f5}.nearby a{display:block;padding:11px 2px;font-size:14px;color:#1a1a1a;text-decoration:none}.nearby a:hover{color:#1652DC}'
 + '.top-ad-bar{width:100%;background:#fff;border-bottom:1px solid #eee;text-align:center;padding:5px 0;line-height:0}.top-ad-bar ins{line-height:normal}'
 + '.side-ad{display:none}@media(min-width:1040px){.side-ad{display:block;position:fixed;top:50%;left:calc(50% + 340px);transform:translateY(-50%);z-index:50}}'
 + '.side-ad-l{display:none}@media(min-width:1040px){.side-ad-l{display:block;position:fixed;top:50%;left:calc(50% - 500px);transform:translateY(-50%);z-index:50}}'
@@ -291,16 +294,16 @@ function page(a, m) {
 + '.srow{display:flex;gap:6px}.srow:first-child{margin-bottom:6px}'
 + '.sbar select{flex:1;min-width:0;padding:10px 6px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff}'
 + '.sbar input{flex:1;min-width:0;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px}'
-+ '.sbar button{flex:0 0 auto;padding:10px 16px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}'
++ '.sbar button{flex:0 0 auto;padding:10px 16px;background:#1652DC;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer}'
 + '.sug{position:absolute;top:100%;left:16px;right:16px;background:#fff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:60;max-height:320px;overflow:auto;display:none}'
-+ '.sug.on{display:block}.sug-item{padding:11px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer}.sug-item:hover{background:#f0fdf4}'
++ '.sug.on{display:block}.sug-item{padding:11px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer}.sug-item:hover{background:#F1F5FE}'
 + '.sug-item b{font-size:14px;font-weight:700}.sug-item span{display:block;font-size:11px;color:#999;margin-top:2px}.sug-none{padding:12px 14px;color:#999;font-size:13px}'
-+ '.share-btn{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;border-radius:8px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}'
++ '.share-btn{background:#F1F5FE;color:#0F3FB0;border:1px solid #C5D6FB;border-radius:8px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}'
 + '.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:100}.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}'
 + '</style></head><body>'
 + '<div class="top-ad-bar"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_TOP + '" data-ad-width="320" data-ad-height="100"></ins></div>'
 + '<div class="wrap">'
-+ '<header><a href="/" class="logo" style="text-decoration:none;cursor:pointer">아구<span>구</span></a><button class="share-btn" onclick="shareApt()">공유</button></header>'
++ '<header><a href="/" class="logo" style="text-decoration:none;cursor:pointer"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;margin-right:8px;flex:none"><rect width="48" height="48" rx="11" fill="#1652DC"/><path d="M24 14.5 42 32h-6.2L24 20.6 12.2 32H6z" fill="#FFC800"/></svg>아구<span>구</span></a><button class="share-btn" onclick="shareApt()">공유</button></header>'
 + '<div class="sbar"><div class="srow"><select id="sido-sel">' + sidoOpts + '</select><select id="sgg-sel">' + sggOpts + '</select></div><div class="srow"><input id="apt-q" type="text" placeholder="아파트 이름·초성 검색" autocomplete="off"><button id="apt-go" type="button">검색</button></div><div id="sug" class="sug"></div></div>'
 + '<div class="bc">' + esc(region) + ' › <b style="color:#555">' + esc(a.name) + '</b></div>'
 + '<div class="hero">'
@@ -308,14 +311,14 @@ function page(a, m) {
 + '<h1>' + esc(a.name) + '</h1>'
 + '<div class="addr">' + esc(a.addr || a.jibunAddr || '') + '</div>'
 + (tel ? '<div class="telbox">' + telBlock + '</div>' : '')
-+ '<a class="cta" href="' + MAP + '/?apt=' + a.code + '">🗺️ 아구구 지도에서 실거래가·시세 보기<small>매매·전세 실거래 추이 · 주변 학교·매물 문의</small></a>'
++ '<a class="cta" href="' + MAP + '/?apt=' + a.code + '">아구구 지도에서 실거래가·시세 보기<small>매매·전세 실거래 추이 · 주변 학교·매물 문의</small></a>'
 + '</div>'
 + introText(a, tel)
 + '<div class="grid">' + facts + '</div>'
 + saleSection(m, a)
 + '<div id="mgmt-box" class="mgmt-box" data-code="' + a.code + '" data-units="' + (a.units || 0) + '"></div>'
 + '<div class="ad adA">' + esc(a.emd || a.sigungu || '') + ' 지역 광고 자리 (이사·청소·인테리어)</div>'
-+ '<section><h2>📍 주소 · 기본정보</h2>'
++ '<section><h2 class="hd">주소 · 기본정보</h2>'
 + '<div class="info-row"><span class="k">도로명주소</span><span class="v">' + esc(a.addr || '-') + '</span></div>'
 + '<div class="info-row"><span class="k">단지분류</span><span class="v">' + esc(a.aptType || '아파트') + '</span></div>'
 + '<div class="info-row"><span class="k">현관구조</span><span class="v">' + esc(a.entrance || '-') + '</span></div>'
@@ -325,8 +328,8 @@ function page(a, m) {
 + '<div class="side-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_SIDE + '" data-ad-width="160" data-ad-height="600"></ins></div>'
 + '<div class="side-ad-l"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_SIDE_L + '" data-ad-width="160" data-ad-height="600"></ins></div>'
 + '<div style="text-align:center;padding:14px 16px 4px"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT + '" data-ad-width="300" data-ad-height="250"></ins></div><script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>'
-+ '<div class="hero"><a class="cta" href="' + MAP + '/?apt=' + a.code + '">🗺️ 지도에서 자세히 보기<small>실거래가 · 주변 단지 비교 · 협력 중개사에게 집내놓기</small></a></div>'
-+ '<footer>공공데이터 기반 참고용 정보이며 실제와 차이가 있을 수 있습니다.<br><a href="/privacy" style="color:#16a34a;text-decoration:none">개인정보처리방침</a> · <a href="/terms" style="color:#16a34a;text-decoration:none">이용약관</a><br>아구구 © 2026</footer>'
++ '<div class="hero"><a class="cta" href="' + MAP + '/?apt=' + a.code + '">지도에서 자세히 보기<small>실거래가 · 주변 단지 비교 · 협력 중개사에게 집내놓기</small></a></div>'
++ '<footer>공공데이터 기반 참고용 정보이며 실제와 차이가 있을 수 있습니다.<br><a href="/privacy" style="color:#1652DC;text-decoration:none">개인정보처리방침</a> · <a href="/terms" style="color:#1652DC;text-decoration:none">이용약관</a><br>아구구 © 2026</footer>'
 + '</div>'
 + '<div id="toast" class="toast"></div>'
 + '<script>var SGG=' + SGG_JSON + ';function shareApt(){var d={title:document.title,url:location.href};if(navigator.share){navigator.share(d).catch(function(){});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(location.href).then(function(){showToast("링크가 복사됐어요");},function(){fallbackCopy();});}else{fallbackCopy();}}function fallbackCopy(){var ta=document.createElement("textarea");ta.value=location.href;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");showToast("링크가 복사됐어요");}catch(e){showToast(location.href);}document.body.removeChild(ta);}function showToast(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.className="toast on";setTimeout(function(){t.className="toast";},1800);}(function(){var sido=document.getElementById("sido-sel"),sgg=document.getElementById("sgg-sel"),q=document.getElementById("apt-q"),go=document.getElementById("apt-go"),sug=document.getElementById("sug"),selCode="",t;'
@@ -342,7 +345,7 @@ function page(a, m) {
 + 'q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();goInfo();}});'
 + 'document.addEventListener("click",function(e){if(!e.target.closest(".sbar")){sug.className="sug";}});'
 + '})();</script>'
-+ '<script>(function(){var box=document.getElementById("mgmt-box");if(!box)return;var code=box.getAttribute("data-code"),units=box.getAttribute("data-units")||0;box.innerHTML=`<div class="mgmt-load">관리비 불러오는 중…</div>`;fetch("/api/apt?type=mgmtcost&code="+encodeURIComponent(code)+"&units="+units).then(function(r){return r.json();}).then(function(d){if(!d||d.empty||!d.perHousehold){box.innerHTML="";return;}var won=function(n){return (n||0).toLocaleString("ko-KR");};var ymTxt=d.ym?(d.ym.slice(0,4)+"."+d.ym.slice(4,6)):"";var rows=(d.detail||[]).map(function(x){return `<div class="mgmt-row"><span>${x.label}</span><span>${won(x.amount)}원</span></div>`;}).join("");box.innerHTML=`<section class="mgmt"><h2>💰 관리비 <small>공용관리비 · ${ymTxt} 기준</small></h2><div class="mgmt-avg"><span>세대당 월 공용관리비 (평균)</span><b>${won(d.perHousehold)}원</b></div>`+(rows?`<details class="mgmt-det"><summary>자세히 보기 · 단지 전체 월 ${won(d.total)}원</summary><div class="mgmt-list">${rows}</div></details>`:``)+`<div class="mgmt-note">※ 개별사용료(전기·수도·난방 등)·장기수선충당금은 제외한 공용관리비예요. K-apt 공개자료 기준.</div></section>`;}).catch(function(){box.innerHTML="";});})();</script>'
++ '<script>(function(){var box=document.getElementById("mgmt-box");if(!box)return;var code=box.getAttribute("data-code"),units=box.getAttribute("data-units")||0;box.innerHTML=`<div class="mgmt-load">관리비 불러오는 중…</div>`;fetch("/api/apt?type=mgmtcost&code="+encodeURIComponent(code)+"&units="+units).then(function(r){return r.json();}).then(function(d){if(!d||d.empty||!d.perHousehold){box.innerHTML="";return;}var won=function(n){return (n||0).toLocaleString("ko-KR");};var ymTxt=d.ym?(d.ym.slice(0,4)+"."+d.ym.slice(4,6)):"";var rows=(d.detail||[]).map(function(x){return `<div class="mgmt-row"><span>${x.label}</span><span>${won(x.amount)}원</span></div>`;}).join("");box.innerHTML=`<section class="mgmt"><h2>관리비 <small>공용관리비 · ${ymTxt} 기준</small></h2><div class="mgmt-avg"><span>세대당 월 공용관리비 (평균)</span><b>${won(d.perHousehold)}원</b></div>`+(rows?`<details class="mgmt-det"><summary>자세히 보기 · 단지 전체 월 ${won(d.total)}원</summary><div class="mgmt-list">${rows}</div></details>`:``)+`<div class="mgmt-note">※ 개별사용료(전기·수도·난방 등)·장기수선충당금은 제외한 공용관리비예요. K-apt 공개자료 기준.</div></section>`;}).catch(function(){box.innerHTML="";});})();</script>'
 + '</body></html>';
 }
 
@@ -363,10 +366,10 @@ function hubHtml(title, desc, canonical, body, noAd) {   // noAd: 문의처럼 �
     + (noAd ? '' : '<meta name="google-adsense-account" content="ca-pub-3915435017395988">'
     + '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3915435017395988" crossorigin="anonymous"></script>')
     + '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '">'
-    + '<meta property="og:title" content="' + esc(title) + '"><meta property="og:site_name" content="아구구"><meta property="og:type" content="website">'
+    + '<meta property="og:title" content="' + esc(title) + '"><meta property="og:image" content="https://a99.co.kr/og-agugu.png"><meta property="og:site_name" content="아구구"><meta property="og:type" content="website">'
     + '<link rel="canonical" href="' + canonical + '"><link rel="icon" href="/favicon.ico" sizes="any">'
     + '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif;margin:0;background:#f7f8fa;color:#1a1a1a}'
-    + '.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}a{color:#15803d;text-decoration:none}a:hover{text-decoration:underline}'
+    + '.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}a{color:#1652DC;text-decoration:none}a:hover{text-decoration:underline}'
     + '.bc{font-size:13px;color:#888;margin-bottom:10px}h1{font-size:21px;margin:6px 0 4px;line-height:1.35}.sub{color:#666;font-size:13px;margin-bottom:16px}'
     + 'h2{font-size:15px;margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid #e5e7eb}'
     + '.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:7px 13px;font-size:13px}.chip small{color:#aaa;font-size:11px}'
@@ -376,18 +379,18 @@ function hubHtml(title, desc, canonical, body, noAd) {   // noAd: 문의처럼 �
     // 상단 고정 헤더 — 로고를 누르면 지도(아구구 홈)로 돌아감. 랭킹/지역 페이지에서 길 잃지 않게.
     + '.gnb{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #e9ecef;display:flex;align-items:center;gap:10px;padding:9px 14px}'
     + '.gnb-logo{display:flex;align-items:center;gap:7px;text-decoration:none!important}'
-    + '.gnb-ico{width:26px;height:26px;border-radius:8px;background:#1D9E75;display:flex;align-items:center;justify-content:center}'
-    + '.gnb-ico svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
-    + '.gnb-tx{font-size:16px;font-weight:800;color:#1D9E75;letter-spacing:-.5px}.gnb-tx b{color:#1a1a1a;font-weight:800}'
+    + '.gnb-ico{width:26px;height:26px;border-radius:8px;background:#1652DC;display:flex;align-items:center;justify-content:center}'
+    + '.gnb-ico svg{width:26px;height:26px;fill:#FFC800}'
+    + '.gnb-tx{font-size:16px;font-weight:800;color:#1a1a1a;letter-spacing:-.5px}.gnb-tx b{color:#1652DC;font-weight:800}'
     + '.gnb-nav{margin-left:auto;display:flex;gap:4px}'
     + '.gnb-nav a{font-size:12.5px;font-weight:600;color:#555;padding:6px 10px;border-radius:7px;background:#f4f6f7}'
-    + '.gnb-nav a:hover{background:#1D9E75;color:#fff;text-decoration:none}'
-    + '.gnb-nav a.home{background:#e6f4ef;color:#15803d}'
+    + '.gnb-nav a:hover{background:#1652DC;color:#fff;text-decoration:none}'
+    + '.gnb-nav a.home{background:#E8EFFD;color:#1652DC}'
     + '</style></head><body>'
     + '<div class="gnb"><a class="gnb-logo" href="' + BASE + '/">'
-    + '<span class="gnb-ico"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 4l9 6.5"/><path d="M5.5 9.8V20h13V9.8"/></svg></span>'
+    + '<span class="gnb-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 14.5 42 32h-6.2L24 20.6 12.2 32H6z"/></svg></span>'
     + '<span class="gnb-tx">아구<b>구</b></span></a>'
-    + '<span class="gnb-nav"><a class="home" href="' + BASE + '/">🗺️ 지도로</a>'
+    + '<span class="gnb-nav"><a class="home" href="' + BASE + '/">지도</a>'
     + '<a href="/rank">랭킹</a><a href="/region">지역별</a></span></div>'
     + '<div class="wrap">'
     + (noAd ? '' : '<div class="rg-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_TOP + '" data-ad-width="320" data-ad-height="100"></ins></div>')
@@ -420,8 +423,8 @@ const OF_CSS = '<style>'
   + '.of-tb td{padding:11px 13px;border-bottom:1px solid #eef0f2;color:#1a1a1a}'
   + '.of-tb tr:last-child th,.of-tb tr:last-child td{border-bottom:none}'
   + '.of-intro{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;font-size:14.5px;line-height:1.8;white-space:pre-wrap}'
-  + '.of-cta{display:inline-block;background:#1D9E75;color:#fff!important;padding:12px 20px;border-radius:10px;font-weight:700;font-size:15px;margin:4px 8px 4px 0}'
-  + '.of-cta.sub{background:#fff;color:#15803d!important;border:1px solid #b8e0cf}'
+  + '.of-cta{display:inline-block;background:#1652DC;color:#fff!important;padding:12px 20px;border-radius:10px;font-weight:700;font-size:15px;margin:4px 8px 4px 0}'
+  + '.of-cta.sub{background:#fff;color:#1652DC!important;border:1px solid #b8e0cf}'
   + '.of-cta:hover{text-decoration:none;opacity:.92}'
   + '.of-empty{background:#fffbeb;border:1px dashed #fbbf24;color:#92400e;border-radius:10px;padding:16px;font-size:14px;line-height:1.7}'
   + '@media(max-width:560px){.of-tb th{width:104px;font-size:13px}.of-tb td{font-size:13px}}'
@@ -468,22 +471,22 @@ async function contactPage() {
   const tel = o && o.tel ? String(o.tel).replace(/[^0-9+]/g, '') : '';
   // 카드: [그림, 제목, 설명, 버튼 글자, 주소]. 연락 방법이 실제로 있는 것만 넣는다 (답장 못 하는 약속은 적지 않는다)
   const cards = [
-    ['<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', '단지 정보가 틀려요', '전화번호·세대수·위치가 다르거나 지도에 없는 단지를 알려주세요. 확인하고 고칩니다.', '단지 제보하기', BASE + '/#report', ''],
-    ['<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>', '공인중개사이신가요', '가입하고 승인을 받으면 지도에 사무소가 표시되고, 전단지·안내서 도구를 쓸 수 있습니다.', '파트너스로 가기', 'https://partner.a99.co.kr/', ' rel="nofollow"'],
-  ].map(c => '<a class="ct-card" href="' + c[4] + '"' + c[5] + '><span class="ct-ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + c[0] + '</svg></span>'
+    ['pin', '단지 정보가 틀려요', '전화번호·세대수·위치가 다르거나 지도에 없는 단지를 알려주세요. 확인하고 고칩니다.', '단지 제보하기', BASE + '/#report', ''],
+    ['broker', '공인중개사이신가요', '가입하고 승인을 받으면 지도에 사무소가 표시되고, 전단지·안내서 도구를 쓸 수 있습니다.', '파트너스로 가기', 'https://partner.a99.co.kr/', ' rel="nofollow"'],
+  ].map(c => '<a class="ct-card" href="' + c[4] + '"' + c[5] + '><img class="ct-ico" src="/icons/' + c[0] + '.png" width="48" height="48" alt="">'
     + '<b>' + c[1] + '</b><span class="ct-d">' + c[2] + '</span><span class="ct-go">' + c[3] + ' →</span></a>').join('');
   const css = '<style>.ct-h{padding:26px 0 20px;text-align:center}.ct-h h1{font-size:26px;letter-spacing:-.6px;margin:0 0 8px}.ct-h p{margin:0;color:#5b6470;font-size:15px;line-height:1.6}'
-    + '.ct-tel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#0f6e56;color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:14px}'
-    + '.ct-tel small{display:block;font-size:13px;opacity:.85;margin-bottom:3px}.ct-tel b{font-size:18px}.ct-tel a{background:#fff;color:#0f6e56;font-weight:800;font-size:17px;padding:12px 20px;border-radius:10px;white-space:nowrap}'
+    + '.ct-tel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#1243B8;color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:14px}'
+    + '.ct-tel small{display:block;font-size:13px;opacity:.85;margin-bottom:3px}.ct-tel b{font-size:18px}.ct-tel a{background:#fff;color:#1243B8;font-weight:800;font-size:17px;padding:12px 20px;border-radius:10px;white-space:nowrap}'
     + '.ct-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
-    + '.ct-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e7eb;border-radius:14px;padding:20px 18px;color:#1a1a1a}.ct-card:hover{text-decoration:none;border-color:#1D9E75}'
-    + '.ct-card:focus-visible,.ct-tel a:focus-visible{outline:3px solid #1D9E75;outline-offset:2px}'
-    + '.ct-ico{width:42px;height:42px;border-radius:12px;background:#e6f4ef;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.ct-ico svg{width:22px;height:22px;fill:none;stroke:#0f6e56;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'
-    + '.ct-card b{font-size:16px;margin-bottom:6px}.ct-d{font-size:13.5px;line-height:1.6;color:#5b6470;flex:1}.ct-go{margin-top:14px;font-size:14px;font-weight:700;color:#0f6e56}'
+    + '.ct-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e7eb;border-radius:14px;padding:20px 18px;color:#1a1a1a}.ct-card:hover{text-decoration:none;border-color:#1652DC}'
+    + '.ct-card:focus-visible,.ct-tel a:focus-visible{outline:3px solid #1652DC;outline-offset:2px}'
+    + '.ct-ico{display:block;margin-bottom:12px}'
+    + '.ct-card b{font-size:16px;margin-bottom:6px}.ct-d{font-size:13.5px;line-height:1.6;color:#5b6470;flex:1}.ct-go{margin-top:14px;font-size:14px;font-weight:700;color:#1243B8}'
     + '.fq details{background:#fff;border:1px solid #e3e7eb;border-radius:10px;margin-bottom:8px}.fq summary{padding:13px 16px;font-size:14.5px;font-weight:700;cursor:pointer}.fq p{margin:0;padding:0 16px 14px;font-size:14px;line-height:1.7;color:#444}'
     + '.ask{background:#fff;border:1px solid #e3e7eb;border-radius:14px;padding:20px 18px}.ask label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 5px}.ask label:first-child{margin-top:0}.ask small{font-weight:400;color:#5b6470}'
     + '.ask select,.ask textarea,.ask input[type=text]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9aa3ad;border-radius:9px;font:15px/1.5 inherit;font-family:inherit;background:#fff}.ask textarea{min-height:120px;resize:vertical}'
-    + '.ask .ag{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;line-height:1.6}.ask .ag input{margin-top:4px}.ask button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:9px;background:#0f6e56;color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}.ask button:disabled{background:#737a82}#askMsg{margin-top:12px;font-size:14px;font-weight:700}'
+    + '.ask .ag{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:13px;line-height:1.6}.ask .ag input{margin-top:4px}.ask button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:9px;background:#1243B8;color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}.ask button:disabled{background:#737a82}#askMsg{margin-top:12px;font-size:14px;font-weight:700}'
     + '@media(max-width:640px){.ct-g{grid-template-columns:1fr}.ct-h h1{font-size:23px}.ct-tel a{width:100%;text-align:center}}</style>';
   const faq = '<h2>자주 묻는 질문</h2><div class="fq">' + [
     ['방금 계약한 거래가 안 보여요', '실거래가는 국토교통부에 신고된 자료를 가져옵니다. 계약 후 30일 안에 신고하게 되어 있어서, 최근 거래는 늦게 나타날 수 있습니다.'],
@@ -498,7 +501,7 @@ async function contactPage() {
     + '<label class="ag" id="q-agbox" hidden><input type="checkbox" id="q-ag"><span>답장을 위해 연락처를 수집·이용하는 것에 동의합니다. 처리가 끝나고 1년 뒤 지웁니다. 동의하지 않으시면 연락처를 비우고 보내실 수 있지만 답장은 드릴 수 없습니다. <a href="/privacy" target="_blank" rel="noopener">자세히</a></span></label>'
     + '<button type="submit" id="q-btn">보내기</button><div id="askMsg" role="status"></div></form>'
     + '<script>(function(){var g=function(i){return document.getElementById(i)};g("q-contact").addEventListener("input",function(){g("q-agbox").hidden=!this.value.trim()});'
-    + 'window.askSend=async function(e){e.preventDefault();var m=g("askMsg"),b=g("q-btn"),c=g("q-contact").value.trim();function say(ok,t){m.style.color=ok?"#0f6e56":"#b91c1c";m.textContent=t}'
+    + 'window.askSend=async function(e){e.preventDefault();var m=g("askMsg"),b=g("q-btn"),c=g("q-contact").value.trim();function say(ok,t){m.style.color=ok?"#1243B8":"#b91c1c";m.textContent=t}'
     + 'if(c&&!g("q-ag").checked){say(0,"연락처 이용 동의에 체크해 주세요.");return}b.disabled=true;say(1,"보내는 중…");'
     + 'try{var r=await fetch(' + JSON.stringify(SUPABASE_URL + '/rest/v1/rpc/submit_inquiry') + ',{method:"POST",headers:{apikey:' + JSON.stringify(SUPABASE_ANON) + ',"Content-Type":"application/json"},body:JSON.stringify({p:{kind:g("q-kind").value,body:g("q-body").value,contact:c,agree:!!c}})});'
     + 'var j=await r.json().catch(function(){return null});if(!r.ok)throw new Error(j&&j.message||"보내지 못했습니다. 잠시 후 다시 해주세요.");e.target.reset();g("q-agbox").hidden=true;say(1,c?"잘 받았습니다. 확인하고 연락드리겠습니다.":"잘 받았습니다. 알려주셔서 감사합니다.")}'
@@ -642,7 +645,7 @@ const GAP_BANDS = [
 function asOf(withPrev, basis) {
   const d = new Date();
   const ds = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
-  return '<div class="asof">📅 ' + ds + ' 집계 · ' + (basis || '최근 18개월 실거래 기준')
+  return '<div class="asof"><img src="/icons/calendar.png" width="18" height="18" alt="">' + ds + ' 집계 · ' + (basis || '최근 18개월 실거래 기준')
     + (withPrev ? ' · 직전 1년 구간과 비교' : '') + '</div>';
 }
 const CROWN = '<svg viewBox="0 0 24 24"><path d="M3 8.5l4.2 3.1L12 4.6l4.8 7 4.2-3.1-1.7 9.9H4.7z"/></svg>';
@@ -716,9 +719,9 @@ function hubNav(kind, scope) {
   const suf = scope ? '/' + scope : '';
   const icons = items.map(([k, t]) =>
       '<a class="' + (k === kind ? 'on' : '') + '" href="/rank/' + k + suf + '">'
-      + '<span class="hub-ic"><svg viewBox="0 0 24 24">' + RANK_ICONS[k] + '</svg></span>'
+      + '<img class="hub-ic" src="/icons/' + (k === 'newest' ? 'new' : k) + '.png" width="42" height="42" alt="">'
       + '<span class="hub-t">' + t + '</span></a>').join('')
-    + '<a href="/region"><span class="hub-ic"><svg viewBox="0 0 24 24">' + RANK_ICONS.region + '</svg></span>'
+    + '<a href="/region"><img class="hub-ic" src="/icons/region.png" width="42" height="42" alt="">'
     + '<span class="hub-t">지역별</span></a>';
   const areas = '<a class="chip' + (!scope ? ' on' : '') + '" href="/rank/' + kind + '">전국</a>'
     + Object.keys(SIDO2).map(c =>
@@ -740,11 +743,11 @@ const RANK_CSS = '<style>'
   + '.rk-b1{background:linear-gradient(150deg,#f7cd55,#dd9812);color:#fff;box-shadow:0 2px 7px rgba(221,152,18,.38)}'
   + '.rk-b2{background:linear-gradient(150deg,#d3dae1,#a3aeb9);color:#fff;box-shadow:0 2px 6px rgba(163,174,185,.34)}'
   + '.rk-b3{background:linear-gradient(150deg,#e0aa80,#b87f4f);color:#fff;box-shadow:0 2px 6px rgba(184,127,79,.32)}'
-  + '.rk-b45{background:#15803d;color:#fff}'
-  + '.rk-b10{background:#eef4f1;color:#15803d;border:1px solid #d3e5db}'
+  + '.rk-b45{background:#1652DC;color:#fff}'
+  + '.rk-b10{background:#eef4f1;color:#1652DC;border:1px solid #d3e5db}'
   + '.rk-bn{font-size:12px}'
-  + '.asof{display:inline-flex;align-items:center;gap:6px;background:#f1f5f3;border:1px solid #e2eae6;'
-  + 'border-radius:20px;padding:5px 12px;font-size:12px;color:#4b6357;font-weight:600;margin:0 0 13px}'
+  + '.asof{display:inline-flex;align-items:center;gap:6px;background:#F1F5FE;border:1px solid #D6E2FB;'
+  + 'border-radius:20px;padding:5px 12px;font-size:12px;color:#1243B8;font-weight:600;margin:0 0 13px}'
   + '.rk-load{opacity:.45;transition:opacity .15s}'
   + '#rkall{transition:opacity .15s}'
   + '.rk li a{flex:1;min-width:0;display:block}.rk-nm{display:block;font-size:14px;font-weight:600;color:#1a1a1a;line-height:1.35}'
@@ -753,15 +756,14 @@ const RANK_CSS = '<style>'
   + '.rk-v small{display:block;font-size:11px;color:#999;margin-top:1px}'
   + '.rk-risk{display:inline-block;background:#fdecea;color:#c0392f;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:20px;margin-left:5px}'
   + '.rk-empty{background:#fff;border:1px solid #eee;border-radius:10px;padding:22px;text-align:center;color:#999;font-size:13px}'
-  + '.chip.on{background:#15803d;color:#fff;border-color:#15803d}'
+  + '.chip.on{background:#1652DC;color:#fff;border-color:#1652DC}'
   + '.rk-note{font-size:12px;color:#999;margin:10px 0 0;line-height:1.6}'
   + '.rksep{height:1px;background:#e9ecef;margin:14px 0 15px}'
   + '.areabar{display:flex;align-items:flex-start;gap:6px;margin-top:12px}'
   + '.areabar .chips{gap:5px}'
   + '.areabar .agebar-l{margin-top:6px}'
-  + '.hub a.on .hub-ic{background:#15803d}'
-  + '.hub a.on .hub-ic svg{stroke:#fff}'
-  + '.hub a.on .hub-t{color:#15803d;font-weight:800}'
+  + '.hub a.on{background:#E1EAFD;box-shadow:inset 0 0 0 2px #1652DC}'
+  + '.hub a.on .hub-t{color:#1652DC;font-weight:800}'
   + '.agebar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 12px}'
   + '.agebar-l{font-size:12px;color:#888;margin-right:3px;font-weight:600;white-space:nowrap;flex:none}'
   + '.chip.sm{padding:5px 11px;font-size:12px}'
@@ -831,16 +833,6 @@ async function rankPage(kind, scope, age) {
     BASE + '/rank/' + kind + (scope ? '/' + scope : ''), body);
 }
 
-const RANK_ICONS = {
-  py   :'<path d="M3 20h18"/><path d="M6 20V9"/><path d="M12 20V4"/><path d="M18 20v-7"/>',
-  gap  :'<path d="M7 4v16"/><path d="M17 4v16"/><path d="M10 12h4"/><path d="M10 12l1.6-1.6"/><path d="M14 12l-1.6 1.6"/>',
-  jrate:'<path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6z"/><path d="M9.5 14.5l5-5"/><circle cx="9.8" cy="9.8" r="1"/><circle cx="14.2" cy="14.2" r="1"/>',
-  up   :'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
-  down :'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
-  region:'<path d="M12 21s-7-5.7-7-11a7 7 0 1 1 14 0c0 5.3-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/>',
-  big  :'<path d="M4 21V8l5-3v16"/><path d="M9 21V5l6-2v18"/><path d="M15 21V7l5 2v12"/><path d="M2 21h20"/>',
-  newest:'<path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4L7.5 16.8l.9-5L4.8 8.3l5-.7z"/>'
-};
 const RANK_HUB_CSS = '<style>'
   // 아실 '부동산 스터디'식 — 작은 아이콘을 한 줄에 촘촘히
   + '.hub{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:2px 0 10px}'
@@ -848,13 +840,10 @@ const RANK_HUB_CSS = '<style>'
   + '@media(max-width:360px){.hub{grid-template-columns:repeat(3,1fr)}}'
   + '.hub a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 3px;'
   + 'border-radius:9px;text-decoration:none!important;transition:background .12s}'
-  + '.hub a:hover{background:#eef4f1}'
-  + '.hub-ic{width:44px;height:44px;border-radius:50%;background:#f2f5f4;display:flex;align-items:center;justify-content:center;transition:background .12s}'
-  + '.hub a:hover .hub-ic{background:#1D9E75}'
-  + '.hub-ic svg{width:21px;height:21px;stroke:#1D9E75;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .12s}'
-  + '.hub a:hover .hub-ic svg{stroke:#fff}'
-  + '.hub-t{font-size:11.5px;font-weight:600;color:#555;text-align:center;line-height:1.25;word-break:keep-all}'
-  + '.chip.on{background:#15803d;color:#fff;border-color:#15803d}'
+  + '.hub a:hover{background:#E8EFFD}'
+  + '.hub-ic{display:block}'
+  + '.hub-t{font-size:12.5px;font-weight:700;color:#374151;text-align:center;line-height:1.25;word-break:keep-all}'
+  + '.chip.on{background:#1652DC;color:#fff;border-color:#1652DC}'
   + '</style>';
 
 function rankIndexPage(scope) {
@@ -872,9 +861,9 @@ function rankIndexPage(scope) {
     + '<div class="sub">국토교통부 공개 실거래가를 단지별로 집계해 순위로 정리했습니다. 보고 싶은 순위를 눌러보세요.</div>'
     + '<div class="hub">'
     + items.map(([k, t]) =>
-        '<a href="/rank/' + k + suf + '"><span class="hub-ic"><svg viewBox="0 0 24 24">' + RANK_ICONS[k] + '</svg></span>'
+        '<a href="/rank/' + k + suf + '"><img class="hub-ic" src="/icons/' + (k === 'newest' ? 'new' : k) + '.png" width="42" height="42" alt="">'
         + '<span class="hub-t">' + t + '</span></a>').join('')
-    + '<a href="/region"><span class="hub-ic"><svg viewBox="0 0 24 24">' + RANK_ICONS.region + '</svg></span>'
+    + '<a href="/region"><img class="hub-ic" src="/icons/region.png" width="42" height="42" alt="">'
     + '<span class="hub-t">지역별</span></a>'
     + '</div>'
     + '<h2>지역 바꾸기</h2><div class="chips">'

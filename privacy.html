@@ -13,8 +13,8 @@
   body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f5f7fa;color:#222;line-height:1.7}
   .wrap{max-width:760px;margin:0 auto;background:#fff;min-height:100vh;padding:0 0 60px}
   header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:10}
-  .logo{font-weight:800;font-size:18px;color:#16a34a}.logo span{color:#1a1a1a}
-  .home{font-size:13px;color:#16a34a;text-decoration:none;font-weight:700}
+  .logo{display:flex;align-items:center;font-weight:800;font-size:18px;color:#1a1a1a}.logo span{color:#1652DC}
+  .home{font-size:13px;color:#1652DC;text-decoration:none;font-weight:700}
   .doc{padding:28px 20px}
   h1{font-size:24px;font-weight:800;margin-bottom:6px}
   .updated{font-size:13px;color:#888;margin-bottom:24px}
@@ -23,17 +23,17 @@
   ul{margin:0 0 12px 18px}li{font-size:14px;margin-bottom:6px;color:#333}
   table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px}
   th,td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left;vertical-align:top}
-  th{background:#f0fdf4;color:#166534;font-weight:700;white-space:nowrap}
+  th{background:#F1F5FE;color:#0F3FB0;font-weight:700;white-space:nowrap}
   .note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 14px;font-size:13px;color:#92400e;margin:12px 0}
   .fill{background:#fef2f2;color:#b91c1c;font-weight:700}
   footer{padding:24px 20px;border-top:1px solid #eee;font-size:12px;color:#aaa;text-align:center}
-  footer a{color:#16a34a;text-decoration:none;margin:0 6px}
+  footer a{color:#1652DC;text-decoration:none;margin:0 6px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">a99 <span>아구구</span></div>
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;margin-right:8px;flex:none"><rect width="48" height="48" rx="11" fill="#1652DC"/><path d="M24 14.5 42 32h-6.2L24 20.6 12.2 32H6z" fill="#FFC800"/></svg>아구<span>구</span></div>
     <a class="home" href="/">← 홈으로</a>
   </header>
   <div class="doc">
@@ -46,10 +46,10 @@
     <p>회사는 서비스 제공을 위해 다음의 개인정보를 수집합니다.</p>
     <table>
       <tr><th>구분</th><th>수집 항목</th><th>수집 방법</th></tr>
-      <tr><td>중개사 회원</td><td>[필수] 아이디, 비밀번호(암호화 저장), 이메일, 성함, 휴대폰 번호, 사무소명, 중개사무소 등록번호, 사무소 주소·위치, 중개사무소 개설등록증 사본<br>[선택] 사무실 전화번호, 사업자등록번호, 사업자등록증 사본, 서비스 소식 수신 여부</td><td>회원 가입 시 이용자 입력·파일 첨부</td></tr>
+      <tr><td>중개사 회원</td><td>[필수] 아이디, 비밀번호(암호화 저장), 이메일, 성함, 휴대폰 번호, 사무소명, 중개사무소 등록번호, 사무소 주소·위치, 중개사무소 개설등록증 사본, 사업자등록증 사본<br>[선택] 사무실 전화번호, 사업자등록번호, 서비스 소식 수신 여부</td><td>회원 가입 시 이용자 입력·파일 첨부</td></tr>
       <tr><td>집내놓기(매물 접수)</td><td>성함, 연락처, 단지명·동/호수, 층·방향, 희망 거래조건, 특이사항</td><td>매물 접수 시 이용자 입력 (수집·이용 동의 후)</td></tr>
         <tr><td>단지 제보</td><td>제보 내용 (단지명, 위치, 메모)</td><td>제보 시 이용자 입력</td></tr>
-      <tr><td>고객센터 문의</td><td>문의 내용<br>[선택] 답장 받을 연락처(전화번호 또는 이메일)</td><td>문의 시 이용자 입력 (연락처는 수집·이용 동의 후)</td></tr>
+      <tr><td>고객센터 문의</td><td>문의 내용<br>[선택] 답장 받을 연락처(전화번호 또는 이메일)<br>[계정 찾기 요청] 성함, 사무소명, 등록번호, 전화번호, 새 이메일</td><td>문의 시 이용자 입력 (연락처는 수집·이용 동의 후)</td></tr>
       <tr><td>자동 수집</td><td>접속 IP, 쿠키, 방문 일시, 브라우저·기기 정보, 광고 식별자</td><td>서비스 이용 과정에서 자동 생성·수집</td></tr>
     </table>
 
@@ -68,13 +68,21 @@
     <p>회사는 원칙적으로 개인정보의 수집·이용 목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다. 다만 다음의 경우는 명시한 기간 동안 보관합니다.</p>
     <table>
       <tr><th>항목</th><th>보유 기간</th></tr>
-      <tr><td>중개사 회원 정보와 서류 사본</td><td>회원 탈퇴 시까지. 파트너스 화면에서 직접 탈퇴하면 바로 파기합니다. (서류 사본은 본인과 담당자만 볼 수 있습니다)</td></tr>
+      <tr><td>중개사 회원 정보와 서류 사본</td><td>회원 탈퇴 시까지. 탈퇴를 신청하면 지도에서 바로 내리고, <b>신청한 때부터 7일 동안</b>은 탈퇴를 취소할 수 있도록 그 목적으로만 보관한 뒤 모두 파기합니다. 기다리지 않고 바로 지우는 것도 고를 수 있습니다. (서류 사본은 본인과 담당자만 볼 수 있습니다)</td></tr>
       <tr><td>집내놓기(매물 접수) 정보</td><td>접수·상담 종료 후 6개월 이내 파기 (이용자가 요청하면 즉시 파기)</td></tr>
       <tr><td>고객센터 문의와 연락처</td><td>처리가 끝난 날부터 1년</td></tr>
       <tr><td>단지 제보 내용</td><td>정보 확인·수정이 끝날 때까지</td></tr>
       <tr><td>로그인·아이디 찾기·문의의 반복 시도를 막기 위한 접속 IP</td><td>15분이 지나면 다음 확인 때 삭제</td></tr>
-      <tr><td>관계 법령에 따라 보존해야 하는 경우</td><td>해당 법령에서 정한 기간</td></tr>
     </table>
+    <p>유료 서비스(광고 등)를 이용한 경우에는 회원이 탈퇴하더라도 「전자상거래 등에서의 소비자보호에 관한 법률」 등에 따라 아래 기록을 정해진 기간 동안 보관합니다. 이 기록은 다른 회원 정보와 따로 보관하고, 법에서 정한 목적으로만 씁니다.</p>
+    <table>
+      <tr><th>유료 거래 기록</th><th>보유 기간</th></tr>
+      <tr><td>계약 또는 청약철회 등에 관한 기록</td><td>5년</td></tr>
+      <tr><td>대금 결제 및 서비스 공급에 관한 기록</td><td>5년</td></tr>
+      <tr><td>소비자의 불만 또는 분쟁처리에 관한 기록</td><td>3년</td></tr>
+      <tr><td>표시·광고에 관한 기록</td><td>6개월</td></tr>
+    </table>
+    <p>그 밖에 다른 법령에서 보존하도록 정한 정보가 있으면 그 기간 동안 보관합니다.</p>
 
     <h2>4. 개인정보의 제3자 제공</h2>
     <p>회사는 이용자의 개인정보를 본 방침에서 고지한 범위를 넘어 제3자에게 제공하지 않습니다. 다만 법령에 따라 요구되거나 수사기관의 적법한 요청이 있는 경우는 예외로 합니다.</p>
@@ -96,14 +104,14 @@
     <ul>
       <li>개인정보 열람, 정정, 삭제, 처리정지 요청과 동의 철회</li>
       <li>중개사 회원은 파트너스 화면에서 내 정보를 확인하고 직접 탈퇴할 수 있습니다. 승인된 뒤의 정보 수정은 고객센터로 요청해 주세요.</li>
-      <li>그 밖의 요청은 <a href="/contact" style="color:#16a34a">고객센터</a>나 아래 개인정보 보호책임자의 이메일로 하실 수 있으며, 회사는 본인인지 확인한 뒤 지체 없이 조치합니다. 법정대리인이나 위임을 받은 사람을 통해서도 요청할 수 있습니다.</li>
+      <li>그 밖의 요청은 <a href="/contact" style="color:#1652DC">고객센터</a>나 아래 개인정보 보호책임자의 이메일로 하실 수 있으며, 회사는 본인인지 확인한 뒤 지체 없이 조치합니다. 법정대리인이나 위임을 받은 사람을 통해서도 요청할 수 있습니다.</li>
     </ul>
 
     <h2>7. 쿠키 및 온라인 맞춤형 광고</h2>
     <p>회사는 이용자에게 맞춤형 서비스와 광고를 제공하기 위해 쿠키(cookie)를 사용합니다. 본 서비스에는 <b>카카오 애드핏(Kakao AdFit)</b>과 <b>구글 애드센스(Google AdSense)</b> 광고가 게재되고 있으며, 방문 통계 분석을 위해 <b>구글 애널리틱스(Google Analytics 4)</b>를 사용합니다. 또한 지도 표시를 위해 <b>카카오맵 SDK</b>를 사용합니다. 이들 광고 제공자는 쿠키·광고 식별자를 통해 이용자의 관심 기반 광고를 제공할 수 있습니다.</p>
     <ul>
       <li>이용자는 웹브라우저 설정에서 쿠키 저장을 거부할 수 있습니다. 단, 거부 시 일부 서비스 이용에 제한이 있을 수 있습니다.</li>
-      <li>구글의 맞춤형 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener" style="color:#16a34a">Google 광고 설정</a>에서 거부·관리할 수 있습니다.</li>
+      <li>구글의 맞춤형 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener" style="color:#1652DC">Google 광고 설정</a>에서 거부·관리할 수 있습니다.</li>
     </ul>
 
     <h2>8. 개인정보의 파기 절차 및 방법</h2>
@@ -139,7 +147,7 @@
     </ul>
 
     <h2>13. 개인정보처리방침의 변경</h2>
-    <p>본 방침은 법령·서비스 변경에 따라 개정될 수 있으며, 변경 시 본 페이지를 통해 공지합니다.</p><p style="margin-top:10px"><b>변경 이력</b></p><ul><li><b>2026년 12월 29일</b> — 중개사 회원 연락처를 휴대폰 번호(필수)와 사무실 전화번호(선택)로 구분, 고객센터 문의 항목·보유기간 추가, 보유기간을 표로 정리, 권리 행사 방법과 안전성 확보 조치를 자세히 기재</li><li><b>2026년 12월 24일</b> — 중개사 회원 수집 항목(아이디, 등록번호, 사무소 주소·위치, 서류 사본 등)·이용 목적·보유기간 추가, 웹사이트 호스팅 업체를 Vercel Inc. 에서 Cloudflare, Inc. 로 변경, 메일 발송 업체(Resend) 추가</li><li><b>2026년 11월 27일</b> — 집내놓기(매물 접수) 수집 항목·이용 목적·보유기간 추가, 구글 애널리틱스·애드센스·카카오맵 사용 사실 명시, 국외 이전 사항을 별도 항목으로 분리해 이전받는 자·국가·항목·시기·목적·보유기간·거부 방법 기재</li><li>2026년 7월 18일 — 최초 시행</li></ul><p></p>
+    <p>본 방침은 법령·서비스 변경에 따라 개정될 수 있으며, 변경 시 본 페이지를 통해 공지합니다.</p><p style="margin-top:10px"><b>변경 이력</b></p><ul><li><b>2026년 12월 29일</b> — 중개사 회원 연락처를 휴대폰 번호(필수)와 사무실 전화번호(선택)로 구분, 사업자등록증 사본을 필수로 변경, 고객센터 문의·계정 찾기 요청 항목과 보유기간 추가, 회원 탈퇴 취소 기간(7일) 추가, 유료 서비스 이용 시 법정 보관 기록 추가, 보유기간을 표로 정리, 권리 행사 방법과 안전성 확보 조치를 자세히 기재</li><li><b>2026년 12월 24일</b> — 중개사 회원 수집 항목(아이디, 등록번호, 사무소 주소·위치, 서류 사본 등)·이용 목적·보유기간 추가, 웹사이트 호스팅 업체를 Vercel Inc. 에서 Cloudflare, Inc. 로 변경, 메일 발송 업체(Resend) 추가</li><li><b>2026년 11월 27일</b> — 집내놓기(매물 접수) 수집 항목·이용 목적·보유기간 추가, 구글 애널리틱스·애드센스·카카오맵 사용 사실 명시, 국외 이전 사항을 별도 항목으로 분리해 이전받는 자·국가·항목·시기·목적·보유기간·거부 방법 기재</li><li>2026년 7월 18일 — 최초 시행</li></ul><p></p>
     <p style="margin-top:14px;color:#666">- 시행일: 2026년 12월 29일 (직전 시행일 2026년 12월 24일)</p>
   </div>
   <footer>

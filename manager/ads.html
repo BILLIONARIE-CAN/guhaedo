@@ -8,25 +8,25 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Apple SD Gothic Neo',sans-serif;background:#e9ecf0;color:#111827;min-height:100vh}
 .header{background:#fff;border-bottom:1px solid #9ca3af;padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
-.logo{font-size:20px;font-weight:900;color:#15803d}
+.logo{font-size:20px;font-weight:900;color:#1652DC}
 .container{max-width:1100px;margin:0 auto;padding:24px}
 .card{background:#fff;border-radius:12px;border:1px solid #9ca3af;padding:24px;margin-bottom:20px}
 .card-title{font-size:15px;font-weight:700;margin-bottom:18px;color:#111827;display:flex;align-items:center;gap:8px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:11px;color:#4b5563;font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
 .input,.sel{width:100%;padding:9px 12px;background:#fff;border:1px solid #6b7280;border-radius:7px;color:#111827;font-size:13px;outline:none;transition:border .2s}
-.input:focus,.sel:focus{border-color:#15803d}
+.input:focus,.sel:focus{border-color:#1652DC}
 .sel{cursor:pointer;-webkit-appearance:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .btn{padding:9px 18px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
-.btn-green{background:#15803d;color:#fff}.btn-green:hover{background:#166534}
+.btn-green{background:#1652DC;color:#fff}.btn-green:hover{background:#1243B8}
 .btn-blue{background:#1d4ed8;color:#fff}.btn-blue:hover{background:#1e40af}
 .btn-red{background:#b91c1c;color:#fff}.btn-red:hover{background:#991b1b}
 .btn-gray{background:#4b5563;color:#fff}.btn-gray:hover{background:#1f2937}
 .btn-sm{padding:5px 12px;font-size:11px}
 .photo-upload{border:2px dashed #6b7280;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:.2s}
-.photo-upload:hover{border-color:#15803d;background:#f0fdf4}
+.photo-upload:hover{border-color:#1652DC;background:#f0fdf4}
 .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
 .badge-on{background:#dcfce7;color:#166534}
 .badge-off{background:#fee2e2;color:#991b1b}
@@ -46,7 +46,7 @@ body{font-family:'Apple SD Gothic Neo',sans-serif;background:#e9ecf0;color:#1118
     <div class="logo">아구구</div>
     <span style="font-size:15px;font-weight:700">관리자</span>
     <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-      <a href="https://a99.co.kr" target="_blank" style="color:#15803d;font-size:12px;text-decoration:none">사이트 →</a>
+      <a href="https://a99.co.kr" target="_blank" style="color:#1652DC;font-size:12px;text-decoration:none">사이트 →</a>
       <button class="btn btn-gray btn-sm" onclick="logout()">로그아웃</button>
     </div>
   </div>
@@ -156,7 +156,7 @@ function statusBadge(d){
 }
 function expLabel(d){
   var today=new Date().toISOString().split('T')[0];
-  if(!d.expires_at)return '<span style="color:#15803d;font-size:11px">무제한</span>';
+  if(!d.expires_at)return '<span style="color:#1652DC;font-size:11px">무제한</span>';
   var expired=d.expires_at<today;
   return '<span style="font-size:12px;color:'+(expired?'#b91c1c':'#4b5563')+'">'+d.expires_at+'</span>';
 }
@@ -232,7 +232,7 @@ async function bnEmdChange(){
     var isFull=cnt>=BANNER_MAX;
     var html='<div style="border-bottom:1px solid #9ca3af;padding-bottom:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">'
       +'<span style="font-size:13px;font-weight:700;color:#111827">'+sido+' '+sg+' '+emd
-        +'<span style="font-size:11px;font-weight:400;color:'+(isFull?'#b91c1c':'#15803d')+';margin-left:8px">'+(isFull?'마감':'잔여 '+(BANNER_MAX-cnt)+'자리')+' ('+cnt+'/'+BANNER_MAX+')</span>'
+        +'<span style="font-size:11px;font-weight:400;color:'+(isFull?'#b91c1c':'#1652DC')+';margin-left:8px">'+(isFull?'마감':'잔여 '+(BANNER_MAX-cnt)+'자리')+' ('+cnt+'/'+BANNER_MAX+')</span>'
       +'</span>'
       +(isFull?'':'<button onclick="openBnModal()" class="btn btn-green btn-sm">+ 가입자 추가</button>')
     +'</div>';
