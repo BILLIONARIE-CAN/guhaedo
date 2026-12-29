@@ -92,3 +92,13 @@ body.pt{margin:0;word-break:keep-all;overflow-wrap:break-word;font-family:-apple
 @media(max-width:700px){.tb.f,.tb.f tbody,.tb.f tr{display:block}.tb.f tr{display:grid;grid-template-columns:132px 1fr}.tb.f th{width:auto;padding:12px 8px}.tb.f td{border-left:0}.tb.d thead{display:none}.tb.d tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #dfe3e8;padding:10px 0}.tb.d tbody th{background:none}.tb.d th,.tb.d td{border:0;padding:3px 4px}.tb.d td:nth-child(3){grid-row:2;width:auto}.tb.d td:nth-child(2){width:auto;text-align:right}}
 .qb{display:flex;gap:10px;justify-content:center;max-width:480px;margin:20px auto 8px}.qb .btn{margin:0}.btn.red{background:#b91c1c;border-color:#b91c1c}
 @media(max-width:700px){.tb.q tr{grid-template-columns:80px 1fr}}
+/* 다시 동의 팝업: 뒤 화면은 흐리게 가린다 */
+.agp{position:fixed;inset:0;margin:auto;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:12px;padding:0;background:#fff;color:var(--ink);box-shadow:0 20px 60px rgba(12,47,133,.35);overflow:hidden}
+.agp::backdrop{background:rgba(238,241,244,.55);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.agp form{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.agp .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 14px 14px 22px;border-bottom:1px solid #e8ebee}.agp h2{font-size:18px;letter-spacing:-.4px}
+.agp .x{border:0;background:none;font-size:26px;line-height:1;width:44px;height:44px;flex:none;cursor:pointer;color:#374151;border-radius:8px}.agp .x:hover{background:#f1f3f5}
+.agp .pb{padding:16px 22px;overflow-y:auto}.agp .pb a{color:var(--g2)}.agp .tb th,.agp .tb td{padding:9px 12px;font-size:13.5px}.agp .tb.f th{width:104px}.agp .agree{margin-top:14px}
+.agp .pf{border-top:1px solid #e8ebee;padding:14px 22px 10px}.agp .pf .qb{margin:0 auto}.agp .pf p{text-align:center;font-size:13px;color:#5b6470;margin-top:4px}.agp .quit{padding:10px 4px}
+.agp .row input,.agp .row label{cursor:pointer}.agp button:focus-visible,.agp a:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+@media(max-width:700px){.agp .ph{padding:10px 8px 10px 16px}.agp h2{font-size:16px}.agp .pb{padding:12px 16px}.agp .pf{padding:12px 16px 6px}.agp .tb.f tr{grid-template-columns:76px 1fr}.agp .tb.f th{width:auto}.agp .tb th,.agp .tb td{padding:8px 6px;font-size:13px}}

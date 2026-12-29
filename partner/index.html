@@ -184,18 +184,33 @@ function pick(kind){
   }; f.click();
 }
 // 약관·처리방침이 바뀌었을 때: 동의해야 쓸 수 있다. 한 번 동의하면 다음 판이 나올 때까지 다시 묻지 않는다
+// 뒤에는 원래 화면을 흐리게 깔고, 그 위에 팝업을 띄운다. 취소·X·Esc 는 모두 로그아웃이다
 function reAgree(){
-  head('','약관과 개인정보처리방침이 바뀌었습니다','확인하고 동의하시면 바로 이어서 쓸 수 있습니다.');
-  body_.innerHTML='<div class="ptw"><div class="msg" id="msg" role="status" aria-live="polite" style="margin:0 0 12px"></div><section class="box"><h3>바뀐 내용 <span class="mut" style="font-weight:400">'+AGREE_VERSION.replace(/-/g,'. ')+' 시행</span></h3><table class="tb f q"><tbody>'
+  draw(); if(el('agp')) return;
+  var d=document.createElement('dialog'); d.id='agp'; d.className='agp'; d.setAttribute('aria-labelledby','agpt');
+  d.innerHTML='<form onsubmit="agreeNow(event)"><div class="ph"><h2 id="agpt">약관과 개인정보처리방침이 바뀌었습니다</h2><button type="button" class="x" aria-label="동의하지 않고 로그아웃" onclick="noAgree()">×</button></div>'
+    +'<div class="pb"><p class="mut">'+AGREE_VERSION.replace(/-/g,'. ')+' 시행 · 동의하시면 바로 이어서 쓸 수 있습니다.</p><table class="tb f q"><tbody>'
     +AGREE_CHANGES.map(function(x){ return '<tr><th scope="row">'+x[0]+'</th><td>'+x[1]+'</td></tr>'; }).join('')+'</tbody></table>'
-    +'<p class="mut" style="margin-top:12px">전문: <a href="'+HOME+'/privacy" target="_blank" rel="noopener" style="color:var(--g2)">개인정보처리방침</a> · <a href="'+HOME+'/terms" target="_blank" rel="noopener" style="color:var(--g2)">이용약관</a></p>'
-    +'<form onsubmit="agreeNow(event)"><div class="agree"><div class="row"><input type="checkbox" id="ra1" required><label for="ra1"><b>[필수]</b> 바뀐 이용약관과 개인정보 수집·이용에 동의합니다.</label></div><div class="row"><input type="checkbox" id="ra2" required><label for="ra2"><b>[필수]</b> 승인되면 사무소명·주소·위치와 사무실 전화번호(없으면 휴대폰 번호)가 지도에 공개되는 것에 동의합니다.</label></div></div>'
-    +'<div class="qb"><button type="button" class="btn sub" onclick="logout()">나중에 (로그아웃)</button><button type="submit" class="btn" id="rab">동의하고 계속</button></div></form>'
-    +'<p style="text-align:center"><button type="button" class="quit" onclick="askQuit()">동의하지 않고 탈퇴하기</button></p></section></div>';
+    +'<p class="mut" style="margin-top:10px">전문: <a href="'+HOME+'/privacy" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="'+HOME+'/terms" target="_blank" rel="noopener">이용약관</a></p>'
+    +'<div class="agree"><div class="row all"><input type="checkbox" id="raAll"><label for="raAll"><b>모두 동의합니다</b></label></div>'
+    +'<div class="row"><input type="checkbox" id="ra1"><label for="ra1"><b>[필수]</b> 바뀐 이용약관과 개인정보 수집·이용에 동의합니다.</label></div><div class="row"><input type="checkbox" id="ra2"><label for="ra2"><b>[필수]</b> 승인되면 사무소명·주소·위치와 사무실 전화번호(없으면 휴대폰 번호)가 지도에 공개되는 것에 동의합니다.</label></div></div>'
+    +'<div class="msg" id="agpm" role="alert"></div></div>'
+    +'<div class="pf"><div class="qb"><button type="button" class="btn sub" onclick="noAgree()">취소</button><button type="submit" class="btn" id="rab">동의하고 계속</button></div>'
+    +'<p>취소하면 로그아웃됩니다. <button type="button" class="quit" onclick="shut();askQuit()">동의하지 않고 탈퇴하기</button></p></div></form>';
+  document.body.appendChild(d);
+  var A=el('raAll'), R=[el('ra1'),el('ra2')];
+  A.onchange=function(){ R.forEach(function(x){ x.checked=A.checked; }); pm(''); };
+  R.forEach(function(x){ x.onchange=function(){ A.checked=R[0].checked&&R[1].checked; pm(''); }; });
+  d.addEventListener('cancel',function(e){ e.preventDefault(); noAgree(); });
+  document.documentElement.style.overflow='hidden'; d.showModal(); A.focus();
 }
+function pm(t){ var m=el('agpm'); m.className=t?'msg err':'msg'; m.textContent=t; if(t) m.scrollIntoView({block:'nearest'}); }
+function shut(){ var d=el('agp'); if(d) d.remove(); document.documentElement.style.overflow=''; }
+function noAgree(){ note('say','!동의하셔야 파트너스를 쓸 수 있습니다. 다시 로그인하면 동의 창이 나옵니다.'); logout(); }
 async function agreeNow(ev){
-  ev.preventDefault(); var b=el('rab'); b.disabled=true;
-  try{ await rpc('agree_latest',{p_version:AGREE_VERSION}); note('say','동의해 주셔서 감사합니다.'); await load(); }catch(e){ show('err',friendly(e)); b.disabled=false; }
+  ev.preventDefault(); if(!el('ra1').checked||!el('ra2').checked) return pm('두 가지 모두 동의해 주세요.');
+  var b=el('rab'); b.disabled=true;
+  try{ await rpc('agree_latest',{p_version:AGREE_VERSION}); shut(); note('say','동의해 주셔서 감사합니다.'); await load(); }catch(e){ if(el('agp')){ pm(friendly(e)); b.disabled=false; } else show('err',friendly(e)); }
 }
 // 탈퇴: 신청하면 지도에서 바로 내려가고, 7일 동안은 로그인해서 취소할 수 있다
 function askQuit(){
@@ -227,7 +242,7 @@ fromMail().then(function(done){
   if(done) return;
   if(location.hash==='#logout'){ history.replaceState(null,'',location.pathname); keep(null); view('loginForm'); return; }
   if(location.hash==='#signup'){ location.replace('/partner/join'); return; }
-  if(ses) load(); else { view('loginForm'); var s=note('say'); if(s) show('ok',s.replace(/^!/,'')); }
+  if(ses) load(); else { view('loginForm'); var s=note('say'); if(s) show(s[0]==='!'?'err':'ok',s.replace(/^!/,'')); }
 });
 window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
 </script>
