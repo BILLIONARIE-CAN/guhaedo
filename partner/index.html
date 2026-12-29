@@ -59,11 +59,11 @@ function view(id){ ['loginForm','findBox','newPwForm','stateBox'].forEach(functi
 async function doLogin(ev){
   ev.preventDefault(); clearMsg(); var btn=el('liBtn'), id=val('li-id'), pw=el('li-pw').value; btn.disabled=true; btn.textContent='확인 중…';
   try{
-    if(id.indexOf('@')<0){   // 아이디 → 비밀번호가 맞으면 DB 가 이메일을 알려준다
-      id=await pub('broker_login_email',{p_id:id.toLowerCase(),p_pw:pw});
-      if(id==='LOCK') throw new Error('비밀번호를 여러 번 틀렸습니다. 15분 뒤에 다시 해주세요.');
-      if(!id) throw new Error('Invalid login credentials');
-    }
+    if(id.indexOf('@')>=0) throw new Error('이메일이 아니라 파트너스 아이디를 적어주세요.\n아이디가 기억나지 않으면 아래 아이디 찾기를 눌러주세요.');
+    // 아이디 → 비밀번호가 맞으면 DB 가 이메일을 알려준다
+    id=await pub('broker_login_email',{p_id:id.toLowerCase(),p_pw:pw});
+    if(id==='LOCK') throw new Error('비밀번호를 여러 번 틀렸습니다. 15분 뒤에 다시 해주세요.');
+    if(!id) throw new Error('Invalid login credentials');
     keep(await auth('token?grant_type=password',{email:id,password:pw})); el('loginForm').reset(); await load();
   }catch(e){
     if(/Email not confirmed/i.test(e.message)){ el('loginForm').reset(); note('code',id); location.href='/partner/join#code'; return; }   // 인증번호를 안 넣고 나간 사람
@@ -76,7 +76,7 @@ async function findId(ev){
   try{
     var r=await pub('find_login_id',{p_name:val('fn'),p_mobile:val('fm')});
     if(r.lock) throw new Error('여러 번 찾으셨습니다. 15분 뒤에 다시 해주세요.');
-    b.innerHTML=r.length?r.map(function(x){ return '<div class="res">아이디 <b>'+esc(x.id)+'</b><br>이메일 '+esc(x.email)+'<br><span class="hint">'+esc(x.at)+' 가입</span></div>'; }).join(''):'<div class="res">맞는 가입 정보가 없습니다. 성함과 휴대폰 번호를 다시 확인해 주세요.</div>';
+    b.innerHTML=r.length?r.map(function(x){ return '<div class="res">아이디 <b>'+esc(x.id)+'</b><br>이메일 '+esc(x.email)+'<br><span class="hint">'+esc(x.at)+' 가입</span></div>'; }).join('')+'<div class="hint" style="margin-top:8px">가려진 글자가 생각나지 않으면 이 이메일로 비밀번호 찾기를 해주세요. 새 비밀번호를 정하고 나면 내 정보에 아이디가 보입니다.</div>':'<div class="res">맞는 가입 정보가 없습니다. 성함과 휴대폰 번호를 다시 확인해 주세요.</div>';
   }catch(e){ show('err',friendly(e)); }
 }
 async function findPw(ev){
@@ -103,7 +103,10 @@ async function fromMail(){
 async function load(){
   if(!ses){ view('loginForm'); return; }
   var a; try{ a=await myApp(); }catch(e){ show('err',friendly(e)); return; }
-  if(!a){ location.href='/partner/join#edit'; return; }
+  if(!a){   // 중개사로 가입한 계정이 아니면(예: 매니저 계정) 파트너스에는 들어올 수 없다
+    fetch(SUPA_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+ses.at}}).catch(function(){});
+    keep(null); view('loginForm'); el('loginForm').reset(); show('err','중개사로 가입된 계정이 아닙니다.\n파트너스에 가입할 때 만든 아이디로 로그인해 주세요.'); return;
+  }
   view('stateBox'); var st=a.status, ok=st==='approved';
   function row(k,v){ return v?'<div><span>'+k+'</span><b style="text-align:right">'+esc(v)+'</b></div>':''; }
   function doc(k,n,at){ return '<div class="docrow"><span>'+n+'<br><span class="hint">'+(at?'올림 '+new Date(at).toLocaleDateString('ko-KR'):'아직 없음')+'</span></span>'+(ok?'':'<button class="sbtn" type="button" onclick="pick(\''+k+'\')">'+(at?'다시 올리기':'올리기')+'</button>')+'</div>'; }

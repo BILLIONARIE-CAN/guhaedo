@@ -168,7 +168,8 @@ async function openEdit(){   // 로그인한 사람이 신청 내용을 고칠 �
   if(a&&a.status==='approved'){ location.replace(PHOME); return; }
   editing=true; el('sub').textContent=a?'신청 내용 고치기':'중개사 가입'; el('pwPart').style.display='none'; ['j-pw','j-pw2','j-em1','j-em2'].forEach(function(i){ el(i).required=false; });
   if(a&&a.login_id){ el('acct').style.display='none'; el('idPart').style.display='none'; el('j-id').required=false; el('s2').className=''; }
-  el('back').textContent='취소'; if(!a) return;
+  el('back').textContent=a?'취소':'로그아웃하고 다른 아이디로 로그인';
+  if(!a){ el('back').onclick=function(e){ e.preventDefault(); logout(); }; el('homeA').onclick=el('back').onclick; return; }   // 안 그러면 첫 화면 ↔ 가입 화면을 계속 돈다
   el('s3').style.display='none'; el('agreePart').style.display='none'; el('jb').textContent='저장';
   [['name','name'],['mob','mobile'],['tel','office_tel'],['off','office_name'],['reg','reg_no'],['biz','biz_no'],['addr','addr'],['addr2','addr_detail']].forEach(function(x){ el('j-'+x[0]).value=a[x[1]]||''; });
   el('ag2').checked=a.marketing_agreed; addrFor=a.addr; addrPos=a.lat?{lat:a.lat,lng:a.lng}:null;
