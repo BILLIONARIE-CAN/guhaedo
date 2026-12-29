@@ -702,12 +702,14 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
                   <th style="padding:6px 4px;text-align:center;font-weight:600;color:var(--text3);position:sticky;top:0;background:var(--bg)">일</th>
                   <th style="padding:6px 4px;text-align:left;font-weight:600;color:var(--text3);position:sticky;top:0;background:var(--bg)">정보</th>
                   <th style="padding:6px 4px;text-align:right;font-weight:600;color:var(--text3);position:sticky;top:0;background:var(--bg)">㎡</th>
+                  <th id="trade-dong-th" style="padding:6px 4px;text-align:right;font-weight:600;color:var(--text3);position:sticky;top:0;background:var(--bg)">동</th>
                   <th style="padding:6px 4px;text-align:right;font-weight:600;color:var(--text3);position:sticky;top:0;background:var(--bg)">층</th>
                 </tr></thead>
                 <tbody id="trade-tbody"></tbody>
               </table>
             </div>
           </div>
+          <div id="trade-dong-note" style="display:none;font-size:11px;color:var(--text3);line-height:1.5;padding:6px 4px 0">동은 등기까지 끝난 매매만 국토교통부가 공개합니다. 호수는 공개되지 않습니다.</div>
           <div id="trade-more-wrap" style="display:none;text-align:center;padding:6px 0 2px">
             <button id="trade-more-btn" onclick="tradeTableShowMore()" style="background:none;border:1px solid var(--border);border-radius:4px;padding:5px 18px;font-size:12px;color:var(--text2);cursor:pointer">더보기</button>
           </div>
@@ -4436,7 +4438,7 @@ function renderTradeChart(){
     var p=curTradeTab==='monthly'?x.m:x.p;
     if(!p)return;
     if(!monthBuckets[idx])monthBuckets[idx]=[];
-    monthBuckets[idx].push({p:p,a:x.a||0,f:x.f||'',d:x.d||0,day:x.day||'',pre:x.pre||''});
+    monthBuckets[idx].push({p:p,a:x.a||0,f:x.f||'',g:x.g||'',d:x.d||0,day:x.day||'',pre:x.pre||''});
     prices.push(p);
     if(!monthSums[idx]){monthSums[idx]=0;monthCnts[idx]=0;}
     monthSums[idx]+=p;monthCnts[idx]++;
@@ -4447,7 +4449,7 @@ function renderTradeChart(){
     var base=parseInt(idxStr);
     grp.forEach(function(item,i){
       var jitter=n>1?((i/(n-1))-0.5)*0.82:0;
-      scatter.push({x:base+jitter,y:item.p,a:item.a,f:item.f,d:item.d,day:item.day,pre:item.pre||''});
+      scatter.push({x:base+jitter,y:item.p,a:item.a,f:item.f,g:item.g,d:item.d,day:item.day,pre:item.pre||''});
     });
   });
   if(!prices.length){
@@ -4567,7 +4569,7 @@ function renderTradeChart(){
               if(typeof d==='object'&&d!==null&&'x'in d&&'y'in d){
                 if(curTradeTab==='monthly')return '월세 '+Math.round(d.y).toLocaleString()+'만원'+(d.d?' / 보증금 '+fmtPFull(d.d):'')+(d.a?' · '+Math.round(d.a)+'㎡':'');
                 var preLbl=d.pre?(d.pre==='입'?'[입주권] ':'[분양권] '):'';
-                return preLbl+fmtPFull(d.y)+(d.a?' · '+Math.round(d.a)+'㎡':'')+(d.f?' · '+d.f+'층':'');
+                return preLbl+fmtPFull(d.y)+(d.a?' · '+Math.round(d.a)+'㎡':'')+(d.f?' · '+(d.g?dongTxt(d.g)+' ':'')+d.f+'층':'');
               }
               if(c.dataset.label==='건수')return '거래 '+c.raw+'건';
               return '';
@@ -4595,6 +4597,10 @@ function renderTradeChart(){
   renderTradeTable();
 }
 
+// 국토부가 주는 동 이름을 한 모양으로: '105' '제105동' '105동' → '105동', '가' → '가동'
+function dongTxt(g){
+  return String(g).replace(/[<>&"']/g,'').trim().replace(/^제\s*(?=\d)/,'').replace(/\s*동$/,'')+'동';
+}
 function renderTradeTable(){
   var raw=tradeRawData;
   if(!raw)return;
@@ -4602,7 +4608,7 @@ function renderTradeTable(){
   var all=[];
   // x = 해제(취소)된 거래 — 값은 해제일. r = 재계약(갱신) 건.
   if(curTableTab==='all'||curTableTab==='buy')
-    (raw.buy||[]).forEach(function(x){all.push({type:'buy',t:x.t,day:x.day||'',p:x.p,a:x.a,f:x.f||'',pre:x.pre||'',x:x.x||'',r:0});});
+    (raw.buy||[]).forEach(function(x){all.push({type:'buy',t:x.t,day:x.day||'',p:x.p,a:x.a,f:x.f||'',g:x.g,pre:x.pre||'',x:x.x||'',r:0});});
   if(curTableTab==='all'||curTableTab==='jeonse')
     (raw.jeonse||[]).forEach(function(x){all.push({type:'jeonse',t:x.t,day:x.day||'',p:x.p,a:x.a,f:x.f||x.floor||'',x:x.x||'',r:x.r||0});});
   if(curTableTab==='all'||curTableTab==='monthly')
@@ -4631,6 +4637,11 @@ function renderTradeTable(){
   var hasMore=all.length>tradeTablePage*PAGE;
   var moreWrap=ge('trade-more-wrap');
   if(moreWrap)moreWrap.style.display=hasMore?'block':'none';
+  // 동 — 매매만 있다(전월세는 공개 안 함). g: '105'=공개, ''=아직 미공개, 없음=예전에 받은 자료라 모름
+  var hasDong=curTableTab==='all'||curTableTab==='buy';
+  var dth=ge('trade-dong-th'),dnote=ge('trade-dong-note');
+  if(dth)dth.style.display=hasDong?'':'none';
+  if(dnote)dnote.style.display=hasDong&&(raw.buy||[]).some(function(x){return x.g!==undefined;})?'block':'none';
   var prevYm='';
   tbody.innerHTML=visible.map(function(x){
     var ym=x.t?x.t.substring(2).replace('-','.'):'';
@@ -4664,9 +4675,10 @@ function renderTradeTable(){
       rowStyle+=';opacity:.78';
     }
     var infoCell='<td style="padding:6px 4px">'+infoHtml+'</td>';
-    var areaCell='<td style="padding:6px 4px;text-align:right;color:'+(x.x?'#9aa3ad':'var(--text2)')+'">'+(x.a?parseFloat(x.a).toFixed(2)+'㎡':'-')+'</td>';
-    var floorCell='<td style="padding:6px 4px;text-align:right;color:'+(x.x?'#9aa3ad':'var(--text2)')+'">'+(x.f||'-')+'층</td>';
-    return '<tr style="'+rowStyle+'">'+ymCell+dayCell+infoCell+areaCell+floorCell+'</tr>';
+    var areaCell='<td style="padding:6px 4px;text-align:right;color:'+(x.x?'#9aa3ad':'var(--text2)')+'">'+(x.a?parseFloat(x.a).toFixed(2):'-')+'</td>';
+    var floorCell='<td style="padding:6px 4px;text-align:right;white-space:nowrap;color:'+(x.x?'#9aa3ad':'var(--text2)')+'">'+(x.f||'-')+'층</td>';
+    var dongCell=!hasDong?'':'<td style="padding:6px 4px;text-align:right;white-space:nowrap;color:'+(x.g&&!x.x?'var(--text2)':'#9aa3ad')+'">'+(x.type!=='buy'||x.pre||x.g===undefined?'-':x.g?dongTxt(x.g):'<span style="font-size:10px">미공개</span>')+'</td>';
+    return '<tr style="'+rowStyle+'">'+ymCell+dayCell+infoCell+areaCell+dongCell+floorCell+'</tr>';
   }).join('');
 }
 

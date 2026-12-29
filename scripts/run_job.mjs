@@ -84,14 +84,15 @@ async function warm() {
     await sleep(1000);
   }
   console.log(`정상 처리: ${ok}회 / 종료사유: ${stop}`);
-  await saveStatus(handler);
+  await saveStatus(handler, ok > 0 || stop === '한도도달');
   if (!purged) { console.log('❌ 탈퇴한 회원 정리가 안 됐습니다. 위 내용을 확인하세요.'); process.exit(1); }   // 약속한 날에 안 지워지는 일이 조용히 넘어가지 않게
   // 빨간불은 진짜 문제일 때만: 한도 도달이 아닌데 한 건도 처리 못 했을 때
   if (!ok && stop !== '한도도달') { console.log('❌ 이번 회차에 한 건도 처리하지 못했습니다.'); process.exit(1); }
 }
 
+// okAt = 수집이 실제로 된 때. api/trade.js 가 이걸 보고 DB 를 믿을지 정한다(이틀 넘으면 국토부에 직접 물음).
 // 상태 페이지(https://a99.co.kr/api/warm?status=1)가 보여줄 글을 DB 에 남긴다. 태그는 떼고 글자만.
-async function saveStatus(handler) {
+async function saveStatus(handler, good) {
   try {
     const { body } = await call(handler, { status: '1' });
     const lines = body.replace(/<\/(p|h2)>/g, '\n').replace(/<title>.*?<\/title>/g, '').replace(/<[^>]*>/g, '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -100,7 +101,7 @@ async function saveStatus(handler) {
     const k = process.env.SUPABASE_KEY;
     const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/briefs', {
       method: 'POST', headers: { apikey: k, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ id: 'warm_status', data: { at: new Date().toISOString(), lines } }), signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({ id: 'warm_status', data: { at: new Date().toISOString(), lines, ...(good ? { okAt: new Date().toISOString() } : {}) } }), signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) console.log('상태 저장 실패 ' + r.status);
   } catch (e) { console.log('상태 저장 실패 ' + e); }

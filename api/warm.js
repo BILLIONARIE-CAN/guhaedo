@@ -98,15 +98,26 @@ const TOTAL_TASKS = LAWDS.length * MONTHS.length;
 //    DB 스키마는 그대로 두고, cursor 를 TOTAL_TASKS 너머로 계속 올리면서
 //    (cursor - TOTAL_TASKS) 를 갱신 순회 인덱스로 쓴다.
 // ─────────────────────────────────────────────────────────────
+//  (2026-12-29) 동 공개는 등기 뒤라 몇 달 늦다 → 최근 3개월만 돌던 것을 **DB 에 있는 달 전부**(2024-08~)로 넓혔다.
+//    8번 중 3번은 최근 3개월(하루 한 바퀴), 5번은 그 앞 달들(5~6일에 한 바퀴). 하루 호출 수는 그대로.
+//    2024-08 이전은 DB 에 거의 없고, 손님이 볼 때 api/trade.js 가 국토부에 바로 물어 동까지 받아온다.
+//    (전부 저장하면 무료 용량 500MB 를 훌쩍 넘는다: 한 달에 약 18MB)
+//    안 바뀐 줄을 다시 쓰지 않게 하는 일은 DB 규칙(scripts/tx_skip_same.sql)이 한다.
 const REFRESH_MONTHS = MONTHS.slice(0, 3);                      // 최근 3개월
+const DB_FROM = '202408';                                       // DB 가 통째로 갖고 있는 첫 달. ⚠️ trade.js 와 동기화
+const OLDER_MONTHS = (function () { const out = [], now = new Date(); for (let i = 3; ; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), ym = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`; if (ym < DB_FROM) break; out.push(ym); } return out.length ? out : MONTHS.slice(3); })();
 const REFRESH_TASKS = LAWDS.length * REFRESH_MONTHS.length;
+const OLDER_TASKS = LAWDS.length * OLDER_MONTHS.length;
+const pickTask = (i, ms) => ({ lawd: LAWDS[Math.floor(i / ms.length)], ym: ms[i % ms.length], refresh: true });
+// 백필이 끝난 뒤 r번째 일 → 최근 몇 번째 / 지난달 몇 번째
+function refreshPos(r) { const q = Math.floor(r / 8), k = r % 8; return { recent: q * 3 + Math.min(k, 3), older: q * 5 + Math.max(k - 3, 0), isRecent: k < 3 }; }
 
 function taskAt(c) {
   if (c < TOTAL_TASKS) {
     return { lawd: LAWDS[Math.floor(c / MONTHS.length)], ym: MONTHS[c % MONTHS.length], refresh: false };
   }
-  const ri = (c - TOTAL_TASKS) % REFRESH_TASKS;
-  return { lawd: LAWDS[Math.floor(ri / REFRESH_MONTHS.length)], ym: REFRESH_MONTHS[ri % REFRESH_MONTHS.length], refresh: true };
+  const pos = refreshPos(c - TOTAL_TASKS);
+  return pos.isRecent ? pickTask(pos.recent % REFRESH_TASKS, REFRESH_MONTHS) : pickTask(pos.older % OLDER_TASKS, OLDER_MONTHS);
 }
 
 // 지번을 2개 이상 단지가 공유하는 목록 (scripts/build_shared_jibun.js 생성)
@@ -179,6 +190,10 @@ function cxOf(x) {
   if (!String(x.cdealType || '').trim()) return '';
   return String(x.cdealDay || '').trim() || '1';
 }
+// 동(棟) — 국토부는 등기까지 끝난 매매만 동을 공개한다. 빈 값 '' = 아직 공개 안 됨(화면에 '미공개').
+//    등기는 계약 몇 달 뒤에 끝나므로 지난 달도 계속 다시 받아야 채워진다(아래 taskAt). 호수는 어디에도 공개되지 않는다.
+//    ⚠️ trade.js 에 같은 함수가 있다 — 고칠 때 반드시 동기화.
+function dongOf(x) { return String(x.aptDong || '').trim(); }
 function rnOf(x) { return String(x.contractType || '').trim() === '갱신' ? 1 : 0; }
 function parseJibun(s) { const m = String(s || '').trim().match(/^산?(\d+)(?:-(\d+))?/); return m ? { bon: parseInt(m[1]), bu: m[2] != null ? parseInt(m[2]) : null } : null; }
 function jbCompat(a, b) { return !!(a && b && a.bon === b.bon && (a.bu == null || b.bu == null || a.bu === b.bu)); }
@@ -327,9 +342,9 @@ module.exports = async (req, res) => {
     const cursor = (st && !st.empty) ? (st.cursor || 0) : 0;
     const done = cursor >= TOTAL_TASKS;
     const pct = ((Math.min(cursor, TOTAL_TASKS) / TOTAL_TASKS) * 100).toFixed(1);
-    // 백필이 끝난 뒤엔 '최근 3개월 상시 갱신'을 몇 바퀴째 돌고 있는지 보여준다
-    const lap = done ? Math.floor((cursor - TOTAL_TASKS) / REFRESH_TASKS) + 1 : 0;
-    const lapPct = done ? ((((cursor - TOTAL_TASKS) % REFRESH_TASKS) / REFRESH_TASKS) * 100).toFixed(1) : '0';
+    // 백필이 끝난 뒤엔 최근 3개월·지난 21개월을 어디까지 다시 받았는지 보여준다
+    const pos = refreshPos(Math.max(cursor - TOTAL_TASKS, 0));
+    const lapPct = ((pos.recent % REFRESH_TASKS) / REFRESH_TASKS * 100).toFixed(1), oldPct = ((pos.older % OLDER_TASKS) / OLDER_TASKS * 100).toFixed(1);
 
     const [aptTotal, blank, newReports, discRow, metricsAt] = await Promise.all([
       countOf('apt_map?select=code'),
@@ -365,7 +380,7 @@ module.exports = async (req, res) => {
       + `<body style="font-family:sans-serif;padding:20px;line-height:1.8">`
       + `<h2>아구구 백그라운드 작업 상태</h2>`
       + `<p>실거래가 워밍(전국 24개월 백필): <b>${pct}%</b> (${Math.min(cursor, TOTAL_TASKS)} / ${TOTAL_TASKS} 태스크) — ${done ? '✅ 완료' : '⏳ 진행 중'}</p>`
-      + (done ? `<p>최근 3개월 상시 갱신: <b>${lap}바퀴째</b> · 이번 바퀴 ${lapPct}% (${REFRESH_MONTHS.join(', ')})</p>` : '')
+      + (done ? `<p>최근 3개월 다시 받기(하루 한 바퀴): 이번 바퀴 <b>${lapPct}%</b> (${REFRESH_MONTHS.join(', ')})</p><p>지난 달 전부 다시 받기(5~6일에 한 바퀴, 동·취소 반영): 이번 바퀴 <b>${oldPct}%</b> (${OLDER_MONTHS[OLDER_MONTHS.length - 1]}~${OLDER_MONTHS[0]})</p>` : '')
       + `<p>오늘 국토부 호출: ${(st && st.calls_today) || 0} · 마지막 실행일: ${warmLine}</p>`
       + `<p><b>시세 계산</b>(매일 새벽 4시): ${metricsLine}</p>`
       + `<p>누락단지 탐색: ${discLine}</p>`
@@ -417,7 +432,7 @@ module.exports = async (req, res) => {
       const rows = [];
       for (const rec of complexes) {
         const match = makeMatcher(rec);
-        const buy = bRaw.filter(match).map(x => ({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.dealAmount), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), x: cxOf(x) }));
+        const buy = bRaw.filter(match).map(x => ({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.dealAmount), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), g: dongOf(x), x: cxOf(x) }));
         pRaw.filter(match).forEach(x => buy.push({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.dealAmount), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), x: cxOf(x), pre: String(x.ownershipGbn || '').trim().startsWith('입') ? '입' : '분' }));
         const rents = rRaw.filter(match);
         const jeonse = rents.filter(x => !parsePrice(x.monthlyRent)).map(x => ({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.deposit), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), x: cxOf(x), r: rnOf(x) }));
@@ -481,7 +496,7 @@ module.exports = async (req, res) => {
     const rows = [];
     for (const rec of complexes) {
       const match = makeMatcher(rec);
-      const buy = bRaw.filter(match).map(x => ({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.dealAmount), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), x: cxOf(x) }));
+      const buy = bRaw.filter(match).map(x => ({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.dealAmount), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), g: dongOf(x), x: cxOf(x) }));
       pRaw.filter(match).forEach(x => buy.push({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.dealAmount), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), x: cxOf(x), pre: String(x.ownershipGbn || '').trim().startsWith('입') ? '입' : '분' }));
       const rents = rRaw.filter(match);
       const jeonse = rents.filter(x => !parsePrice(x.monthlyRent)).map(x => ({ t: mapT(x), day: String(x.dealDay || '').trim(), p: parsePrice(x.deposit), a: parseFloat(x.excluUseAr || 0), f: String(x.floor || '').trim(), x: cxOf(x), r: rnOf(x) }));
@@ -498,5 +513,5 @@ module.exports = async (req, res) => {
   }
 
   await saveState(cursor, calls_today, today, startCursor);
-  res.status(200).json({ ok: true, mode: cursor >= TOTAL_TASKS ? '최근3개월 갱신' : '백필', processed, cursor, totalTasks: TOTAL_TASKS, percent: ((Math.min(cursor, TOTAL_TASKS) / TOTAL_TASKS) * 100).toFixed(1) + '%', calls_today, day: today });
+  res.status(200).json({ ok: true, mode: cursor >= TOTAL_TASKS ? '전체 다시 받기' : '백필', processed, cursor, totalTasks: TOTAL_TASKS, percent: ((Math.min(cursor, TOTAL_TASKS) / TOTAL_TASKS) * 100).toFixed(1) + '%', calls_today, day: today });
 };

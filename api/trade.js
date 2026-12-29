@@ -79,14 +79,31 @@ function rowEmpty(row) {
   return (n(row.buy) + n(row.jeonse) + n(row.monthly)) === 0;
 }
 
+// 자동 수집(워밍)이 살아 있으면 2024-08 부터는 DB 가 최신이다.
+//  워밍은 **바뀐 줄만** 저장하므로(scripts/tx_skip_same.sql) 안 바뀐 줄은 fetched_at 이 옛날 그대로다.
+//  → 날짜만 보고 '오래됐다'고 국토부를 다시 부르면 안 된다. 워밍이 이틀 넘게 멈추면 예전처럼 날짜로 판단한다.
+//  동(g) 칸이 아직 없는 옛 줄은 믿지 않는다 (다시 받으면 동이 채워진다).
+async function warmAlive() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/briefs?id=eq.warm_status&select=ok:data->>okAt`, { headers: supaHeaders(), signal: AbortSignal.timeout(2000) });
+    const a = await r.json();
+    return !!(a && a[0] && a[0].ok && Date.now() - Date.parse(a[0].ok) < 2 * 86400000);
+  } catch { return false; }
+}
+const DB_FROM = '202408';   // DB 가 통째로 갖고 있는 첫 달. ⚠️ warm.js 와 동기화
+const hasDong = row => (row.buy || []).every(x => x.pre || 'g' in x);
+function trusted(row, ym, alive) { return alive && ym >= DB_FROM && !rowEmpty(row) && hasDong(row); }
+// 2024-08 이전은 워밍이 안 돈다. 동 칸이 없는 옛 줄은 국토부에 다시 물어야 동이 나온다.
+const oldNoDong = (row, ym) => ym < DB_FROM && !hasDong(row);
+
 // 캐시 조회
 async function getCached(code, ym) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
   try {
-    const r = await fetch(
+    const [r, alive] = await Promise.all([fetch(
       `${SUPABASE_URL}/rest/v1/apt_transactions?kapt_code=eq.${encodeURIComponent(code)}&ym=eq.${ym}&select=buy,jeonse,monthly,lawd_cd,apt_name,fetched_at`,
       { headers: supaHeaders(), signal: AbortSignal.timeout(2500) }
-    );
+    ), warmAlive()]);
     const rows = await r.json();
     if (!Array.isArray(rows) || !rows[0]) return null;
     const row = rows[0];
@@ -104,6 +121,8 @@ async function getCached(code, ym) {
     const cutRecent = new Date(); cutRecent.setMonth(cutRecent.getMonth()-2);
     const age = Date.now() - new Date(row.fetched_at).getTime();
     const empty = rowEmpty(row);
+    if (trusted(row, ym, alive)) return row;
+    if (oldNoDong(row, ym)) return null;
     if (ymDate < cutPerm) return (!empty || age < ZERO_TTL) ? row : null;  // 7개월+ : 거래 있으면 영구, 0건이면 30일
     if (ymDate < cutRecent) return age < 7*86400000 ? row : null;          // 2~7개월 : 7일 TTL
     return age < 86400000 ? row : null;                                   // 최근 2개월 : 24시간 TTL
@@ -114,10 +133,10 @@ async function getCached(code, ym) {
 async function getCachedBatch(code, months) {
   if (!SUPABASE_URL || !SUPABASE_KEY || !months.length) return {};
   try {
-    const r = await fetch(
+    const [r, alive] = await Promise.all([fetch(
       `${SUPABASE_URL}/rest/v1/apt_transactions?kapt_code=eq.${encodeURIComponent(code)}&ym=in.(${months.join(',')})&select=ym,buy,jeonse,monthly,lawd_cd,apt_name,fetched_at`,
       { headers: supaHeaders(), signal: AbortSignal.timeout(3500) }
-    );
+    ), warmAlive()]);
     const rows = await r.json();
     const out = {};
     if (Array.isArray(rows)) {
@@ -129,7 +148,9 @@ async function getCachedBatch(code, months) {
         const age = Date.now() - new Date(row.fetched_at).getTime();
         let ok;
         const empty = rowEmpty(row);
-        if (ymDate < cutPerm) ok = !empty || age < ZERO_TTL;  // 7개월+ : 거래 있으면 영구, 0건이면 30일
+        if (trusted(row, row.ym, alive)) ok = true;
+        else if (oldNoDong(row, row.ym)) ok = false;
+        else if (ymDate < cutPerm) ok = !empty || age < ZERO_TTL;  // 7개월+ : 거래 있으면 영구, 0건이면 30일
         else if (ymDate < cutRecent) ok = age < 7*86400000;   // 2~7개월 : 7일 TTL(취소 반영)
         else ok = age < 86400000;                             // 최근 2개월 : 24시간 TTL
         if (ok) out[row.ym] = row;
@@ -312,6 +333,8 @@ export default async function handler(req, res) {
     return String(x.cdealDay || '').trim() || '1';
   }
   // 전월세 계약구분: '갱신' = 살던 세입자가 재계약한 건(새로 구한 시세가 아님)
+  // 동(棟) — 등기까지 끝난 매매만 공개. '' = 아직 공개 안 됨. ⚠️ warm.js 와 동기화.
+  function dongOf(x) { return String(x.aptDong || '').trim(); }
   function rnOf(x) { return String(x.contractType || '').trim() === '갱신' ? 1 : 0; }
 
   // 준공년도 (프론트에서 전달 → 건축년도 크로스체크용)
@@ -477,7 +500,7 @@ export default async function handler(req, res) {
       ]);
       const mBuy = bRaw.filter(x => aptMatch(x)).map(x => ({
         t: mapT(x), day: String(x.dealDay||'').trim(), p: parsePrice(x.dealAmount),
-        a: parseFloat(x.excluUseAr||0), f: String(x.floor||'').trim(), x: cxOf(x)
+        a: parseFloat(x.excluUseAr||0), f: String(x.floor||'').trim(), g: dongOf(x), x: cxOf(x)
       }));
       pRaw.filter(x => aptMatch(x)).forEach(x => {
         mBuy.push({ t: mapT(x), day: String(x.dealDay||'').trim(), p: parsePrice(x.dealAmount),
@@ -582,7 +605,7 @@ export default async function handler(req, res) {
   const buy = buyRaw.flat().filter(x => aptMatch(x)).map(x => ({
     t: `${parseInt(x.dealYear)}-${String(parseInt(x.dealMonth)||1).padStart(2,'0')}`,
     day: String(x.dealDay||'').trim(), p: parsePrice(x.dealAmount),
-    a: parseFloat(x.excluUseAr||0), f: String(x.floor||'').trim(), x: cxOf(x)
+    a: parseFloat(x.excluUseAr||0), f: String(x.floor||'').trim(), g: dongOf(x), x: cxOf(x)
   }));
 
   // 분양권/입주권 전매 → 매매 시리즈에 병합 (pre: '분'|'입' 플래그로 구분)
