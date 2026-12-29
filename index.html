@@ -924,32 +924,32 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
             <button class="doc-btn" onclick="docOpen('registry')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/deed.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">등기부등본</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">인터넷등기소</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">인터넷등기소에서 열기</div>
             </button>
             <button class="doc-btn" onclick="docOpen('building')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/bldgdoc.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">건축물대장</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">층수·면적·승인일</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">여기서 바로 보기</div>
             </button>
             <button class="doc-btn" onclick="docOpen('land')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/landdoc.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">토지대장</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">지목·면적·공시지가</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">여기서 바로 보기</div>
             </button>
             <button class="doc-btn" onclick="docOpen('jijuk')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/parcel.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">지적도</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">땅 경계·번지</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">정부24에서 열기</div>
             </button>
             <button class="doc-btn" onclick="docOpen('imya')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/forest.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">임야도</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">주변 산·임야 경계</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">정부24에서 열기</div>
             </button>
             <button class="doc-btn" onclick="docOpen('landuse')" style="padding:14px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:inherit;text-align:center">
               <img src="/icons/landuse.png" width="44" height="44" alt="" style="display:block;margin:0 auto 6px">
               <div style="font-size:12px;font-weight:700;color:var(--text)">토지이용계획</div>
-              <div style="font-size:10px;color:var(--text3);margin-top:2px">용도지역·규제</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">토지이음에서 열기</div>
             </button>
           </div>
 
@@ -3956,10 +3956,10 @@ function docList(title,th,rows){return '<div style="font-size:14px;font-weight:7
 function docWait(res,n){res.innerHTML='<div role="status" style="padding:16px;text-align:center;color:var(--text3);font-size:13px">'+n+' 찾는 중...</div>';}
 function docFail(res,msg,url,label){res.innerHTML='<div role="status" style="padding:14px;background:#fff3cd;border-radius:var(--radius-sm);font-size:13px;color:#6b4e00;line-height:1.8"><img src="/icons/warn.png" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:5px">'+msg+'<br><a href="'+url+'" target="_blank" rel="noopener" style="color:var(--green-dark);font-weight:700">'+label+'</a></div>';}
 let docHtml='';
-function docShow(res,title,body,note){
+function docShow(res,title,body,note,url,label){
   const html='<div style="font-size:16px;font-weight:700;margin-bottom:10px;color:#1a1a1a">'+title+'</div>'+body+'<p style="margin-top:10px;font-size:12px;color:#5b6470">'+note+'</p>';
   docHtml=html;
-  res.innerHTML=html+'<button onclick="docPrint()" style="margin-top:12px;padding:9px 22px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:700;font-family:inherit">인쇄</button>';
+  res.innerHTML=html+'<button onclick="docPrint()" style="margin-top:12px;padding:9px 22px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:700;font-family:inherit">인쇄</button>'+'<a href="'+url+'" target="_blank" rel="noopener" style="display:inline-block;margin:12px 0 0 8px;padding:8px 18px;border:1px solid var(--green-dark);color:var(--green-dark);border-radius:var(--radius-sm);font-size:14px;font-weight:700;text-decoration:none">'+label+'</a>';
 }
 async function docGet(u){const r=await fetch(u);const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);return j;}
 // 브이월드(국토교통부 공간정보)는 해외 서버(우리 Cloudflare)를 막고 일반 호출도 막아서, 방문자 화면에서 스크립트 방식으로만 받을 수 있다.
@@ -3987,51 +3987,6 @@ async function docLand(pnu){
   all.forEach(function(x){if(!seen[x.stdrYear]){seen[x.stdrYear]=1;price.push([x.stdrYear,Number(x.pblntfPclnd)||0]);}});
   return {item:all[0]||null,price:price.slice(0,5)};
 }
-// ── 지적도: 땅 경계 자료를 받아 직접 그린다. wide 는 보는 넓이(m, 가운데에서 옆 끝까지)
-async function docParcels(q){
-  const get=n=>docVworld('req/data?service=data&request=GetFeature&data=LP_PA_CBND_BUBUN&crs=EPSG:4326&geometry=true&attribute=true&size=1000&page='+n+'&'+q).then(d=>d.response);
-  const a=await get(1); if(a.status==='NOT_FOUND')return {list:[],total:0};
-  if(a.status!=='OK')throw new Error('브이월드 응답 없음');
-  const n=Math.min(3,+a.page.total||1),more=n>1?await Promise.all([2,3].slice(0,n-1).map(get)):[];
-  return {list:[a].concat(more).flatMap(r=>r.result?r.result.featureCollection.features:[]),total:+a.record.total||0};
-}
-const docRings=f=>(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates);
-async function docMap(pnu,wide){
-  const me=(await docParcels('attrFilter=pnu:=:'+pnu)).list[0]; if(!me)return null;
-  let x0=180,x1=-180,y0=90,y1=-90; docRings(me).forEach(p=>p[0].forEach(c=>{x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1]);}));
-  const cx=(x0+x1)/2,cy=(y0+y1)/2,my=111000,mx=111320*Math.cos(cy*Math.PI/180),W=760,H=560;
-  const fit=Math.max((x1-x0)*mx/2,(y1-y0)*my/2*W/H)*1.25, half=Math.min(1200,Math.max(wide||60,fit)),k=W/2/half,hy=half*H/W;
-  const box=[cx-half/mx,cy-hy/my,cx+half/mx,cy+hy/my].map(v=>v.toFixed(7)).join(',');
-  const r=await docParcels('geomFilter=BOX('+box+')'),X=c=>(W/2+(c[0]-cx)*mx*k).toFixed(1),Y=c=>(H/2-(c[1]-cy)*my*k).toFixed(1);
-  const jm=f=>String(f.properties.jibun||'').trim(),kind=f=>jm(f).slice(-1),COL={도:'#ECEFF3',천:'#DCEBFA',구:'#DCEBFA',유:'#DCEBFA',임:'#E3F1E1'};
-  let shapes='',labels='',hit=''; const T=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+a+'>'+docEsc(t)+'</text>';
-  r.list.concat(r.list.some(f=>f.properties.pnu===pnu)?[]:[me]).forEach(f=>{
-    const on=f.properties.pnu===pnu,P=docRings(f),d=P.map(p=>p.map(g=>'M'+g.map(c=>X(c)+' '+Y(c)).join('L')+'Z').join('')).join('');
-    const path='<path d="'+d+'" fill="'+(on?'#FFE27A':COL[kind(f)]||'#fff')+'" fill-rule="evenodd" stroke="'+(on?'#1652DC':'#9AA3AF')+'" stroke-width="'+(on?2.6:.8)+'"/>'; on?hit=path:shapes+=path;
-    const g=P.map(p=>p[0]).sort((a,b)=>b.length-a.length)[0]; let A=0,sx=0,sy=0,l=1e9,rr=-1e9,t=1e9,bb=-1e9;   // 가운데 점과 크기
-    for(let i=0;i<g.length-1;i++){const a=[+X(g[i]),+Y(g[i])],b=[+X(g[i+1]),+Y(g[i+1])],c=a[0]*b[1]-b[0]*a[1];A+=c;sx+=(a[0]+b[0])*c;sy+=(a[1]+b[1])*c;l=Math.min(l,a[0]);rr=Math.max(rr,a[0]);t=Math.min(t,a[1]);bb=Math.max(bb,a[1]);}
-    if(!A)return; const px=(sx/A/3).toFixed(1),py=(sy/A/3+4).toFixed(1),name=jm(f).replace(/(\S)([가-힣])$/,'$1 $2').replace(/\s+/g,' ');
-    if(on)hit+=T(px,py,name,'font-size="16" font-weight="700" fill="#0C2F85" stroke="#fff" stroke-width="4" paint-order="stroke"');
-    else if(rr-l>name.length*6.2&&bb-t>13&&Math.abs(A)/2>name.length*85&&kind(f)!=='도')labels+=T(px,py,name,'font-size="10.5" fill="#4b5563"');
-  });
-  const step=[10,20,50,100,200,500].find(v=>v*k>70)||500,sw=step*k;
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="지적도" style="display:block;width:100%;height:auto;background:#fff;border:1px solid #cfd5db;font-family:\'Malgun Gothic\',sans-serif">'+shapes+labels+hit
-    +'<g transform="translate(16 '+(H-18)+')"><rect x="-8" y="-20" width="'+(sw+16).toFixed(0)+'" height="30" fill="#fff" opacity=".9"/><path d="M0 -5V0H'+sw.toFixed(1)+'V-5" fill="none" stroke="#111" stroke-width="1.6"/>'+T((sw/2).toFixed(1),-6,step+'m','font-size="11" fill="#111"')+'</g>'
-    +'<g transform="translate('+(W-28)+' 34)"><circle r="17" fill="#fff" stroke="#cfd5db"/><path d="M0 -12L6 6L0 2L-6 6Z" fill="#111"/></g></svg>';
-  return {svg:svg,half:half,fit:fit,me:me,cut:r.total>3000,forest:kind(me)==='임'||pnu[10]==='2'};
-}
-async function docShowMap(res,wide,forest){
-  const d=docInfo,GOV='https://www.gov.kr/',name=forest?'임야도':'지적도'; docWait(res,name);
-  try{
-    const m=await docMap(d.pnu,wide); if(d!==docInfo)return;
-    if(!m){docFail(res,'이 번지의 땅 경계를 찾을 수 없어요.',GOV,'정부24에서 '+name+' 보기');return;}
-    docShow(res,name,'<div style="font-size:13px;color:#374151;margin-bottom:8px">'+docEsc(d.jibunAddr||m.me.properties.addr)+(forest&&!m.forest?' · 이 땅은 임야가 아닙니다. 주변 임야는 초록색으로 표시됩니다.':'')+'</div>'+m.svg,
-      '노란색이 찾으신 땅, 초록색이 임야, 회색이 도로, 하늘색이 하천입니다. 국토교통부 연속지적도라 실제 측량 경계와 다를 수 있습니다. 제출용은 정부24에서 발급받으세요.'+(m.cut?' 너무 넓어 일부 땅은 빠졌습니다.':''));
-    const z=document.createElement('div');z.style.cssText='display:flex;gap:8px;margin:12px 0 0';
-    [['가까이',m.half/2,m.half<=Math.max(60,m.fit)*1.01],['멀리',m.half*2,m.half>=1200]].forEach(b=>{const x=document.createElement('button');x.type='button';x.textContent=b[0];x.disabled=b[2];x.style.cssText='padding:9px 18px;border:1px solid var(--green-dark);background:#fff;color:var(--green-dark);border-radius:var(--radius-sm);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer'+(b[2]?';opacity:.4;cursor:default':'');x.onclick=()=>docShowMap(res,b[1],forest);z.appendChild(x);});
-    res.querySelector('svg').after(z);
-  }catch(e){docFail(res,'지금은 '+name+'를 받아오지 못했어요.',GOV,'정부24에서 '+name+' 보기');}
-}
 async function docOpen(type){
   const d=docInfo;
   if(!d.bCode){toast('먼저 주소를 검색해주세요.');return;}
@@ -4039,18 +3994,18 @@ async function docOpen(type){
   res.style.display='block';
   const fullAddr=docFullAddr();
 
-  function copyAndOpen(url, label, note=''){
-    navigator.clipboard.writeText(fullAddr).catch(()=>{});
-    window.open(url,'_blank');
-    res.innerHTML=`<div style="background:var(--green-bg);border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;color:var(--green-deeper)">
-      <b>${label}</b>이 열렸습니다. 아래 주소가 클립보드에 복사됐어요 — 사이트 검색창에 붙여넣기(Ctrl+V) 하세요.
-      ${note?'<br><span style="font-size:11px;opacity:.8">'+note+'</span>':''}
-      <div style="margin-top:8px;padding:6px 10px;background:#fff;border-radius:4px;font-size:12px;color:var(--text);font-weight:600">${fullAddr}</div>
-    </div>`;
+  // 공식 사이트를 새 창으로 연다. direct=그 땅이 바로 뜨는 주소, 아니면 주소를 복사해 두고 붙여넣게 한다
+  function openSite(url,label,direct){
+    if(!direct)navigator.clipboard.writeText(fullAddr).catch(()=>{});
+    window.open(url,'_blank','noopener');
+    res.innerHTML='<div role="status" style="background:var(--green-bg);border-radius:var(--radius-sm);padding:14px 16px;font-size:14px;color:#1a1a1a;line-height:1.7"><b>'+label+'</b> 화면을 새 창으로 열었습니다.<br>'
+      +(direct?docEsc(fullAddr)+' 내용이 바로 나옵니다.':'주소를 복사해 두었습니다. 검색칸에 붙여넣기(Ctrl+V) 하세요.<div style="margin-top:8px;padding:8px 12px;background:#fff;border-radius:4px;font-weight:700">'+docEsc(fullAddr)+'</div>')
+      +'<div style="margin-top:8px"><a href="'+url+'" target="_blank" rel="noopener" style="color:var(--green-dark);font-weight:700">창이 안 열렸으면 여기를 누르세요</a></div></div>';
   }
+  const GOV24='https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=';   // 토지대장 13100000026 · 지적도(임야도) 13100000027 · 건축물대장 15000000098
 
   if(type==='registry'){
-    copyAndOpen('https://www.iros.go.kr/index.jsp','인터넷등기소');
+    openSite('https://www.iros.go.kr/index.jsp','인터넷등기소');
     return;
   }
   if(type==='land'){
@@ -4058,39 +4013,27 @@ async function docOpen(type){
     try{
       const j=await docLand(d.pnu);
       const L=j.item;
-      if(!L){docFail(res,'이 주소의 토지 정보를 찾을 수 없어요.','https://www.gov.kr/','정부24에서 토지대장 보기');return;}
+      if(!L){docFail(res,'이 주소의 토지 정보를 찾을 수 없어요.',GOV24+'13100000026','정부24에서 토지대장 보기');return;}
       const use=[L.prposArea1Nm,L.prposArea2Nm].filter(x=>x&&!/지정되지/.test(x)).join(', ');
       docShow(res,'토지 정보',docTable([
         ['소재지',d.jibunAddr],['지목',L.lndcgrCodeNm],['면적',docArea(L.lndpclAr)],['용도지역',use],['이용상황',L.ladUseSittnNm],
         ['도로',L.roadSideCodeNm],['땅 모양',[L.tpgrphHgCodeNm,L.tpgrphFrmCodeNm].filter(Boolean).join(', ')],
         ['개별공시지가',j.price&&j.price[0]&&j.price[0][1]?j.price[0][1].toLocaleString()+'원/㎡ ('+j.price[0][0]+'년)':'']])
         +(j.price&&j.price.length>1?docList('공시지가 흐름',['년도','원/㎡'],j.price.map(x=>[x[0]+'년',x[1]?x[1].toLocaleString():'-'])):''),
-        '국토교통부 토지특성 자료입니다. 제출용 토지대장은 정부24에서 발급받으세요.');
-    }catch(e){docFail(res,'지금은 토지 정보를 받아오지 못했어요.','https://www.gov.kr/','정부24에서 토지대장 보기');}
+        '국토교통부 자료로 참고용입니다. 제출용은 정부24에서 발급받으세요.',GOV24+'13100000026','정부24에서 토지대장 발급');
+    }catch(e){docFail(res,'지금은 토지 정보를 받아오지 못했어요.',GOV24+'13100000026','정부24에서 토지대장 보기');}
     return;
   }
-  if(type==='jijuk'){docShowMap(res,0,false);return;}
-  if(type==='imya'){docShowMap(res,400,true);return;}
-  if(type==='landuse'){
-    docWait(res,'토지이용계획');
-    const EUM='https://www.eum.go.kr/';
-    try{
-      const [use,ch,m]=await Promise.all([docNed('getLandUseAttr','landUses',d.pnu),docLand(d.pnu).catch(()=>({item:null,price:[]})),docMap(d.pnu,120).catch(()=>null)]);
-      if(d!==docInfo)return;
-      if(!use.length){docFail(res,'이 주소의 토지이용계획을 찾을 수 없어요.',EUM,'토지이음에서 보기');return;}
-      const seen={},rows=use.filter(x=>{const k=x.prposAreaDstrcCodeNm+x.cnflcAtNm;return x.prposAreaDstrcCodeNm&&!seen[k]&&(seen[k]=1);}),kuk=x=>/^UQ/.test(x.prposAreaDstrcCode||'');
-      const say=a=>a.length?a.map(x=>x.prposAreaDstrcCodeNm+(x.cnflcAtNm&&x.cnflcAtNm!=='포함'?'('+x.cnflcAtNm+')':'')).join(', '):'';
-      const L=ch.item||{},P=ch.price[0]||[],permit=rows.some(x=>/토지거래계약/.test(x.prposAreaDstrcCodeNm));
-      docShow(res,'토지이용계획',(permit?'<div style="border:1.5px solid #b45309;background:#fff8eb;color:#7a4b00;border-radius:6px;padding:11px 14px;font-size:14px;font-weight:700;margin-bottom:12px">토지거래허가구역으로 나옵니다. 계약 전에 시·군·구청에서 꼭 확인하세요.</div>':'')
-        +docTable([['소재지',d.jibunAddr],['지목',L.lndcgrCodeNm],['면적',docArea(L.lndpclAr)],['개별공시지가',P[1]?P[1].toLocaleString()+'원/㎡ ('+P[0]+'년)':''],['국토계획법 지역·지구',say(rows.filter(kuk))],['다른 법령 지역·지구',say(rows.filter(x=>!kuk(x)))]])
-        +(m?'<div style="margin-top:16px">'+m.svg+'</div>':''),
-        "'저촉'은 일부가 걸린다는 뜻, '접함'은 맞닿아 있다는 뜻입니다. 국토교통부 자료로 참고용입니다. 건축 제한은 토지이음에서, 제출용 확인서는 정부24에서 확인하세요.");
-    }catch(e){docFail(res,'지금은 토지이용계획을 받아오지 못했어요.',EUM,'토지이음에서 보기');}
+  if(type==='jijuk'){openSite(GOV24+'13100000027','정부24 지적도 신청');return;}
+  if(type==='imya'){openSite(GOV24+'13100000027','정부24 임야도 신청');return;}
+  if(type==='landuse'){   // 토지이음은 필지 번호로 그 땅 화면을 바로 연다
+    if(/^\d{19}$/.test(d.pnu||''))openSite('https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?isNoScr=script&mode=search&pnu='+d.pnu,'토지이음 토지이용계획',true);
+    else openSite('https://www.eum.go.kr/','토지이음');
     return;
   }
   if(type==='building'){
     docWait(res,'건축물대장');
-    const GOV='https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000016';
+    const GOV=GOV24+'15000000098';
     try{
       const j=await docGet(`/api/building?sigunguCd=${d.sigunguCd}&bjdongCd=${d.bjdongCd}&bun=${d.bun}&ji=${d.ji||0}&san=${d.san||0}`);
       const T=(j.list||[]).slice().sort((a,b)=>String(a.dongNm||'').localeCompare(String(b.dongNm||''),'ko',{numeric:true})),R=(j.recap||[])[0]||{};
@@ -4107,7 +4050,7 @@ async function docOpen(type){
         ['세대수',hh?hh.toLocaleString()+'세대':''],['주차',park?park.toLocaleString()+'대':''],['대지면적',docArea(pick('platArea'))],['건축면적',docArea(pick('archArea'))],['연면적',docArea(pick('totArea',1))],
         ['건폐율',pick('bcRat')?pick('bcRat')+'%':''],['용적률',pick('vlRat')?pick('vlRat')+'%':''],['사용승인일',docDay(t(R.useAprDay)||days[0])]])
         +(T.length>1?docList('동별 내용',['동','용도','층수','세대','연면적','사용승인일'],T.map(b=>[t(b.dongNm)||t(b.bldNm)||'-',t(b.mainPurpsCdNm)||'-',floor(b)||'-',+b.hhldCnt?b.hhldCnt+'세대':'-',docArea(b.totArea)||'-',docDay(t(b.useAprDay))||'-'])):''),
-        '국토교통부 건축물대장 자료입니다. 대장에 없는 항목은 빼고 보여드립니다. 제출용은 정부24에서 발급받으세요.');
+        '국토교통부 자료로 참고용입니다. 대장에 없는 항목은 빼고 보여드립니다. 제출용은 정부24에서 발급받으세요.',GOV,'정부24에서 건축물대장 발급');
     }catch(e){docFail(res,'지금은 건축물대장을 받아오지 못했어요.',GOV,'정부24에서 건축물대장 보기');}
   }
 }
