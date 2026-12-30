@@ -211,7 +211,7 @@ function noAgree(){ note('say','!동의하셔야 파트너스를 쓸 수 있습�
 async function agreeNow(ev){
   ev.preventDefault(); if([el('ra1'),el('ra2')].some(function(x){ return x&&!x.checked; })) return pm(el('ra2')?'두 가지 모두 동의해 주세요.':'동의에 체크해 주세요.');
   var b=el('rab'); b.disabled=true;
-  try{ await rpc('agree_latest',{p_version:AGREE_VERSION}); shut(); note('say','동의해 주셔서 감사합니다.'); await load(); }catch(e){ if(el('agp')){ pm(friendly(e)); b.disabled=false; } else show('err',friendly(e)); }
+  try{ await rpc('agree_latest',{p_version:AGREE_VERSION}); shut(); await load(); }catch(e){ if(el('agp')){ pm(friendly(e)); b.disabled=false; } else show('err',friendly(e)); }
 }
 // 탈퇴: 신청하면 지도에서 바로 내려가고, 7일 동안은 로그인해서 취소할 수 있다
 function askQuit(){

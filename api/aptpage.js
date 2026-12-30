@@ -551,11 +551,25 @@ const SIDO2 = { '11':'서울','26':'부산','27':'대구','28':'인천','29':'�
   '51':'강원','52':'전북' };
 
 // ⚠️ chg_pct 등은 build_metrics.sql 재실행 전엔 없는 컬럼 → 400. 1회 폴백 후 기본 컬럼만 사용.
-const RANK_SEL_FULL = 'kapt_code,name,dong,units,movein,rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt,chg_pct,deal_cnt_prev,price_prev_m,chg_base_ym';
+const RANK_SEL_FULL = 'kapt_code,name,dong,units,movein,rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt,chg_pct,deal_cnt_prev,price_prev_m,chg_base_ym,chg_cur_m,chg_cnt,price_avg_m,jeonse_avg_m';
 const RANK_SEL_BASE = 'kapt_code,name,dong,units,movein,rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt';
+// 같은 거래를 나눠 쓰는 쌍둥이 단지(분양·임대로 따로 등록된 한 단지 등)는 순위에 하나만 올린다.
+//  숫자가 전부 같으면 쌍둥이로 본다. 남길 것: 임대가 아닌 쪽 → 세대수 많은 쪽.
+async function dropTwins(rows, limit) {
+  const key = r => r.price_m ? [r.dong, r.rep_area_m2, r.price_m, r.price_avg_m, r.deal_cnt, r.jeonse_m].join('|') : r.kapt_code;
+  const g = new Map(); rows.forEach(r => { const k = key(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  const twins = [...g.values()].filter(v => v.length > 1).flat().map(r => r.kapt_code);
+  const sale = {};
+  if (twins.length) try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/apt_map?select=code,sale&code=in.(' + twins.map(encodeURIComponent).join(',') + ')', { headers: { apikey: SUPABASE_ANON }, signal: AbortSignal.timeout(2500) });
+    (await r.json()).forEach(x => { sale[x.code] = x.sale || ''; });
+  } catch (e) {}
+  const rent = r => /임대/.test(r.name || '') || /임대/.test(sale[r.kapt_code] || '') ? 1 : 0;
+  return [...g.values()].map(v => v.length < 2 ? v[0] : v.slice().sort((a, b) => rent(a) - rent(b) || (b.units || 0) - (a.units || 0))[0]).slice(0, limit);
+}
 async function rankQuery(filters, order, limit) {
   const run = async (sel) => {
-    const q = ['select=' + sel, 'order=' + order, 'limit=' + limit].concat(filters).join('&');
+    const q = ['select=' + sel, 'order=' + order, 'limit=' + (limit + 20)].concat(filters).join('&');
     const r = await fetch(SUPABASE_URL + '/rest/v1/apt_metrics?' + q, {
       headers: { apikey: SUPABASE_ANON },
       signal: AbortSignal.timeout(4000)
@@ -570,9 +584,14 @@ async function rankQuery(filters, order, limit) {
     if (!r.ok) { full = false; r = await run(RANK_SEL_BASE); }
     if (!r.ok) return { rows: [], full: false };
     const rows = await r.json();
-    return { rows: Array.isArray(rows) ? rows : [], full };
+    return { rows: !Array.isArray(rows) ? [] : /^(units|movein)/.test(order) ? rows.slice(0, limit) : await dropTwins(rows, limit), full };
   } catch (e) { return { rows: [], full: false }; }
 }
+
+// 퍼센트와 금액은 반드시 같은 기준(가운데 가격)이어야 한다. 마지막 거래 1건(price_m)은 따로 적는다.
+const chgSub = r => wonMan(r.price_prev_m) + ' → ' + wonMan(r.chg_cur_m) + '<br>최근 거래 ' + wonMan(r.price_m);
+// 전세가율·갭은 평균끼리 계산한 값 → 금액도 평균을 보여준다.
+const avgSub = r => r.price_avg_m && r.jeonse_avg_m ? '평균 매매 ' + wonMan(r.price_avg_m) + ' · 전세 ' + wonMan(r.jeonse_avg_m) : '';
 
 // 랭킹 정의. scope = 시도 2자리(''이면 전국)
 const RANKS = {
@@ -590,24 +609,24 @@ const RANKS = {
     base: ['units=gte.300', 'deal_cnt=gte.3', 'j_rate=not.is.null', 'j_rate=gte.80'],
     order: 'j_rate.desc',
     val: r => r.j_rate + '%',
-    sub: r => '매매 ' + wonMan(r.price_m) + ' · 전세 ' + wonMan(r.jeonse_m),
+    sub: avgSub,
     warn: true
   },
   up: {
     name: '상승', h1: s => s + ' 아파트 실거래가 상승 순위',
-    lead: '직전 1년 구간 평균과 비교해 대표평형 실거래가가 많이 오른 단지입니다.',
-    base: ['units=gte.300', 'deal_cnt=gte.3', 'deal_cnt_prev=gte.3', 'chg_pct=not.is.null'],
+    lead: '가장 많이 거래되는 평형의 매매가가 그 전 1년보다 많이 오른 단지입니다.',
+    base: ['units=gte.300', 'chg_cnt=gte.3', 'deal_cnt_prev=gte.3', 'chg_pct=gt.0'],
     order: 'chg_pct.desc', needChg: true,
     val: r => '+' + r.chg_pct + '%',
-    sub: r => wonMan(r.price_prev_m) + ' → ' + wonMan(r.price_m)
+    sub: chgSub
   },
   down: {
     name: '하락', h1: s => s + ' 아파트 실거래가 하락 순위',
-    lead: '직전 1년 구간 평균과 비교해 대표평형 실거래가가 많이 내린 단지입니다.',
-    base: ['units=gte.300', 'deal_cnt=gte.3', 'deal_cnt_prev=gte.3', 'chg_pct=not.is.null'],
+    lead: '가장 많이 거래되는 평형의 매매가가 그 전 1년보다 많이 내린 단지입니다.',
+    base: ['units=gte.300', 'chg_cnt=gte.3', 'deal_cnt_prev=gte.3', 'chg_pct=lt.0'],
     order: 'chg_pct.asc', needChg: true,
     val: r => r.chg_pct + '%',
-    sub: r => wonMan(r.price_prev_m) + ' → ' + wonMan(r.price_m)
+    sub: chgSub
   },
   // ↓ 아래 둘은 세대수·입주년도(공동주택 기본정보) 기반이라 실거래 매칭 품질과 무관하다.
   //   실거래 건수를 쓰는 랭킹(거래량·거래회전율)은 형제단지 교차매칭 이슈가 정리된 뒤에 추가할 것.
@@ -790,7 +809,7 @@ async function rankPage(kind, scope, age) {
         'gap_m.asc', 20);
       body += '<h2>' + b.label + '</h2>' + rankRows(rows, {
         val: r => '갭 ' + wonMan(r.gap_m),
-        sub: r => '매매 ' + wonMan(r.price_m) + ' · 전세가율 ' + r.j_rate + '%'
+        sub: r => avgSub(r) + '<br>전세가율 ' + r.j_rate + '%'
       });
     }
     body += '<p class="rk-note">※ 갭이 지나치게 작은 단지는 전세가가 매매가에 근접했다는 뜻이기도 합니다. '
@@ -818,7 +837,8 @@ async function rankPage(kind, scope, age) {
         + (cfg.note
           ? '<p class="rk-note">※ ' + cfg.note + '</p>'
           : '<p class="rk-note">※ 300세대 이상 · 최근 18개월 실거래 3건 이상 단지만 집계했습니다. '
-        + (cfg.needChg ? '직전 구간에도 3건 이상 거래가 있는 단지만 포함해, 거래 1~2건으로 변동률이 튀는 경우를 걸렀습니다. '
+        + (cfg.needChg ? '같은 평형끼리 비교하고, 앞뒤 기간에 각각 3건 이상 거래된 단지만 담았습니다. '
+            + '금액은 그 기간 거래를 값 순서로 세웠을 때 한가운데 가격이라, 유난히 싸거나 비싼 한 건에 흔들리지 않습니다. '
             + (ageSel && ageSel !== 'all'
                 ? '준공 ' + ageSel + '년이 지난 단지만 보고 있습니다 — 신축은 입주 직후 급매가 기준가가 되어 상승률이 부풀려지기 쉽습니다. 위에서 범위를 바꿀 수 있습니다. '
                 : '준공 연차 제한 없이 전체를 보고 있어, 신축의 상승률이 과장돼 보일 수 있습니다. ') : '')
