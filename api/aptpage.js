@@ -594,11 +594,12 @@ const chgSub = r => wonMan(r.price_prev_m) + ' → ' + wonMan(r.chg_cur_m) + '<b
 const avgSub = r => r.price_avg_m && r.jeonse_avg_m ? '평균 매매 ' + wonMan(r.price_avg_m) + ' · 전세 ' + wonMan(r.jeonse_avg_m) : '';
 
 // 랭킹 정의. scope = 시도 2자리(''이면 전국)
+// ⚠️ 건수 조건은 chg_cnt(그 평형 매매 건수)·jeonse_cnt(그 평형 전세 건수)로. deal_cnt 는 다른 평형까지 센 단지 전체라 쓰면 안 된다(2026-12-30).
 const RANKS = {
   py: {
     name: '평당가', h1: s => s + ' 아파트 평당가 순위',
     lead: '최근 18개월 실거래 기준 평당가가 높은 단지입니다.',
-    base: ['units=gte.300', 'deal_cnt=gte.3', 'py_m=not.is.null'],
+    base: ['units=gte.300', 'chg_cnt=gte.3', 'py_m=not.is.null'],
     order: 'py_m.desc',
     val: r => wonMan(r.py_m) + ' / 평',
     sub: r => '매매 ' + wonMan(r.price_m) + ' · ' + Math.round(r.rep_area_m2) + '㎡'
@@ -606,7 +607,7 @@ const RANKS = {
   jrate: {
     name: '전세가율', h1: s => s + ' 전세가율 높은 아파트',
     lead: '매매가 대비 전세가 비율이 높은 단지입니다. 전세 계약 전 보증금 회수 위험을 함께 살펴보세요.',
-    base: ['units=gte.300', 'deal_cnt=gte.3', 'j_rate=not.is.null', 'j_rate=gte.80'],
+    base: ['units=gte.300', 'chg_cnt=gte.3', 'jeonse_cnt=gte.3', 'jeonse_avg_m=not.is.null', 'j_rate=gte.80'],
     order: 'j_rate.desc',
     val: r => r.j_rate + '%',
     sub: avgSub,
@@ -655,9 +656,9 @@ const RANKS = {
 };
 // 갭은 가격대별 3구간이라 별도 취급
 const GAP_BANDS = [
-  { key: 'a', label: '매매 3억 이하', f: ['price_m=lt.30000'] },
-  { key: 'b', label: '매매 3~6억',   f: ['price_m=gte.30000', 'price_m=lt.60000'] },
-  { key: 'c', label: '매매 6억 이상', f: ['price_m=gte.60000'] }
+  { key: 'a', label: '매매 3억 이하', f: ['price_avg_m=lt.30000'] },
+  { key: 'b', label: '매매 3~6억',   f: ['price_avg_m=gte.30000', 'price_avg_m=lt.60000'] },
+  { key: 'c', label: '매매 6억 이상', f: ['price_avg_m=gte.60000'] }
 ];
 
 // 순위 배지 — 1~3위 금·은·동, 4~5위 초록, 6~10위 연한 왕관, 11위부터 숫자만
@@ -805,7 +806,7 @@ async function rankPage(kind, scope, age) {
       + asOf(false);
     for (const b of GAP_BANDS) {
       const { rows } = await rankQuery(
-        ['units=gte.300', 'deal_cnt=gte.5', 'gap_m=gt.0', 'j_rate=lte.85', 'j_rate=gte.40'].concat(b.f, areaF),
+        ['units=gte.300', 'chg_cnt=gte.3', 'jeonse_cnt=gte.3', 'gap_m=gt.0', 'j_rate=lte.85', 'j_rate=gte.40'].concat(b.f, areaF),
         'gap_m.asc', 20);
       body += '<h2>' + b.label + '</h2>' + rankRows(rows, {
         val: r => '갭 ' + wonMan(r.gap_m),
@@ -836,7 +837,8 @@ async function rankPage(kind, scope, age) {
         + rankRows(rows, cfg)
         + (cfg.note
           ? '<p class="rk-note">※ ' + cfg.note + '</p>'
-          : '<p class="rk-note">※ 300세대 이상 · 최근 18개월 실거래 3건 이상 단지만 집계했습니다. '
+          : '<p class="rk-note">※ 300세대 이상 · 최근 18개월 동안 같은 평형이 3건 이상 거래된 단지만 집계했습니다. '
+        + (cfg.warn ? '전세도 같은 평형 3건 이상일 때만 넣고, 평균 매매가와 평균 전세가를 비교합니다. ' : '')
         + (cfg.needChg ? '같은 평형끼리 비교하고, 앞뒤 기간에 각각 3건 이상 거래된 단지만 담았습니다. '
             + '금액은 그 기간 거래를 값 순서로 세웠을 때 한가운데 가격이라, 유난히 싸거나 비싼 한 건에 흔들리지 않습니다. '
             + (ageSel && ageSel !== 'all'
