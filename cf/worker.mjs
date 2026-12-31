@@ -83,6 +83,9 @@ export default {
       if (ok !== true) return new Response(JSON.stringify({ error: '매니저 로그인이 필요합니다' }), { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
       return ctxStore.run({ env, ctx }, () => run(diag, Object.fromEntries(url.searchParams), request));
     }
+    // 2026-12-31 틀린 지역 번호 3개를 바른 번호로 합침 → 예전 주소로 온 손님을 새 주소로
+    const moved = { '41551': '41550', '41571': '41570', '41631': '41630' }[(path.match(/^\/region\/(\d{5})\/?$/) || [])[1]];
+    if (moved) return Response.redirect(url.origin + '/region/' + moved, 301);
     const hit = route(path);
     if (!hit) return new Response(NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
