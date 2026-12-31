@@ -17,7 +17,8 @@ const DAILY_CALL_CAP = 9000;  // 국토부 하루 호출 한도 여유분 (3콜/
 const RUN_TASK_CAP = 6;       // 1회 실행당 태스크 수 (Hobby 10초 대응)
 const TIME_BUDGET_MS = 7000;
 
-// ── 주소 파싱: jibunAddr/addr → 법정동, 지번 ──
+// ── 주소 파싱: jibunAddr/addr → 법정동, 지번 ── (trade.js 와 동기화)
+// ⚠️ '782-' = 782번지, 부번 없음. K-apt 가 이렇게 주는 단지가 933곳인데 예전엔 번지로 못 읽어 거래를 못 이었다(2026-12-31). '782-0' 으로 바꿔 옆 번지(782-3) 거래는 안 섞이게 한다.
 function deriveDongJibun(a) {
   const addr = (a.jibunAddr || a.addr || '').trim();
   let dong = '', jibun = '';
@@ -25,7 +26,7 @@ function deriveDongJibun(a) {
     const parts = addr.replace(/\s+/g, ' ').split(' ');
     let passedGungu = false; const dongs = [];
     for (const p of parts) {
-      if (/^산?\d+(-\d+)?(번지)?$/.test(p)) { jibun = p.replace(/번지$/, ''); break; }
+      if (/^산?\d+(-\d*)?(번지)?$/.test(p)) { jibun = p.replace(/번지$/, '').replace(/-$/, '-0'); break; }   // '782-' → 아래 설명
       if (!passedGungu) { if (/[시군구]$/.test(p)) passedGungu = true; continue; }
       if (/[동읍면리가]$/.test(p)) dongs.push(p);
     }

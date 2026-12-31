@@ -199,10 +199,10 @@ function parseAddr(addr){
   var parts=String(addr||'').trim().replace(/\s+/g,' ').split(' ');
   var passed=false,dongs=[],jb=null;
   for(var i=0;i<parts.length;i++){var p=parts[i];
-    if(/^산?\d+(-\d+)?(번지)?$/.test(p)){
+    if(/^산?\d+(-\d*)?(번지)?$/.test(p)){
       // 도로명주소의 건물번호 오인 방지 ("문화로 123"의 123은 지번이 아님)
       if(i>0&&/[로길]$/.test(parts[i-1]))break;
-      jb=parseJb(p.replace(/번지$/,''));break;
+      jb=parseJb(p.replace(/번지$/,'').replace(/-$/,'-0'));break;
     }
     if(!passed){if(/[시군구]$/.test(p))passed=true;continue;}
     if(/[동읍면리가]$/.test(p))dongs.push(p);

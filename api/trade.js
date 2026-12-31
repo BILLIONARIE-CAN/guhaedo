@@ -96,6 +96,15 @@ function trusted(row, ym, alive) { return alive && ym >= DB_FROM && !rowEmpty(ro
 // 2024-08 이전은 워밍이 안 돈다. 동 칸이 없는 옛 줄은 국토부에 다시 물어야 동이 나온다.
 const oldNoDong = (row, ym) => ym < DB_FROM && !hasDong(row);
 
+// ⚠️ '782-' = 782번지, 부번 없음. K-apt 가 이렇게 주는 단지가 933곳인데 예전엔 번지로 못 읽어 거래를 못 이었다(2026-12-31). '782-0' 으로 바꿔 옆 번지(782-3) 거래는 안 섞이게 한다.
+async function ownInfo(code) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/apt_map?code=eq.${encodeURIComponent(code)}&select=name,bjd_code,sigungu_code,jibun_addr`, { headers: supaHeaders(), signal: AbortSignal.timeout(2500) });
+    const a = (await r.json())[0];
+    return a ? { bjdCode: a.bjd_code || a.sigungu_code || '', kaptName: a.name || '', kaptAddr: a.jibun_addr || '' } : null;
+  } catch { return null; }
+}
+
 // 캐시 조회
 async function getCached(code, ym) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
@@ -279,6 +288,8 @@ export default async function handler(req, res) {
         );
         item = (await v4.json())?.response?.body?.item;
       } catch(e) {}
+      // K-apt 가 답을 안 주는 단지(예: 천내우방맨션) → 우리 DB 의 이름·주소로 찾는다. 예전엔 여기서 끝나 거래가 통째로 안 보였다.
+      if (!item || !item.bjdCode) item = await ownInfo(code) || item;
       if (!item) return res.status(404).json({ error: '단지 정보 없음' });
       const bjdCode = item.bjdCode || '';
       aptName = (item.kaptName || '').trim();
@@ -293,7 +304,7 @@ export default async function handler(req, res) {
         let passedGungu = false;
         const dongs = [];
         for (const p of parts) {
-          if (/^산?\d+(-\d+)?(번지)?$/.test(p)) { aptJibunFull = p.replace(/번지$/, ''); break; }
+          if (/^산?\d+(-\d*)?(번지)?$/.test(p)) { aptJibunFull = p.replace(/번지$/, '').replace(/-$/, '-0'); break; }
           if (!passedGungu) { if (/[시군구]$/.test(p)) passedGungu = true; continue; }
           if (/[동읍면리가]$/.test(p)) dongs.push(p);
         }
@@ -342,7 +353,7 @@ export default async function handler(req, res) {
 
   // 지번 소스 우선순위: kaptAddr 파싱 > jibunFull 파라미터 > jibunNum 파라미터 > 핀 데이터(jibun)
   if (!aptJibunFull && aptJibunNum) aptJibunFull = String(aptJibunNum);
-  if (!aptJibunFull && /^\d/.test(String(req.query.jibun || ''))) aptJibunFull = String(req.query.jibun).trim();
+  if (!aptJibunFull && /^\d/.test(String(req.query.jibun || ''))) aptJibunFull = String(req.query.jibun).trim().replace(/-$/, '-0');
 
   function parseJibun(s) {
     const m = String(s || '').trim().match(/^산?(\d+)(?:-(\d+))?/);
