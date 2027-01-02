@@ -8,6 +8,7 @@
 //     ⚠️ 원본 구조가 바뀌어 변환이 안 맞으면 빌드가 실패한다. 이때 예전 사이트는 그대로 유지된다.
 // =============================================================
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
@@ -118,6 +119,7 @@ ap = cut(ap, "const APTS = require('../split_output/coords_all_apt.json');", 'BY
 ap = cut(ap, 'const SGG_BY_SIDO = (function () {', 'const SGG_JSON = JSON.stringify(SGG_BY_SIDO);', 'const SGG_JSON = ' + JSON.stringify(JSON.stringify(sggBySido)) + ';', 'aptpage 시군구 목록');
 ap = cut(ap, 'const SIDO_MAP = new Map();', 'SGG_INFO.set(sg, { sido: a.sido, sigungu: a.sigungu });\n}', 'const SGG_INFO = new Map(' + JSON.stringify(sggInfo) + ');', 'aptpage 지역 표');
 ap = sub(ap, 'const pool = BY_SGG.get(k) || [];\n  const sameEmd', 'const pool = a.near || [];\n  const sameEmd', 'aptpage 주변 단지');
+ap = sub(ap, "const pool = BY_SGG.get(a.sigunguCode || (a.sido + '|' + a.sigungu)) || []; const e = []", 'const pool = a.near || []; const e = []', 'aptpage 주변 비교');
 ap = sub(ap, 'const inf = INFO[a.code] || {};', 'const inf = a.inf || {};', 'aptpage 전화번호');
 ap = sub(ap, 'const a = BY_CODE.get(code);', 'const a = await loadApt(code);', 'aptpage 단지 찾기');
 ap = cut(ap, 'function regionTopPage() {', "BASE + '/region/' + encodeURIComponent(sgCode), body);\n}", 'function regionTopPage() { return null; }\nfunction regionSggPage() { return null; }', 'aptpage 지역 페이지');
@@ -154,6 +156,12 @@ fs.writeFileSync(path.join(DIST, 'region.html'), (await render({ region: 'all' }
 let regions = 0;
 for (const k of bySgg.keys()) { const r = await render({ region: k }); if (r.status !== 200) continue; fs.writeFileSync(path.join(DIST, 'region', k + '.html'), r.body); regions++; }
 fs.writeFileSync(path.join(DIST, 'apt-sitemap.xml'), (await render({ sitemap: 'apt' })).body);
+
+// ── 지역·동 목록 주소에 버전 붙이기: 내용이 바뀌면 주소도 바뀌어 손님 브라우저가 옛 목록을 계속 쓰지 않는다 ──
+for (const f of ['index.html', 'partner/tools.html', 'manager/ads.html']) {
+  const q = path.join(DIST, f); if (!fs.existsSync(q)) continue;
+  fs.writeFileSync(q, fs.readFileSync(q, 'utf8').replace(/\/split_output\/coords_(sido|sigungu|dong)\.json/g, m => m + '?v=' + createHash('md5').update(read(m.slice(1))).digest('hex').slice(0, 8)));
+}
 
 // ── 헤더 ─────────────────────────────────────────────────────
 fs.writeFileSync(path.join(DIST, '_headers'), `/split_output/*

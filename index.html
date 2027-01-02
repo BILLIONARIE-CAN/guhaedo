@@ -1666,9 +1666,15 @@ async function fetchAptFromServer(sigunguCode){
   }catch(e){ return null; }
 }
 
-async function loadAptData(sigunguName){
+// 같은 지역을 동시에 두 번 부르면 핀이 겹친다 → 받는 중이면 그 결과를 같이 기다린다
+var APT_LOADING={};
+function loadAptData(sigunguName){
   const key='apt_'+sigunguName;
-  if(loadedFiles.has(key))return;
+  if(loadedFiles.has(key))return Promise.resolve();
+  if(!APT_LOADING[key])APT_LOADING[key]=loadAptDataNow(sigunguName,key).finally(function(){delete APT_LOADING[key];});
+  return APT_LOADING[key];
+}
+async function loadAptDataNow(sigunguName,key){
   try{
     let apts=await fetchAptFromServer(sigunguName);
     if(!apts){                                    // 서버 실패 → 기존 정적파일

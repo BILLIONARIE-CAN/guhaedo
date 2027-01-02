@@ -116,6 +116,21 @@ function feeSection(avgFee, useArea, units, areaBreak) {
     + '</section>';
 }
 
+// 받침에 맞는 조사: josa('주공','은','는') → '주공은'
+function josa(w, a, b) {
+  const c = String(w || '').trim().replace(/[)\]\s]+$/, '').slice(-1), n = c.charCodeAt(0) - 0xAC00;
+  if (n >= 0 && n < 11172) return w + (n % 28 ? a : b);
+  if (/[0-9]/.test(c)) return w + (/[013678]/.test(c) ? a : b);
+  return w + (/[lmnrLMNR]/.test(c) ? a : b);
+}
+// '주공'·'현대' 처럼 이름만으로는 어느 단지인지 모르는 곳은 뒤에 '아파트' 를 붙여 부른다
+function fullName(a) { const n = String(a.name || '').trim(); return n.replace(/\s/g, '').length <= 4 && !/(아파트|빌라|빌|맨션|타운|시티|파크|오피스텔)$/.test(n) ? n + '아파트' : n; }
+// 짧은 지역 이름: '서울 강동구 둔촌동' / '이천시 안흥동'
+function shortRegion(a) {
+  const s2 = String(a.sigunguCode || '').slice(0, 2), city = /(특별시|광역시|통합특별시)$/.test(a.sido || '') ? SIDO2[s2] || String(a.sido).slice(0, 2) : '';
+  return [city, a.sigungu === a.sido ? '' : a.sigungu, a.emd].filter(Boolean).join(' ').replace(/^세종특별자치시/, '세종시');
+}
+
 // 단지 소개 문단(단지마다 고유 본문 → 얇은 페이지 보강)
 function introText(a, tel) {
   // ⚠️ 2026-12-17 — 공백 한 칸(' ')은 자바스크립트에서 '참' 이다.
@@ -123,45 +138,77 @@ function introText(a, tel) {
   //    "시공사는  입니다." 라는 깨진 문장이 그대로 구글에 나갔다.
   //    아래 txt() 로 공백만 든 값을 빈 값으로 취급한다.
   const txt = v => { const t = (v === undefined || v === null) ? '' : String(v).trim(); return t && t !== '-' ? t : ''; };
-  const region = [a.sido, a.sigungu, a.emd].filter(Boolean).join(' ');
+  const region = [a.sido, a.sigungu === '세종시' ? '' : a.sigungu, a.emd].filter(Boolean).join(' ');
   const y = a.built ? String(a.built).slice(0, 4) : '';
   const builder = txt(a.builder), heat = txt(a.heat);
   const p = [];
-  p.push('<b>' + esc(a.name) + '</b>은(는) ' + esc(region) + '에 위치한'
-    + (a.units ? ' ' + esc(String(a.units)) + '세대' : '') + ' 규모의 ' + esc(a.aptType || '아파트') + ' 단지입니다.');
-  if (y) p.push(esc(y) + '년에 준공되었으며' + (builder ? ', 시공사는 ' + esc(builder) + '입니다.' : '.'));
+  p.push('<b>' + esc(fullName(a)) + '</b>' + josa(fullName(a), '은', '는').slice(fullName(a).length) + ' ' + esc(region) + '에 있는'
+    + (a.units ? ' ' + Number(a.units).toLocaleString() + '세대' : '') + ' 규모의 ' + esc(a.aptType || '아파트') + ' 단지입니다.');
+  if (y) p.push(esc(y) + '년에 준공되었' + (builder ? '으며, 시공사는 ' + esc(builder) + '입니다.' : '습니다.'));
   const scale = [a.dongCnt ? esc(a.dongCnt) : '', a.topFloor ? '최고 ' + esc(String(a.topFloor)) + '층' : ''].filter(Boolean).join(', ');
   // ⚠️ 난방이 없을 때 '…14층이며입니다.' 로 문장이 깨졌다(난방 결측 6,748단지 전부).
   if (scale) p.push('단지 규모는 ' + scale + (heat ? '이며 난방방식은 ' + esc(heat) + '입니다.' : '입니다.'));
-  p.push(tel ? ('관리사무소 전화번호는 ' + esc(tel) + '이며, 아래에서 실거래가·관리비·단지정보를 확인할 수 있습니다.')
-             : '아래에서 관리사무소 전화번호·실거래가·관리비·단지정보를 확인할 수 있습니다.');
+  if (tel) p.push('관리사무소(관리실) 전화번호는 ' + esc(tel) + '입니다.');
   return '<p class="intro">' + p.join(' ') + '</p>';
 }
-// FAQ 섹션 + FAQPage 구조화데이터(리치 결과 노출 유도)
-function faqSection(a, tel, fax, m) {
-  const nm = esc(a.name), y = a.built ? String(a.built).slice(0, 4) : '';
-  const qa = [];
-  if (m && m.price_m) qa.push([nm + ' 실거래가는 얼마인가요?', nm + (m.rep_area_m2 ? ' 대표 ' + Math.round(m.rep_area_m2) + '㎡' : '') + ' 최근 실거래가는 약 ' + wonMan(m.price_m) + '입니다.' + (m.py_m ? ' 평당 약 ' + Number(m.py_m).toLocaleString() + '만원' : '') + (m.jeonse_m ? ', 전세 약 ' + wonMan(m.jeonse_m) : '') + '. (국토부 공개 실거래가 기준)']);
-  if (tel) qa.push([nm + ' 관리사무소 전화번호는 몇 번인가요?', nm + ' 관리사무소 전화번호는 ' + esc(tel) + '입니다.' + (fax ? ' 팩스번호는 ' + esc(fax) + '입니다.' : '')]);
-  if (a.units) qa.push([nm + '은(는) 몇 세대인가요?', nm + '은(는) 총 ' + esc(String(a.units)) + '세대입니다.']);
-  if (y) qa.push([nm + '의 준공 연도는 언제인가요?', nm + '은(는) ' + esc(y) + '년에 준공되었습니다.']);
-  const bld = String(a.builder || '').trim();   // ⚠️ ' ' 는 참이다 — 위 introText 주석 참고
-  if (bld && bld !== '-') qa.push([nm + '의 시공사는 어디인가요?', nm + '의 시공사는 ' + esc(bld) + '입니다.']);
-  qa.push([nm + ' 관리비는 얼마인가요?', nm + '의 세대당 월 공용관리비는 이 페이지의 관리비 항목에서 확인할 수 있습니다. (K-apt 공개자료 기준)']);
-  if (a.addr) qa.push([nm + '의 주소는 어디인가요?', nm + '의 도로명주소는 ' + esc(a.addr) + '입니다.']);
-  const strip = s => s.replace(/<[^>]+>/g, '');
-  const html = '<section class="faq"><h2>' + nm + ' 자주 묻는 질문</h2>'
-    + qa.map(x => '<details class="faq-item"><summary>' + x[0] + '</summary><div class="faq-a">' + x[1] + '</div></details>').join('')
-    + '</section>';
-  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(x => ({ '@type': 'Question', name: strip(x[0]), acceptedAnswer: { '@type': 'Answer', text: strip(x[1]) } })) };
-  return html + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
+// ── 실거래 자세히 (2026-12-31, 반복되던 자동 질문·답 자리) ──────────────
+//  비슷한 사이트도 다 있는 문장 대신 이 단지에만 있는 것: 평형별 가격, 동·층까지 나오는 최근 거래, 주변 단지 비교.
+//  조회 실패는 false, 거래 없음은 [] 로 구분한다(실패한 화면이 하루 동안 저장되지 않게).
+async function supaRows(q) {
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/' + q, { headers: { apikey: SUPABASE_ANON }, signal: AbortSignal.timeout(3000) });
+    const j = r.ok ? await r.json() : null;
+    return Array.isArray(j) ? j : false;
+  } catch (e) { return false; }
+}
+function ymAgo(n) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0'); }
+const fetchDeals = code => supaRows('apt_transactions?select=buy,jeonse,monthly&kapt_code=eq.' + encodeURIComponent(code) + '&ym=gte.' + ymAgo(18));
+const nearList = a => { const pool = BY_SGG.get(a.sigunguCode || (a.sido + '|' + a.sigungu)) || []; const e = [], g = []; for (const b of pool) { if (!b || b.code === a.code) continue; if (a.emd && b.emd === a.emd) e.push(b); else g.push(b); } return e.concat(g).slice(0, 12); };
+const fetchNear = a => { const c = nearList(a).map(b => b.code); return c.length ? supaRows('apt_metrics?select=kapt_code,units,movein,rep_area_m2,price_avg_m,jeonse_avg_m&kapt_code=in.(' + c.map(encodeURIComponent).join(',') + ')') : Promise.resolve([]); };
+const pyOf = m2 => Math.round(m2 / 0.75 / 3.3058);
+const midOf = v => { v = v.slice().sort((x, y) => x - y); const n = v.length; return n ? (n % 2 ? v[n >> 1] : (v[n / 2 - 1] + v[n / 2]) / 2) : 0; };
+const dongOf = g => String(g || '').replace(/^제\s*(?=\d)/, '').replace(/\s*동$/, '');
+const wm = v => wonMan(v).replace(/원$/, '');   // 표 안에서는 '원' 을 뗀다
+function dealSection(rows, a) {
+  if (!rows || !rows.length) return '';
+  const get = k => rows.flatMap(r => r[k] || []).filter(x => x && !x.x);
+  const day = x => String(x.t || '') + '-' + String(x.day || '').padStart(2, '0');
+  const desc = v => v.sort((x, y) => day(y).localeCompare(day(x)));
+  const buy = desc(get('buy').filter(x => !x.pre)), jeonse = desc(get('jeonse')), monthly = desc(get('monthly'));
+  if (!buy.length && !jeonse.length && !monthly.length) return '';
+  const nm = esc(fullName(a)), when = x => esc(String(x.t || '').slice(2).replace('-', '.') + (x.day ? '.' + String(x.day).padStart(2, '0') : ''));
+  const size = m => Math.round(m) + '㎡<small>&nbsp;' + pyOf(m) + '평</small>', fl = x => (x.g ? esc(dongOf(x.g)) + '동 ' : '') + (x.f ? esc(x.f) + '층' : '-');
+  // 평형별: 거래가 많은 순 5개
+  const by = new Map(); const add = (x, k) => { const m = Math.round(x.a); if (!m) return; if (!by.has(m)) by.set(m, { b: [], j: [] }); by.get(m)[k].push(x.p); };
+  buy.forEach(x => add(x, 'b')); jeonse.forEach(x => add(x, 'j'));
+  const sizes = [...by].sort((x, y) => (y[1].b.length + y[1].j.length) - (x[1].b.length + x[1].j.length)).slice(0, 5).sort((x, y) => x[0] - y[0]);
+  const cell = v => v.length ? '<b>' + wm(midOf(v)) + '</b><small>' + v.length + '건' + (v.length > 1 ? '<br>' + wm(Math.min(...v)) + '~' + wm(Math.max(...v)) : '') + '</small>' : '-';
+  const t1 = sizes.length ? '<section><h2>' + nm + ' 평형별 실거래가</h2><table class="dt s"><thead><tr><th>전용면적</th><th>매매</th><th>전세</th></tr></thead><tbody>'
+    + sizes.map(([m, v]) => '<tr><td>' + size(m) + '</td><td>' + cell(v.b) + '</td><td>' + cell(v.j) + '</td></tr>').join('')
+    + '</tbody></table><p class="mgmt-note">최근 18개월 거래를 값 순서로 세웠을 때 한가운데 가격입니다. 아래 작은 글씨는 거래 수와 최저~최고 가격입니다.</p></section>' : '';
+  const tbl = (title, list, price) => list.length ? '<h3 class="dh">' + title + '</h3><table class="dt"><thead><tr><th>계약일</th><th>면적</th><th>동·층</th><th>가격</th></tr></thead><tbody>'
+    + list.map(x => '<tr><td>' + when(x) + '</td><td>' + size(x.a) + '</td><td>' + fl(x) + '</td><td><b>' + price(x) + '</b></td></tr>').join('') + '</tbody></table>' : '';
+  const t2 = '<section><h2 class="hy">' + nm + ' 최근 실거래 내역</h2>'
+    + tbl('매매', buy.slice(0, 12), x => wm(x.p)) + tbl('전세', jeonse.slice(0, 6), x => wm(x.p)) + tbl('월세', monthly.slice(0, 6), x => wm(x.d) + ' / ' + Number(x.m).toLocaleString() + '만원')
+    + '<p class="mgmt-note">국토교통부 공개 자료입니다. 동은 2023년 이후 계약 중 등기까지 끝난 매매만 공개되고, 호수는 공개되지 않습니다. 취소된 거래는 뺐습니다.</p></section>';
+  return t1 + t2;
+}
+function compareSection(rows, a, m) {
+  if (!rows) return '';
+  const M = new Map(rows.map(r => [r.kapt_code, r])), list = nearList(a).filter(b => (M.get(b.code) || {}).price_avg_m).slice(0, 6);
+  if (list.length < 2) return '';
+  const row = (name, r, link) => '<tr' + (link ? '' : ' class="me"') + '><td>' + (link ? '<a href="' + link + '">' + esc(name) + '</a>' : esc(name)) + '<small>' + [r.units ? Number(r.units).toLocaleString() + '세대' : '', r.movein ? r.movein + '년' : ''].filter(Boolean).join(' · ') + '</small></td><td>'
+    + (r.rep_area_m2 ? Math.round(r.rep_area_m2) + '㎡' : '-') + '</td><td><b>' + (r.price_avg_m ? wm(r.price_avg_m) : '-') + '</b></td><td>' + (r.jeonse_avg_m ? wm(r.jeonse_avg_m) : '-') + '</td></tr>';
+  return '<section><h2>' + esc(a.emd || a.sigungu || '') + ' 주변 아파트 시세 비교</h2><table class="dt c"><thead><tr><th>단지</th><th>면적</th><th>매매 평균</th><th>전세 평균</th></tr></thead><tbody>'
+    + (m && m.price_avg_m ? row(fullName(a), { units: a.units, movein: String(a.built || '').slice(0, 4), rep_area_m2: m.rep_area_m2, price_avg_m: m.price_avg_m, jeonse_avg_m: m.jeonse_avg_m }, '') : '')
+    + list.map(b => row(b.name, M.get(b.code), '/apt/' + b.code)).join('') + '</tbody></table><p class="mgmt-note">단지마다 가장 많이 거래되는 면적의 최근 18개월 평균입니다. 면적이 서로 다를 수 있습니다.</p></section>';
 }
 // 만원 → "3억 5,000만원"
 function wonMan(man){man=Math.round(Number(man)||0);if(man===0)return '-';var neg=man<0;man=Math.abs(man);var e=Math.floor(man/10000),r=man%10000;var s=e?e+'억':'';if(r)s+=(e?' ':'')+r.toLocaleString()+'만';return (neg?'-':'')+s+'원';}  // 음수=역전세(전세>매매). 예전엔 <=0을 '-'로 지워서 역전세가 안 보였음
 // apt_metrics 단건 조회 (렌더당 1회 — 페이지 CDN 1일 캐시라 부담 없음)
 async function fetchMetrics(code){
   try{
-    const r=await fetch(SUPABASE_URL+'/rest/v1/apt_metrics?kapt_code=eq.'+encodeURIComponent(code)+'&select=rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt',{headers:{apikey:SUPABASE_ANON},signal:AbortSignal.timeout(2500)});
+    const r=await fetch(SUPABASE_URL+'/rest/v1/apt_metrics?kapt_code=eq.'+encodeURIComponent(code)+'&select=rep_area_m2,price_m,py_m,jeonse_m,j_rate,gap_m,deal_cnt,price_avg_m,jeonse_avg_m',{headers:{apikey:SUPABASE_ANON},signal:AbortSignal.timeout(2500)});
     if(!r.ok) return false;
     const rows=await r.json();
     if(!Array.isArray(rows)) return false;
@@ -189,32 +236,35 @@ function saleSection(m, a){
   const py=m.rep_area_m2?Math.round(m.rep_area_m2/0.75/3.3058*10)/10:0;
   const repArea=m.rep_area_m2?(Math.round(m.rep_area_m2)+'㎡'+(py?' ('+py+'평형)':'')):'';
   const pct=Math.max(0,Math.min(100,Number(m.j_rate)||0));
-  const top='<div class="pr"><div class="pb s"><span>대표 매매가</span><b>'+wonMan(m.price_m)+'</b>'+(m.py_m?'<small>평당 '+Number(m.py_m).toLocaleString()+'만원</small>':'')+'</div>'
-    +(m.jeonse_m?'<div class="pb j"><span>대표 전세가</span><b>'+wonMan(m.jeonse_m)+'</b>'+(m.j_rate?'<small>매매가의 '+esc(m.j_rate)+'%</small>':'')+'</div>':'')+'</div>'
+  // 전세가율은 평균끼리 계산한 값 → 큰 금액도 평균. 마지막 거래 1건은 작은 글씨로.
+  const avgB=m.price_avg_m||m.price_m, avgJ=m.jeonse_avg_m||0;
+  const top='<div class="pr"><div class="pb s"><span>매매 평균</span><b>'+wonMan(avgB)+'</b><small>최근 거래 '+wonMan(m.price_m)+'</small></div>'
+    +(avgJ?'<div class="pb j"><span>전세 평균</span><b>'+wonMan(avgJ)+'</b><small>'+(m.jeonse_m?'최근 거래 '+wonMan(m.jeonse_m):'')+'</small></div>':'')+'</div>'
     +(pct?'<div class="jr" role="img" aria-label="전세가율 '+esc(m.j_rate)+'%"><i style="width:'+pct+'%"></i></div><div class="jl"><span>전세가율 '+esc(m.j_rate)+'%</span><span>매매가 100%</span></div>':'');
   const rows=[];
   if(m.gap_m!=null&&Number(m.gap_m)!==0) rows.push([Number(m.gap_m)<0?'매매·전세 갭 (역전세)':'매매·전세 갭', wonMan(m.gap_m)]);
-  if(m.deal_cnt) rows.push(['최근 18개월 매매', m.deal_cnt+'건']);
+  if(m.py_m) rows.push(['평당 가격 (최근 거래)', Number(m.py_m).toLocaleString()+'만원']);
+  if(m.deal_cnt) rows.push(['최근 18개월 매매 (전체 면적)', m.deal_cnt+'건']);
   return '<section><h2>실거래가·시세'+(repArea?' <small style="font-size:11px;font-weight:400;color:#1652DC">대표 '+repArea+' · 최근 18개월</small>':'')+'</h2>' + top
     + rows.map(r=>'<div class="info-row"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>').join('')
-    + '<div class="mgmt-note" style="margin-top:8px">※ 대표평형 최근 실거래 기준. 국토교통부 공개 실거래가 자료 기반이며 실제와 차이가 있을 수 있습니다.</div>'
+    + '<div class="mgmt-note" style="margin-top:8px">※ 가장 많이 거래되는 면적의 최근 18개월 평균입니다. 국토교통부 공개 실거래가 자료 기반이며 실제와 차이가 있을 수 있습니다.</div>'
     + '</section>';
 }
-function page(a, m) {
+function page(a, m, deals, near) {
   const inf = INFO[a.code] || {};
   const tel = fmtTel(inf.tel || '');
   const fax = fmtTel(inf.fax || '');
   const region = [a.sido, a.sigungu, a.emd].filter(Boolean).join(' › ');
   const builtY = a.built ? String(a.built).slice(0, 4) : '';
-  const title = a.name + ' 관리사무소 전화번호·실거래가·단지정보 | 아구구';
-  const desc = [a.sido, a.sigungu, a.emd, a.name].filter(Boolean).join(' ')
-    + ' 관리사무소 전화번호' + (tel ? '(' + tel + ')' : '') + ', 실거래가, 세대수 ' + (a.units || '-') + '세대, '
-    + (builtY ? builtY + '년 준공, ' : '') + '주소 등 단지 정보'
-    + (m && m.price_m ? '. 최근 실거래가 약 ' + wonMan(m.price_m) + (m.py_m ? '(평당 ' + Number(m.py_m).toLocaleString() + '만원)' : '') : '')
-    + '를 아구구에서 확인하세요.';
+  // 손님은 '관리사무소' 와 '관리실' 을 둘 다 쓴다 → 제목·설명·전화 칸에 한 번씩만 자연스럽게(같은 말 반복은 네이버가 불리하게 본다)
+  const nmF = fullName(a), reg = shortRegion(a);
+  const title = (nmF !== a.name ? reg + ' ' + nmF + ' 관리사무소(관리실) 전화번호·실거래가' : nmF + ' 관리사무소(관리실) 전화번호·실거래가 - ' + reg) + ' | 아구구';
+  const desc = reg + ' ' + nmF + ' 관리실 전화번호' + (tel ? ' ' + tel : '') + '. '
+    + [a.units ? Number(a.units).toLocaleString() + '세대' : '', builtY ? builtY + '년 준공' : ''].filter(Boolean).join(', ')
+    + (m && m.price_m ? ', 최근 매매 ' + wonMan(m.price_m) + (m.jeonse_m ? ' · 전세 ' + wonMan(m.jeonse_m) : '') : '') + '. 관리비, 주차, 동·층별 실거래 내역까지 볼 수 있습니다.';
   const url = BASE + '/apt/' + a.code;
   const telBlock = tel
-    ? '<a class="tel" href="tel:' + tel.replace(/-/g, '') + '"><span class="tel-lab">관리사무소</span>' + tel + '</a>'
+    ? '<a class="tel" href="tel:' + tel.replace(/-/g, '') + '"><span class="tel-lab">관리사무소<small>관리실</small></span>' + tel + '</a>'
       + (fax ? '<div class="fax"><span class="fax-lab">팩스</span>' + fax + '</div>' : '')
     : '';
   const facts = [
@@ -240,13 +290,13 @@ function page(a, m) {
 + '<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
 + '<title>' + esc(title) + '</title>'
 + '<meta name="description" content="' + esc(desc) + '">'
-// ⚠️ 시세(실거래) 가 없는 단지는 색인에서 제외한다.
-//    2026-10 진단: 구글은 알맹이 없는 페이지가 많으면 사이트 전체 평가를 깎고 크롤링을 끊는다.
-//    follow 는 남겨서 주변 단지 링크는 계속 타고 가게 한다.
-+ (m === null ? '<meta name="robots" content="noindex,follow">' : '')
+// 시세(실거래) 가 없는 단지는 **구글에만** 숨긴다.
+//    2026-10 에 구글 때문에 모든 검색엔진에서 뺐더니 11월부터 네이버 방문이 16% 줄었다(손님 97%가 네이버, 대부분 전화번호를 찾음).
+//    → 2026-12-31 네이버에는 다시 연다. robots 로 바꾸지 말 것.
++ (m === null ? '<meta name="googlebot" content="noindex,follow">' : '')
 + '<link rel="canonical" href="' + url + '">'
 + '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/favicon-180.png">'
-+ '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(a.name) + ' 관리사무소 전화번호·실거래가 | 아구구">'
++ '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(title) + '">'
 + '<meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + url + '"><meta property="og:site_name" content="아구구">'
 + '<script type="application/ld+json">' + JSON.stringify({"@context":"https://schema.org","@type":"WebSite","name":"아구구","alternateName":"a99","url":BASE + '/'}).replace(/</g,'\\u003c') + '</script>'
 + '<script type="application/ld+json">' + JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"아구구","item":BASE + '/'},{"@type":"ListItem","position":2,"name":a.name + ' 관리사무소 전화번호','item':url}]}).replace(/</g,'\\u003c') + '</script>'
@@ -259,7 +309,7 @@ function page(a, m) {
 + '.badge{display:inline-block;background:#F1F5FE;color:#1652DC;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-bottom:8px}'
 + 'h1{font-size:22px;font-weight:800}.addr{color:#666;font-size:13px;margin-top:4px}'
 + '.telbox{margin:14px 0;background:#fff;border:2px solid #1652DC;border-radius:12px;overflow:hidden}'
-+ '.tel{display:flex;align-items:center;gap:14px;padding:14px 16px;font-size:25px;font-weight:800;color:#1652DC;text-decoration:none;letter-spacing:-.3px}.tel-lab{background:#1652DC;color:#fff;font-size:14px;font-weight:700;padding:7px 12px;border-radius:7px;letter-spacing:0;white-space:nowrap}'
++ '.tel{display:flex;align-items:center;gap:14px;padding:14px 16px;font-size:25px;font-weight:800;color:#1652DC;text-decoration:none;letter-spacing:-.3px}.tel-lab{background:#1652DC;color:#fff;font-size:14px;font-weight:700;padding:6px 12px;border-radius:7px;letter-spacing:0;white-space:nowrap;text-align:center;line-height:1.25}.tel-lab small{display:block;font-size:12px;font-weight:600}'
 + '.tel-sub{font-size:14px;font-weight:700;color:#1652DC;margin-top:2px}.tel-none{color:#999;font-size:14px}'
 + '.fax{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#F3F4F6;font-size:16px;font-weight:700;color:#374151}.fax-lab{background:#6B7280;color:#fff;font-size:13px;font-weight:700;padding:5px 12px;border-radius:7px;min-width:88px;text-align:center}'
 + '.mgmt-box{margin:14px 0}.mgmt-load{padding:14px;color:#999;font-size:13px;text-align:center;background:#fafafa;border-radius:12px}'
@@ -270,8 +320,7 @@ function page(a, m) {
 + '.mgmt-note{margin-top:8px;font-size:11px;color:#9ca3af;line-height:1.5}'
 + '.intro{font-size:14px;line-height:1.75;color:#374151;margin:14px 0;padding:14px 16px;background:#fff;border:1px solid #eee;border-radius:12px}'
 + '.nodeal{margin:16px 0;background:#f8f9fa;border:1px solid #eee;border-radius:10px;padding:13px 15px}.nodeal h2{margin:0 0 8px}.nodeal p{font-size:13px;color:#666;line-height:1.7}'
-+ '.faq{margin:0}.faq h2{margin:0 0 12px}.faq-item{background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:8px;overflow:hidden}'
-+ '.faq-item summary{cursor:pointer;padding:13px 15px;font-size:14px;font-weight:600;color:#1a1a1a;list-style:revert}.faq-a{padding:0 15px 14px;font-size:13px;line-height:1.7;color:#555}'
++ '.dt{width:100%;border-collapse:collapse;font-size:13.5px}.dt th{font-size:12px;color:#5B6470;font-weight:600;text-align:right;padding:7px 4px;background:#F1F5FE;white-space:nowrap}.dt td{padding:9px 4px;border-bottom:1px solid #f1f3f5;text-align:right;vertical-align:top}.dt th:first-child,.dt td:first-child{text-align:left;padding-left:8px}.dt th:last-child,.dt td:last-child{padding-right:8px}.dt b,.dt.s td,.dt.c td:not(:first-child){white-space:nowrap}.dt b{font-weight:700}.dt small{color:#8A919B;font-size:11.5px}.dt td>b+small,.dt td>a+small,.dt .me small{display:block;margin-top:1px}.dt a{color:#1652DC;text-decoration:none;font-weight:600}.dt .me td{background:#FFFBEB}.dh{font-size:14px;font-weight:700;margin:16px 0 6px}.dh:first-of-type{margin-top:0}'
 + '.cta{display:block;width:100%;background:#1652DC;color:#fff;text-align:center;font-weight:700;font-size:16px;padding:15px;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(22,82,220,.3)}'
 + '.cta small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:2px}'
 + '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#eee;border-top:1px solid #eee;border-bottom:1px solid #eee}'
@@ -308,7 +357,7 @@ function page(a, m) {
 + '<div class="bc">' + esc(region) + ' › <b style="color:#555">' + esc(a.name) + '</b></div>'
 + '<div class="hero">'
 + '<span class="badge">아파트 단지정보</span>'
-+ '<h1>' + esc(a.name) + '</h1>'
++ '<h1>' + esc(nmF) + '</h1>'
 + '<div class="addr">' + esc(a.addr || a.jibunAddr || '') + '</div>'
 + (tel ? '<div class="telbox">' + telBlock + '</div>' : '')
 + '<a class="cta" href="' + MAP + '/?apt=' + a.code + '">아구구 지도에서 실거래가·시세 보기<small>매매·전세 실거래 추이 · 주변 학교·매물 문의</small></a>'
@@ -316,6 +365,7 @@ function page(a, m) {
 + introText(a, tel)
 + '<div class="grid">' + facts + '</div>'
 + saleSection(m, a)
++ dealSection(deals, a)
 + '<div id="mgmt-box" class="mgmt-box" data-code="' + a.code + '" data-units="' + (a.units || 0) + '"></div>'
 + '<div class="ad adA">' + esc(a.emd || a.sigungu || '') + ' 지역 광고 자리 (이사·청소·인테리어)</div>'
 + '<section><h2 class="hd">주소 · 기본정보</h2>'
@@ -323,7 +373,7 @@ function page(a, m) {
 + '<div class="info-row"><span class="k">단지분류</span><span class="v">' + esc(a.aptType || '아파트') + '</span></div>'
 + '<div class="info-row"><span class="k">현관구조</span><span class="v">' + esc(a.entrance || '-') + '</span></div>'
 + '</section>'
-+ faqSection(a, tel, fax, m)
++ compareSection(near, a, m)
 + nearbyLinks(a)
 + '<div class="side-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_SIDE + '" data-ad-width="160" data-ad-height="600"></ins></div>'
 + '<div class="side-ad-l"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_SIDE_L + '" data-ad-width="160" data-ad-height="600"></ins></div>'
@@ -534,7 +584,7 @@ function regionSggPage(sgCode) {
   const apts = pool.slice().sort((x, y) => (x.name || '').localeCompare(y.name || '', 'ko'));
   const items = apts.map(b =>
     '<li><a href="/apt/' + b.code + '">' + esc(b.name) + '</a><small>' + esc(b.emd || '') + (b.units ? ' · ' + b.units + '세대' : '') + '</small></li>').join('');
-  const title = info.sido + ' ' + info.sigungu + ' 아파트 관리사무소 전화번호·관리비 (' + apts.length + '개 단지) | 아구구';
+  const title = info.sido + ' ' + info.sigungu + ' 아파트 관리사무소(관리실) 전화번호·관리비 (' + apts.length + '개 단지) | 아구구';
   const body = '<div class="bc"><a href="' + BASE + '/">아구구</a> › <a href="/region">지역</a> › ' + esc(info.sido) + '</div>'
     + '<h1>' + esc(info.sido) + ' ' + esc(info.sigungu) + ' 아파트 관리사무소 전화번호·관리비</h1>'
     + '<div class="sub">' + esc(info.sigungu) + ' 아파트 단지 ' + apts.length + '개. 단지를 눌러 관리사무소 전화번호·관리비·실거래가를 확인하세요.</div>'
@@ -907,7 +957,7 @@ function rankIndexPage(scope) {
 //        3개월간 한 번도 안 바뀌었다. 구글은 "변한 게 없다"고 보고 재크롤링을 끊었다.
 //        (크롤링 요청 하루 1,150회 → 8/3 이후 20~50회)
 //     2) 시세(실거래) 없는 2,780개까지 들이밀어 사이트 전체 평가를 깎고 있었다.
-//     이제 시세 있는 단지만, 오늘 날짜 lastmod 로 매일 새로 내보낸다.
+//     2026-12-31: 2)는 네이버 방문까지 줄여서 되돌림 → 전화번호나 시세가 있는 단지 전부.
 // =============================================================
 async function aptSitemapXml() {
   const today = new Date().toISOString().slice(0, 10);
@@ -933,7 +983,8 @@ async function aptSitemapXml() {
     }
     // ⚠️ 한 건도 못 받아왔을 때 '빈 사이트맵'을 내보내면 구글이 전 페이지를 내려버린다.
     //    충분히 받아온 경우에만 필터링된 목록을 쓴다.
-    if (got.length > 5000) codes = got;
+    //    시세가 없어도 관리사무소 전화번호가 있으면 넣는다 — 손님 대부분이 전화번호를 찾는다(2026-12-31).
+    if (got.length > 5000) { const priced = new Set(got); codes = [...BY_CODE.keys()].filter(c => priced.has(c) || (INFO[c] || {}).tel); }
   } catch (e) { codes = null; }
   if (!codes) codes = Array.from(BY_CODE.keys());               // 폴백: 예전처럼 전부 내보낸다
   const seen = new Set(); const urls = [];
@@ -995,8 +1046,9 @@ module.exports = async (req, res) => {
     res.end('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>단지를 찾을 수 없습니다 | 아구구</title></head><body style="font-family:sans-serif;text-align:center;padding:60px"><h1>단지를 찾을 수 없습니다</h1><p><a href="https://a99.co.kr">아구구 홈으로</a></p></body></html>');
     return;
   }
-  const metrics = await fetchMetrics(code);
-  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+  const [metrics, deals, near] = await Promise.all([fetchMetrics(code), fetchDeals(code), fetchNear(a)]);
+  // 조회가 하나라도 실패한 화면은 5분만 저장한다 (빠진 화면이 하루 종일 나가지 않게)
+  res.setHeader('Cache-Control', metrics === false || deals === false || near === false ? 'public, max-age=60, s-maxage=300' : 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
   res.statusCode = 200;
-  res.end(page(a, metrics));
+  res.end(page(a, metrics, deals, near));
 };
