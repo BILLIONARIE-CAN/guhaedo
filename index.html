@@ -159,6 +159,23 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
 .mtb.tgl.on::before{content:'●';opacity:1}
 .pin-label-box button{border:none;background:#fff;color:#6b7280;font-family:inherit;font-size:12px;font-weight:700;padding:8px 14px;cursor:pointer;transition:background .12s;text-align:center}
 .pin-label-box button.on{background:#1652DC;color:#fff}
+/* 핀에 보일 값 고르기: 자주 쓰는 것은 밖에, 나머지는 더보기 (2027-01-02) */
+.pin-label-box.pm-bar{display:none;flex-direction:row}
+.pin-label-box.pm-bar.show{display:inline-flex}
+.pm-bar>button{padding:8px 11px;white-space:nowrap}
+.pm-bar>button+button{border-left:1px solid #eef0f2}
+.pm-bar>button:first-child{border-radius:8px 0 0 8px}.pm-bar>button.more{border-radius:0 8px 8px 0}
+.pin-label-box .pin-mode-menu button{background:#f5f7f9;color:#374151;font-size:11.5px;padding:8px 6px}
+.pin-label-box .pin-mode-menu button.on{background:#1652DC;color:#fff}
+.pin-label-box.pm-m{position:absolute;top:10px;left:10px;z-index:60}
+@media(min-width:769px){.pin-label-box.pm-m{display:none!important}}
+/* 단지 창 맨 위 최근 실거래가 */
+.qk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.qk>div{background:#F1F5FE;border-radius:9px;padding:10px 12px;min-width:0}
+.qk-l{font-size:11.5px;color:#5B6470;font-weight:600}.qk-p{font-size:19px;font-weight:800;color:#1243B8;letter-spacing:-.4px;margin-top:2px;white-space:nowrap}
+.qk>div+div .qk-p{color:#1a1a1a}.qk-s{font-size:11.5px;color:#5B6470;margin-top:2px;min-height:17px}
+.fac-w{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.fac-w span{background:#F1F5FE;color:#1243B8;border-radius:6px;padding:4px 8px;font-size:12px}
+.fac-n{grid-column:1/-1;font-size:11px;color:var(--text3);line-height:1.5}
 /* 필터 드롭다운 패널 (레퍼런스형) */
 .mfc.open{background:#EEF3FE;border-color:#1652DC;color:#1243B8;font-weight:700}
 .mfc .mfc-cv{margin-left:2px;font-size:10px}
@@ -562,7 +579,7 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
       </div></div>
       <div class="map-left-tools">
         <div class="rm-box" id="rm-box"><button id="rm-pop" onclick="setRegionMetric('pop')">인구</button><button id="rm-hh" onclick="setRegionMetric('hh')">세대</button><button id="rm-apt" onclick="setRegionMetric('apt')">아파트</button></div>
-        <div class="pin-label-box"><button id="pin-mode-btn" onclick="togglePinModeMenu(event)">명칭 ▾</button><div id="pin-mode-menu" class="pin-mode-menu" style="display:none"></div></div>
+        <div class="pin-label-box pm-bar"></div>
         <div class="school-box">
           <button class="school-btn" id="school-btn" onclick="toggleSchools(event)">학교</button>
           <div class="school-menu" id="school-menu" style="display:none">
@@ -577,6 +594,8 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
         <span class="bc-item" onclick="bcClick(0)">전국</span>
       </div>
     </div>
+
+    <div class="pin-label-box pm-bar pm-m"></div><!-- 휴대폰용 (상단 필터바는 휴대폰에서 숨겨진다) -->
 
     <!-- 왼쪽 탭바 -->
     <div class="map-type-btns">
@@ -641,11 +660,12 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
         <button class="adp-close" onclick="closeAptDetail()">✕</button>
       </div>
       <div class="adp-body">
+        <div class="adp-name" id="adp-name"></div>
+        <div class="qk" id="adp-quick" style="display:none"></div>
+
         <div style="text-align:center;margin:0 0 8px"><div id="adp-ad-top"></div></div>
 
         <div id="adp-reel" style="display:none;margin:0 0 10px"></div>
-
-        <div class="adp-name" id="adp-name"></div>
 
         <!-- 0. 실거래가 차트 -->
         <div id="trade-section" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:4px">
@@ -723,6 +743,12 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
         <div class="adp-section">
           <div class="adp-section-title">단지 기본 정보</div>
           <div class="adp-info-grid" id="adp-info-grid"></div>
+        </div>
+
+        <!-- 1-2. 주차 · 시설 (K-apt) -->
+        <div class="adp-section" id="adp-fac" style="display:none">
+          <div class="adp-section-title">주차 · 시설</div>
+          <div class="adp-info-grid" id="adp-fac-grid"></div>
         </div>
 
         <!-- 2. 시세 · 거래 정보 -->
@@ -1872,6 +1898,7 @@ function setRegionMetric(m){
 function syncRegionMetricUI(){
   var box=document.getElementById('rm-box');
   if(box) box.classList.toggle('show', !!(map && map.getLevel()>=6));
+  document.querySelectorAll('.pm-bar').forEach(function(b){ b.classList.toggle('show', !!(map && map.getLevel()<=5)); });   // 단지 핀이 보일 때만
   ['pop','hh','apt'].forEach(function(k){
     var b=document.getElementById('rm-'+k); if(b) b.classList.toggle('on',k===REGION_METRIC);
   });
@@ -2372,6 +2399,55 @@ function renderReels(d){
     dotEls.forEach(function(el){el.addEventListener('click',function(){goTo(+el.getAttribute('data-i'));});});
   }
 }
+// ── 단지 창 맨 위: 최근 실거래가 ──
+//  먼저 시세표(apt_metrics)로 바로 보여주고, 실거래 목록을 받으면 날짜·층까지 채운다.
+var QK=null;
+function qkDeal(list,rep){   // 취소 안 된 거래 중 가장 최근 (대표 평형이 있으면 그 평형만)
+  var b=null;
+  (list||[]).forEach(function(x){ if(x.x||!(x.p>0)||(rep&&Math.abs((+x.a||0)-rep)>1)) return;
+    var k=String(x.t||'')+('0'+(x.day||'')).slice(-2); if(!b||k>b.k) b={k:k,x:x}; });
+  return b&&b.x;
+}
+function renderQuick(){
+  var box=ge('adp-quick'); if(!box||!QK) return;
+  var m=QK.m||{}, rep=Number(m.rep_area_m2)||0, t=(tradeCurrentCode===QK.code&&tradeRawData)||null;
+  var cell=function(lab,deal,price,area){
+    var p=deal?deal.p:Number(price)||0; if(!p) return '';
+    var a=deal?+deal.a:area;
+    return '<div><div class="qk-l">최근 '+lab+(a?' · '+pmPy(a):'')+'</div><div class="qk-p">'+fmtPFull(p).replace(/원$/,'')+'</div><div class="qk-s">'
+      +(deal?String(deal.t||'').slice(2).replace('-','.')+(deal.day?'.'+('0'+deal.day).slice(-2):'')+(deal.f?' · '+deal.f+'층':''):'')+'</div></div>';
+  };
+  var h=cell('매매',t&&(qkDeal(t.buy,rep)||qkDeal(t.buy,0)),m.price_m,rep)+cell('전세',t&&(qkDeal(t.jeonse,rep)||qkDeal(t.jeonse,0)),m.jeonse_m,rep);
+  box.innerHTML=h; box.style.display=h?'grid':'none';
+}
+function loadQuick(code){
+  QK={code:code,m:null}; var box=ge('adp-quick'); if(box){box.style.display='none';box.innerHTML='';}
+  if(!code) return;
+  fetch(SUPABASE_URL+'/rest/v1/apt_metrics?select=rep_area_m2,price_m,jeonse_m&kapt_code=eq.'+encodeURIComponent(code),{headers:{apikey:SUPABASE_ANON}})
+    .then(function(r){return r.ok?r.json():[];}).then(function(a){ if(QK&&QK.code===code){ QK.m=a[0]||null; renderQuick(); } }).catch(function(){});
+}
+// ── 주차·시설 (split_output/kapt_detail.json → 조각 파일의 det) ──
+function loadFacility(code){
+  var sec=ge('adp-fac'); if(!sec) return; sec.style.display='none';
+  if(!/^A\d/.test(code||'')) return;
+  fetchAptOne(code).then(function(a){
+    var d=a&&a.det; if(!d||!QK||QK.code!==code) return;
+    var N=function(v){return Number(v).toLocaleString();}, tot=(d.g||0)+(d.u||0);
+    var row=function(l,v){return '<div class="adp-info-item"><div class="adp-info-label">'+l+'</div><div class="adp-info-val">'+v+'</div></div>';};
+    var h='';
+    if(tot) h+=row('주차 자리',[d.u?'지하 '+N(d.u):'',d.g?'지상 '+N(d.g):''].filter(Boolean).join(' · ')+'대');
+    if(d.r) h+=row('등록된 차',N(d.r)+'대'+(tot?' <span style="font-size:11px;font-weight:400;color:var(--text3)">(자리 100개당 '+Math.round(d.r/tot*100)+'대)</span>':''));
+    if(d.v) h+=row('전기차 충전기',N(d.v)+'기'+(d.vf?' (급속 '+N(d.vf)+')':'')+(d.vo?' · 외부인 가능':''));
+    if(d.e) h+=row(d.es?'승강기(승객용)':'승강기',N(d.e)+'대');
+    if(d.c) h+=row('CCTV',N(d.c)+'대');
+    if(d.b) h+=row('지하층','지하 '+d.b+'층');
+    var W=['경로당','어린이집','유치원','문고','주민공동시설','커뮤니티 공간','휴게시설','어린이놀이터','자전거 보관소'];
+    var w=String(d.w||'').split('').map(function(i){return W[+i];}).filter(Boolean);
+    if(w.length) h+='<div class="fac-w">'+w.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>';
+    if(!h) return;
+    ge('adp-fac-grid').innerHTML=h+'<div class="fac-n">관리사무소가 K-apt에 등록한 2026년 6월 자료입니다.</div>'; sec.style.display='';
+  });
+}
 function openAptDetail(d){
   const panel=ge('apt-detail-panel');
   // 일반 단지 열 때 분양 정보 박스 제거 (분양 핀에서만 다시 주입됨)
@@ -2495,6 +2571,7 @@ function openAptDetail(d){
     if(feR&&teR){feR.value=String(fromY);teR.value=String(nowY);updateDualRangeUI();}
     loadTradeChart(d.code, jibunForTrade, builtYear);
   }
+  loadQuick(d.code||''); loadFacility(d.code||'');
 }
 
 function closeAptDetail(){
@@ -2771,7 +2848,7 @@ function setFilter(f,el){
 function filterList(q){renderList(q);}
 
 // ===== 지도 상단 필터바 (1단계: 유형·세대수·면적·준공 + 핀 라벨 토글) =====
-var pinLabelMode='name';
+var pinLabelMode='price'; try{pinLabelMode=localStorage.getItem('pinMode')||'price';}catch(e){}   // 처음부터 실거래가 (2027-01-02)
 var MF_CUR_YEAR=new Date().getFullYear();
 // 필터 상태: area=버킷키('' 전체), units/age=[lo,hi] 또는 null(전체)
 var MF_STATE={area:[],units:null,age:null,price:null,py:null,jrate:null,gap:null,turn:null,far:null,bcr:null};
@@ -2891,6 +2968,7 @@ function pinLabelParts(d){
   if(!cfg.col) return {chip:'', value:null};
   if(!MPIN) return null;                      // 아직 로딩 전 → 기존 세대수 표시 유지
   var row=MPIN.get(d.code);
+  if(mode==='price'&&!(row&&Number(row.price_m))) return null;   // 매매가 없는 단지(임대 등)는 세대수를 보여준다
   if(!row) return {chip:'', value:null};
   var v=row[cfg.col];
   if(v===null||v===undefined||v==='') return {chip:'', value:null};
@@ -2912,31 +2990,37 @@ function shortName(name,sigungu,emd){
   if(!s) s=String(name||'').trim();
   return s.length>8?s.slice(0,8)+'…':s;
 }
+var PM_MAIN=[['price','실거래가'],['jeonse','전세가'],['py','평당가'],['jrate','전세가율']];
+if(!PIN_MODES[pinLabelMode]||PIN_MODES[pinLabelMode].soon) pinLabelMode='price';
+function pmIsMain(m){ return PM_MAIN.some(function(x){return x[0]===m;}); }
 function pinModeMenuHtml(){
-  return PIN_MODE_ORDER.map(function(k){
+  return PIN_MODE_ORDER.filter(function(k){return !pmIsMain(k);}).map(function(k){
     var c=PIN_MODES[k], cls=(c.soon?'soon':'')+(k===pinLabelMode?' on':'');
     var act=c.soon?'mfSoon()':("setPinLabel('"+k+"')");
     return '<button class="'+cls.trim()+'" onclick="'+act+'">'+c.label+'</button>';
   }).join('');
 }
+function renderPmBars(){
+  var html=PM_MAIN.map(function(x){ return '<button class="'+(x[0]===pinLabelMode?'on':'')+'" onclick="setPinLabel(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')
+    +'<button class="more'+(pmIsMain(pinLabelMode)?'':' on')+'" onclick="togglePinModeMenu(event)">'+(pmIsMain(pinLabelMode)?'더보기':PIN_MODES[pinLabelMode].label)+' ▾</button><div class="pin-mode-menu" style="display:none"></div>';
+  document.querySelectorAll('.pm-bar').forEach(function(b){ b.innerHTML=html; });
+}
+function pmCloseMenus(){ document.querySelectorAll('.pin-mode-menu').forEach(function(m){m.style.display='none';}); }
 function togglePinModeMenu(ev){
   if(ev&&ev.stopPropagation) ev.stopPropagation();
-  var m=ge('pin-mode-menu'); if(!m) return;
-  if(m.style.display==='none'||!m.style.display){ m.innerHTML=pinModeMenuHtml(); m.style.display='grid'; }
-  else m.style.display='none';
+  var m=ev&&ev.target.closest('.pm-bar').querySelector('.pin-mode-menu'); if(!m) return;
+  var open=m.style.display!=='none'; pmCloseMenus();
+  if(!open){ m.innerHTML=pinModeMenuHtml(); m.style.display='grid'; }
 }
 function setPinLabel(m){
   if(PIN_MODES[m]&&PIN_MODES[m].soon){ if(typeof mfSoon==='function') mfSoon(); return; }
-  pinLabelMode=m;
-  var b=ge('pin-mode-btn'); if(b) b.textContent=((PIN_MODES[m]&&PIN_MODES[m].label)||'명칭')+' ▾';
-  var mn=ge('pin-mode-menu'); if(mn) mn.style.display='none';
+  pinLabelMode=m; try{localStorage.setItem('pinMode',m);}catch(e){}
+  renderPmBars();
   if(map) updateMarkersForZoom();
   if(pinModeNeedsMetric(m)) refreshPinMetrics();
 }
-document.addEventListener('click',function(e){
-  var mn=ge('pin-mode-menu');
-  if(mn&&mn.style.display!=='none'&&!e.target.closest('.pin-label-box')) mn.style.display='none';
-});
+renderPmBars();
+document.addEventListener('click',function(e){ if(!e.target.closest('.pin-label-box')) pmCloseMenus(); });
 
 var mfOpenKey=null;
 function mfPanel(key,btn){
@@ -4920,6 +5004,7 @@ function loadTradeChart(code, aptJibun, builtYear){
       sel.innerHTML=opts;
       if(saved)sel.value=saved;
     }
+    renderQuick();
     renderTradeChart();
     renderTradeTable();
   }
@@ -5028,13 +5113,29 @@ function loadTradeChart(code, aptJibun, builtYear){
 
 // ===== SEO 단지페이지 → 지도 딥링크 (?apt=코드) =====
 // a99.co.kr/?apt=A10021295 로 진입하면 해당 단지로 이동 + 상세창 자동 오픈
+// 단지 하나: 작은 조각 파일(약 80KB) → 없으면 DB 에서 한 줄. 조각 번호 계산은 cf/data.mjs 의 shardOf 와 같아야 한다.
+async function fetchAptOne(code){
+  if(!/^[A-Za-z0-9_-]{1,60}$/.test(code)) return null;
+  try{
+    var h=2166136261; for(var i=0;i<code.length;i++) h=Math.imul(h^code.charCodeAt(i),16777619);
+    h^=h>>>15; h=Math.imul(h,2246822519); h^=h>>>13;
+    var r=await fetch('/_d/apt/'+((h>>>0)%512)+'.json');
+    if(r.ok){ var m=await r.json(); if(Object.prototype.hasOwnProperty.call(m,code)) return m[code]; }
+  }catch(e){}
+  try{
+    var q=await fetch(SUPABASE_URL+'/rest/v1/apt_map?select=code,name,lat,lng,units,sido,sigungu,emd,sigungu_code,addr,jibun_addr,built,sale&code=eq.'+encodeURIComponent(code),{headers:{apikey:SUPABASE_ANON}});
+    var d=(await q.json())[0];
+    if(d) return {code:d.code,name:d.name,lat:d.lat,lng:d.lng,units:d.units,sido:d.sido,sigungu:d.sigungu,emd:d.emd,sigunguCode:d.sigungu_code,addr:d.addr,jibunAddr:d.jibun_addr,built:d.built,sale:d.sale};
+  }catch(e){}
+  return null;
+}
 async function handleAptDeeplink(){
   var code=new URLSearchParams(location.search).get('apt');
   if(!code) return;
   var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
-  // 전국 단지데이터(allAptData) 로드 대기 (최대 8초)
-  for(var i=0;i<80&&(!allAptData||!allAptData.length);i++){ await wait(100); }
-  var a=(allAptData||[]).find(function(x){return x.code===code;});
+  // 그 단지 하나만 받는다. (2027-01-02: 전국 목록을 기다리다 8초가 지나면 포기해서 처음 온 손님은 전국 지도만 봤다)
+  var a=await fetchAptOne(code);
+  if(!a){ try{ await ensureAllApt(); }catch(e){} a=(allAptData||[]).find(function(x){return x.code===code;}); }
   if(!a||!a.lat||!a.lng) return;
   // 지도 준비 대기 (최대 8초)
   for(var j=0;j<80&&!map;j++){ await wait(100); }
