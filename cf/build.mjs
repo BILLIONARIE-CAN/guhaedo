@@ -30,7 +30,7 @@ for (const f of fs.readdirSync(ROOT)) if (ROOT_FILES.test(f)) fs.copyFileSync(pa
 const PUBLIC_EXT = /\.(html|json|png|jpe?g|webp|gif|svg|ico|xml|txt|css|js)$/i;
 for (const d of ['banners', 'icons', 'split_output', 'apt', 'manager', 'partner']) {
   if (!fs.existsSync(path.join(ROOT, d))) continue;
-  fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || PUBLIC_EXT.test(s) });
+  fs.cpSync(path.join(ROOT, d), path.join(DIST, d), { recursive: true, filter: s => fs.statSync(s).isDirectory() || (PUBLIC_EXT.test(s) && !s.endsWith('kapt_detail.json')) });
 }
 
 // 개인정보처리방침 시행일과 파트너스 동의 판 번호가 다르면 멈춘다 (방침만 고치고 다시 동의받는 걸 빠뜨리지 않게)
@@ -94,12 +94,21 @@ const INFO = JSON.parse(read('split_output/kapt_info.json'));
 const keyOf = a => a.sigunguCode || (a.sido + '|' + a.sigungu);
 const bySgg = new Map(), byCode = new Map();
 for (const a of APTS) { if (!a || !a.code) continue; byCode.set(a.code, a); const k = keyOf(a); if (!bySgg.has(k)) bySgg.set(k, []); bySgg.get(k).push(a); }
+// 우리 시 중간값과 순위 (단지 페이지 '안에서 비교'). 자료가 10곳도 안 되는 지역·항목은 뺀다.
+const DET = JSON.parse(read('split_output/kapt_detail.json')), cmpOf = new Map();
+const CMP = { u: a => Number(a.units) || 0, b: a => { const y = parseFloat(a.built); return y > 1950 ? y : 0; }, p: a => { const r = Number(a.totalPark) / Number(a.units); return r >= 0.05 && r <= 10 ? r : 0; } };
+for (const list of bySgg.values()) for (const k in CMP) {
+  const v = list.map(a => [a.code, CMP[k](a)]).filter(x => x[1]), s = v.map(x => x[1]).sort((x, y) => y - x), n = s.length;
+  if (n < 10) continue;
+  const mid = n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2, m = k === 'u' ? Math.round(mid) : k === 'b' ? Math.floor(mid) : Math.round(mid * 100) / 100;
+  for (const [c, x] of v) { const o = cmpOf.get(c) || { n: list.length }; o[k] = [s.indexOf(x) + 1, n, m]; cmpOf.set(c, o); }
+}
 const shards = Array.from({ length: SHARDS }, () => ({}));
 for (const a of byCode.values()) {
   const same = [], other = [];
   for (const b of bySgg.get(keyOf(a))) { if (b.code === a.code) continue; if (a.emd && b.emd === a.emd) { if (same.push(b) >= 12) break; } else if (other.length < 12) other.push(b); }
   const near = same.concat(other).slice(0, 12).map(b => ({ code: b.code, name: b.name, emd: b.emd }));
-  shards[shardOf(a.code)][a.code] = { ...a, near, inf: INFO[a.code] || {} };
+  shards[shardOf(a.code)][a.code] = { ...a, near, inf: INFO[a.code] || {}, det: DET[a.code], cmp: cmpOf.get(a.code) };
 }
 shards.forEach((s, i) => fs.writeFileSync(path.join(DIST, '_d', 'apt', i + '.json'), JSON.stringify(s)));
 

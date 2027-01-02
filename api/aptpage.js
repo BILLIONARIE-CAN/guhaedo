@@ -204,6 +204,45 @@ function compareSection(rows, a, m) {
     + list.map(b => row(b.name, M.get(b.code), '/apt/' + b.code)).join('') + '</tbody></table><p class="mgmt-note">단지마다 가장 많이 거래되는 면적의 최근 18개월 평균입니다. 면적이 서로 다를 수 있습니다.</p></section>';
 }
 // 만원 → "3억 5,000만원"
+// ── 우리 시 중간값과 비교 (2027-01-02) — 값은 빌드 때 cf/build.mjs 가 계산해 a.cmp 로 넣는다 ──
+//  cmp = { n 단지수, u:[순위,대상수,중간값], b:[…], p:[…] }   u 세대수 / b 준공연도 / p 세대당 주차
+function regionSgg(a) { return shortRegion({ sido: a.sido, sigungu: a.sigungu, sigunguCode: a.sigunguCode }) || a.sido || ''; }
+function rankSection(a) {
+  const c = a.cmp; if (!c) return '';
+  const rg = regionSgg(a), nm = fullName(a), won = [], rows = [];
+  const nth = v => v[0] === 1 ? '가장' : Number(v[0]).toLocaleString() + '번째로';
+  if (c.u) { won.push(Number(a.units) < c.u[2] ? '세대수가 중간보다 적' : '세대수가 ' + nth(c.u) + ' 많'); rows.push(['세대수', Number(a.units).toLocaleString() + '세대', Number(c.u[2]).toLocaleString() + '세대', c.u]); }
+  if (c.b) { won.push(parseInt(a.built, 10) < c.b[2] ? '중간보다 오래되었' : nth(c.b) + ' 새 단지이'); rows.push(['준공', String(a.built).slice(0, 4) + '년', c.b[2] + '년', c.b]); }
+  if (c.p) { won.push(Number(a.totalPark) / Number(a.units) < c.p[2] ? '세대당 주차가 중간보다 적' : '세대당 주차가 ' + nth(c.p) + ' 넉넉하'); rows.push(['세대당 주차', (Number(a.totalPark) / Number(a.units)).toFixed(2) + '대', Number(c.p[2]).toFixed(2) + '대', c.p]); }
+  if (!rows.length) return '';
+  const fin = { '이': '입니다', '하': '합니다' };   // 많·적·었 은 '습니다'
+  const txt = won.map((w, i) => i < won.length - 1 ? w + '고' : fin[w.slice(-1)] ? w.slice(0, -1) + fin[w.slice(-1)] : w + '습니다').join(', ');
+  return '<section><h2 class="hd">' + esc(rg) + ' 안에서 비교</h2>'
+    + '<p class="cmp">' + esc(josa(nm, '은', '는')) + ' ' + esc(rg) + ' 아파트 ' + Number(c.n).toLocaleString() + '곳 가운데 ' + txt + '.</p>'
+    + '<table class="dt c"><tr><th>항목</th><th>이 단지</th><th>' + esc(rg) + ' 중간값</th><th>순위</th></tr>'
+    + rows.map(r => '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td><td>' + r[2] + '</td><td>' + Number(r[3][0]).toLocaleString() + '위<small style="display:block">' + Number(r[3][1]).toLocaleString() + '곳 중</small></td></tr>').join('')
+    + '</table><div class="mgmt-note">중간값은 값 순서로 세웠을 때 한가운데 단지의 값입니다. 자료가 있는 단지끼리만 비교했습니다.</div></section>';
+}
+// ── 주차·시설 (K-apt 공개 엑셀, scripts/build_kapt_detail.py → split_output/kapt_detail.json) ──
+const WF_NAMES = ['경로당', '어린이집', '유치원', '문고', '주민공동시설', '커뮤니티 공간', '휴게시설', '어린이놀이터', '자전거 보관소'];
+function facilitySection(a) {
+  const d = a.det; if (!d) return '';
+  const N = v => Number(v).toLocaleString(), rows = [], tot = (d.g || 0) + (d.u || 0);
+  if (tot) rows.push(['주차 자리', [d.u ? '지하 ' + N(d.u) + '대' : '', d.g ? '지상 ' + N(d.g) + '대' : ''].filter(Boolean).join(' · ')]);
+  if (d.r) rows.push(['등록된 차', N(d.r) + '대' + (tot ? '<small>주차 자리 100개당 ' + N(Math.round(d.r / tot * 100)) + '대</small>' : '')]);
+  if (d.v) rows.push(['전기차 충전기', N(d.v) + '기' + (d.vf ? ' (급속 ' + N(d.vf) + '기)' : '') + (d.vo ? '<small>외부인도 이용 가능</small>' : '')]);
+  if (d.e) rows.push([d.es ? '승강기 (승객용)' : '승강기', N(d.e) + '대']);
+  if (d.c) rows.push(['CCTV', N(d.c) + '대']);
+  if (d.h) rows.push(['홈네트워크', '있음']);
+  if (d.b) rows.push(['지하층', '지하 ' + d.b + '층']);
+  if (d.f) rows.push(['음식물 쓰레기', ({ '음식물쓰레기종량제': '종량제', '차량수거방식': '차량 수거', '거점장비수거방식': '거점 장비 수거' })[d.f] || esc(d.f)]);
+  const w = String(d.w || '').split('').map(i => WF_NAMES[+i]).filter(Boolean);
+  if (!rows.length && !w.length) return '';
+  return '<section><h2 class="hd">' + esc(fullName(a)) + ' 주차·시설</h2>'
+    + rows.map(r => '<div class="info-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join('')
+    + (w.length ? '<div class="wf"><span class="k">단지 안 시설</span>' + w.map(x => '<i>' + x + '</i>').join('') + '</div>' : '')
+    + '<div class="mgmt-note">관리사무소가 K-apt(공동주택관리정보시스템)에 등록한 2026년 6월 자료입니다. 지금과 다를 수 있습니다.</div></section>';
+}
 function wonMan(man){man=Math.round(Number(man)||0);if(man===0)return '-';var neg=man<0;man=Math.abs(man);var e=Math.floor(man/10000),r=man%10000;var s=e?e+'억':'';if(r)s+=(e?' ':'')+r.toLocaleString()+'만';return (neg?'-':'')+s+'원';}  // 음수=역전세(전세>매매). 예전엔 <=0을 '-'로 지워서 역전세가 안 보였음
 // apt_metrics 단건 조회 (렌더당 1회 — 페이지 CDN 1일 캐시라 부담 없음)
 async function fetchMetrics(code){
@@ -328,6 +367,7 @@ function page(a, m, deals, near) {
 + 'section{padding:18px 16px;border-bottom:8px solid #f5f7fa}h2{font-size:17px;font-weight:800;margin-bottom:12px;padding-left:11px;border-left:5px solid #1652DC;line-height:1.35}h2.hy{border-color:#FFC800}h2.hd{border-color:#374151}'
 + '.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px}.pb{border-radius:12px;padding:14px 16px}.pb span{display:block;font-size:13px;font-weight:700}.pb b{display:block;font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.35}.pb small{font-size:13px}.pb.s{background:#1652DC;color:#fff}.pb.j{background:#FFF3C4;color:#4A3500}'
 + '.jr{height:12px;border-radius:6px;background:#1652DC;overflow:hidden}.jr i{display:block;height:100%;background:#FFC800;border-right:2px solid #fff;box-sizing:border-box}.jl{display:flex;justify-content:space-between;font-size:12.5px;color:#4B5563;margin:4px 0 8px}'
++ '.cmp{font-size:14px;line-height:1.75;color:#374151;margin:2px 0 10px;word-break:keep-all}.info-row .v small{display:block;font-size:12px;color:#8A94A3;font-weight:400}.wf{padding:10px 0 2px;font-size:14px}.wf .k{display:block;color:#5B6470;margin-bottom:7px}.wf i{display:inline-block;font-style:normal;font-size:13px;background:#F1F5FE;color:#1243B8;border-radius:7px;padding:5px 9px;margin:0 6px 6px 0}'
 + '.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:14px}.info-row .k{color:#5B6470}.info-row .v{font-weight:600;text-align:right}'
 + '.fee-box{border:1px solid #e8f5e9;border-radius:10px;overflow:hidden;margin-bottom:6px}'
 + '.fee-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #F1F5FE;font-size:14px}.fee-row:last-child{border-bottom:none}'
@@ -368,10 +408,13 @@ function page(a, m, deals, near) {
 + dealSection(deals, a)
 + '<div id="mgmt-box" class="mgmt-box" data-code="' + a.code + '" data-units="' + (a.units || 0) + '"></div>'
 + '<div class="ad adA">' + esc(a.emd || a.sigungu || '') + ' 지역 광고 자리 (이사·청소·인테리어)</div>'
++ facilitySection(a)
++ rankSection(a)
 + '<section><h2 class="hd">주소 · 기본정보</h2>'
 + '<div class="info-row"><span class="k">도로명주소</span><span class="v">' + esc(a.addr || '-') + '</span></div>'
 + '<div class="info-row"><span class="k">단지분류</span><span class="v">' + esc(a.aptType || '아파트') + '</span></div>'
 + '<div class="info-row"><span class="k">현관구조</span><span class="v">' + esc(a.entrance || '-') + '</span></div>'
++ (a.det && a.det.s ? '<div class="info-row"><span class="k">건물구조</span><span class="v">' + esc(a.det.s) + '</span></div>' : '')
 + '</section>'
 + compareSection(near, a, m)
 + nearbyLinks(a)
@@ -379,7 +422,7 @@ function page(a, m, deals, near) {
 + '<div class="side-ad-l"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT_SIDE_L + '" data-ad-width="160" data-ad-height="600"></ins></div>'
 + '<div style="text-align:center;padding:14px 16px 4px"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT + '" data-ad-width="300" data-ad-height="250"></ins></div><script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>'
 + '<div class="hero"><a class="cta" href="' + MAP + '/?apt=' + a.code + '">지도에서 자세히 보기<small>실거래가 · 주변 단지 비교 · 협력 중개사에게 집내놓기</small></a></div>'
-+ '<footer>공공데이터 기반 참고용 정보이며 실제와 차이가 있을 수 있습니다.<br><a href="/privacy" style="color:#1652DC;text-decoration:none">개인정보처리방침</a> · <a href="/terms" style="color:#1652DC;text-decoration:none">이용약관</a><br>아구구 © 2026</footer>'
++ '<footer>공공데이터 기반 참고용 정보이며 실제와 차이가 있을 수 있습니다.<br><a href="/privacy" style="color:#1652DC;text-decoration:none">개인정보처리방침</a> · <a href="/terms" style="color:#1652DC;text-decoration:none">이용약관</a><br>© 아구구</footer>'
 + '</div>'
 + '<div id="toast" class="toast"></div>'
 + '<script>var SGG=' + SGG_JSON + ';function shareApt(){var d={title:document.title,url:location.href};if(navigator.share){navigator.share(d).catch(function(){});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(location.href).then(function(){showToast("링크가 복사됐어요");},function(){fallbackCopy();});}else{fallbackCopy();}}function fallbackCopy(){var ta=document.createElement("textarea");ta.value=location.href;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");showToast("링크가 복사됐어요");}catch(e){showToast(location.href);}document.body.removeChild(ta);}function showToast(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.className="toast on";setTimeout(function(){t.className="toast";},1800);}(function(){var sido=document.getElementById("sido-sel"),sgg=document.getElementById("sgg-sel"),q=document.getElementById("apt-q"),go=document.getElementById("apt-go"),sug=document.getElementById("sug"),selCode="",t;'
@@ -447,7 +490,7 @@ function hubHtml(title, desc, canonical, body, noAd) {   // noAd: 문의처럼 �
     + body
     + (noAd ? '' : '<div class="rg-ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="' + AD_UNIT + '" data-ad-width="300" data-ad-height="250"></ins></div>'
     + '<script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>')
-    + '<footer><a href="/rank">아파트 랭킹</a> · <a href="/region">전국 지역별 아파트</a> · <a href="/about">소개</a> · <a href="/contact">고객센터</a> · <a href="/privacy">개인정보처리방침</a> · <a href="' + BASE + '/">아구구 홈</a> · © 2026 아구구</footer></div></body></html>';
+    + '<footer><a href="/rank">아파트 랭킹</a> · <a href="/region">전국 지역별 아파트</a> · <a href="/about">소개</a> · <a href="/contact">고객센터</a> · <a href="/privacy">개인정보처리방침</a> · <a href="' + BASE + '/">아구구 홈</a> · © 아구구</footer></div></body></html>';
 }
 // ===== 사무소 정보 (offices 테이블, 대표 사무소 1건) =====
 //  매니저(/manager/) → [사무소] 탭에서 입력한 값이 그대로 반영된다.
