@@ -65,38 +65,46 @@ function mgmtSumItem(item) {
   }
   return s;
 }
-// 항목 1개 조회. 타임아웃/오류 시 최대 2회 재시도 → 일부만 성공해 합계가 낮게 나오는 문제 방지.
-// resultCode가 정상('00')일 때만 값 인정. 실패가 있었으면 ok=false로 알려 캐시에 부분값 저장을 막음.
-async function mgmtFetchOp(op, code, ym, probe) {
-  const url = `${MGMT_BASE}/${op}?serviceKey=${encodeURIComponent(MGMT_KEY)}&kaptCode=${code}&searchDate=${ym}&_type=json`;
-  const tries = probe ? 1 : 2;          // 프로브(findYm)는 1회, 본 수집은 2회
-  const to    = probe ? 5000 : 6000;
-  let why = '';
-  for (let attempt = 0; attempt < tries; attempt++) {
+// 항목 1개 조회. 나라 쪽 서버가 두 번에 한 번꼴로 'HTTP 에러' 를 줄 때가 있다(2027-01-02 실측 14번 중 6번) → 그 항목만 다시 묻는다.
+// 받은 값은 MGMT_MEM 에 잠깐 기억해, 다음 요청은 못 받은 항목만 묻는다.
+// ctx.left = 이번 요청에서 더 물을 수 있는 횟수 (Cloudflare 무료는 요청 1번에 밖으로 50번까지), ctx.end = 마감 시각
+const MGMT_MEM = new Map();
+async function mgmtFetchOp(op, code, ym, ctx) {
+  const key = op + code + ym;
+  if (MGMT_MEM.has(key)) return { amount: MGMT_MEM.get(key), ok: true };
+  const url = `${MGMT_BASE}/${op}?serviceKey=${encodeURIComponent(MGMT_KEY)}&kaptCode=${encodeURIComponent(code)}&searchDate=${ym}&_type=json`;
+  let why = '', again = true;
+  for (let attempt = 0; attempt < 6 && ctx.left > 0 && Date.now() < ctx.end; attempt++) {
+    if (attempt) await new Promise(r => setTimeout(r, 150));
+    ctx.left--;
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(to) });
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
       const t = await r.text();
       let j = null; try { j = JSON.parse(t); } catch (e) {}
       const h = j && j.response && j.response.header, rc = h && h.resultCode;
-      if (rc === '00' || rc === '000') return { amount: mgmtSumItem(j.response.body && j.response.body.item), ok: true };
-      if (rc === '03') return { amount: 0, ok: true }; // NODATA = 정상(해당 항목 없음)
+      if (rc === '00' || rc === '000' || rc === '03') {   // 03 = 해당 항목 없음(정상)
+        const amount = rc === '03' ? 0 : mgmtSumItem(j.response.body && j.response.body.item);
+        if (MGMT_MEM.size > 3000) MGMT_MEM.clear();
+        MGMT_MEM.set(key, amount);
+        return { amount, ok: true };
+      }
       const m = h || (j && j.OpenAPI_ServiceResponse && j.OpenAPI_ServiceResponse.cmmMsgHeader) || {};
       why = (r.status + ' ' + (m.resultMsg || m.returnAuthMsg || m.errMsg || (t.match(/<(?:returnAuthMsg|errMsg)>([^<]*)/) || [])[1] || t.replace(/<[^>]+>/g, ' ').trim().slice(0, 60))).slice(0, 90);
+      if (r.status === 401 || r.status === 403 || r.status === 429 || /LIMITED|REGISTERED|DENIED|EXPIRED|서비스키|초과/.test(why)) { again = false; break; }   // 한도·권한 문제는 다시 물어도 같다
     } catch (e) { why = String(e && e.name || e).slice(0, 40); }
-    if (attempt < tries - 1) await new Promise(r => setTimeout(r, 300));
   }
-  return { amount: 0, ok: false, why }; // 실패 → 부분값(캐시엔 안 굳힘)
+  return { amount: 0, ok: false, why: why || '시간 초과', again };
 }
-async function mgmtFindYm(code) {
-  const now = new Date(); let fails = 0, why = '';
+async function mgmtFindYm(code, ctx) {
+  const now = new Date();
   for (let back = 2; back <= 7; back++) {
     const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
     const ym = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`;
-    const r = await mgmtFetchOp('getHsmpCleaningCostInfoV3', code, ym, true);
+    const r = await mgmtFetchOp('getHsmpCleaningCostInfoV3', code, ym, ctx);
     if (r.amount > 0) return { ym };
-    if (!r.ok) { why = r.why; if (++fails >= 2) break; }   // 두 번 실패하면 한도만 태우므로 그만
+    if (!r.ok) return { ym: null, failed: true, why: r.why, again: r.again };   // 못 받은 달을 건너뛰면 옛 달을 최신으로 보여주게 된다
   }
-  return { ym: null, failed: fails > 0, why };
+  return { ym: null, failed: false };
 }
 // 응답: 기본 JSON. ?format=html 이면 헬스체크(web_fetch)가 읽을 수 있게 간단 HTML로.
 function mgmtRespond(req, res, obj) {
@@ -122,26 +130,30 @@ async function handleMgmtCost(req, res) {
   const row = await mgmtReadCache(code);
   const fromRow = () => mgmtRespond(req, res, { cached: true, ym: row.ym, total: row.total, perHousehold: units > 0 ? Math.round(row.total / units) : row.per_hshld, detail: row.detail || [], units, empty: false });
   if (row && Number(row.ym) >= oldYm) { keep(604800); return fromRow(); }
-  const f = await mgmtFindYm(code);
+  const ctx = { left: 44, end: Date.now() + 20000 };
+  const f = await mgmtFindYm(code, ctx);
   if (!f.ym) {
     if (row) { keep(f.failed ? 3600 : 604800); return fromRow(); }
-    keep(f.failed ? 600 : 604800);
+    if (f.again) res.setHeader('Cache-Control', 'no-store'); else keep(f.failed ? 600 : 604800);
     if (!f.failed) await mgmtWriteCache(code, '', 0, 0, []);
-    return mgmtRespond(req, res, { ym: null, total: 0, perHousehold: 0, detail: [], units, empty: true, why: f.failed ? f.why : 'nodata' });
+    return mgmtRespond(req, res, { ym: null, total: 0, perHousehold: 0, detail: [], units, empty: true, again: !!f.again, why: f.failed ? f.why : 'nodata' });
   }
   const ym = f.ym;
-  const results = await Promise.all(MGMT_OPS.map(async ([op, label]) => {
-    const r = await mgmtFetchOp(op, code, ym);
-    return { label, amount: r.amount, ok: r.ok };
+  const results = [], todo = MGMT_OPS.slice();
+  await Promise.all([1, 2, 3, 4, 5].map(async () => {   // 한꺼번에 5개씩만
+    for (let x; (x = todo.shift());) {
+      const r = await mgmtFetchOp(x[0], code, ym, ctx);
+      results.push({ label: x[1], amount: r.amount, ok: r.ok, why: r.why, again: r.again });
+    }
   }));
-  const allOk = results.every(x => x.ok);
+  const allOk = results.every(x => x.ok), miss = results.find(x => !x.ok), again = !!miss && results.every(x => x.ok || x.again);
   const total = results.reduce((s, x) => s + x.amount, 0);
-  const detail = results.filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
+  const detail = results.filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount).map(x => ({ label: x.label, amount: x.amount, ok: true }));
   const per = units > 0 ? Math.round(total / units) : 0;
   if (!allOk && row) { keep(3600); return fromRow(); }   // 일부 항목만 받은 합계는 실제보다 낮다
-  keep(allOk ? 2592000 : 600);
+  if (again) res.setHeader('Cache-Control', 'no-store'); else keep(allOk ? 2592000 : 600);
   if (allOk) await mgmtWriteCache(code, ym, total, per, detail);
-  return mgmtRespond(req, res, { cached: false, ym, total, perHousehold: allOk ? per : 0, detail, units, empty: !allOk || total === 0, partial: !allOk });
+  return mgmtRespond(req, res, { cached: false, ym, total, perHousehold: allOk ? per : 0, detail, units, empty: !allOk || total === 0, partial: !allOk, again, why: miss ? miss.why : undefined });
 }
 
 // 매물 브리핑 짧은링크 뷰 — DB에서 데이터 읽어 OG(카톡 미리보기) 카드 생성 후 렌더로 리다이렉트

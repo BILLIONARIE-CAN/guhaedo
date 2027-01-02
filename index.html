@@ -2516,10 +2516,11 @@ function loadAptMore(code){
     ge('adp-tel').innerHTML=(tel?'<a class="adp-tel" href="tel:'+tel.replace(/-/g,'')+'"><span>관리사무소<br>관리실</span>'+tel+'</a>':'')+(fax?'<div class="adp-fax">팩스 '+fax+'</div>':'');
     renderFacility(a.det,a); renderRank(a);
     if(adpCur==='cmp'||(adpCur==='info'&&adpIsMobile())) loadNear();
-    fetch('/api/apt?type=mgmtcost&code='+encodeURIComponent(code)+'&units='+(parseInt(a.units)||0)).then(function(r){return r.ok?r.json():null;}).then(function(m){
+    (function askMgmt(n){ fetch('/api/apt?type=mgmtcost&code='+encodeURIComponent(code)+'&units='+(parseInt(a.units)||0)).then(function(r){return r.ok?r.json():null;}).then(function(m){
+      if(m&&m.again&&n<3&&QK&&QK.code===code){ setTimeout(function(){askMgmt(n+1);},1200); return; }   // 나라 쪽 서버가 일부만 준 때: 못 받은 것만 다시
       if(!m||m.empty||!m.perHousehold||!QK||QK.code!==code) return;
       ge('adp-mgmt').innerHTML='<div class="adp-info-item" style="margin-top:0"><div class="adp-info-label">세대당 월 공용관리비 (평균'+(m.ym?', '+String(m.ym).slice(0,4)+'.'+String(m.ym).slice(4,6):'')+')</div><div class="adp-info-val">'+Number(m.perHousehold).toLocaleString()+'원</div><div style="font-size:11px;color:var(--text3);margin-top:3px">전기·수도·난방과 장기수선충당금은 뺀 금액입니다.</div></div>';
-    }).catch(function(){});
+    }).catch(function(){}); })(0);
   });
 }
 function renderFacility(d,a){
