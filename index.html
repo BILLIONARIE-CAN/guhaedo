@@ -176,7 +176,11 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
 .adp-tabs button{flex:1;border:none;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:#6b7280;padding:11px 2px 9px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 .adp-tabs button.on{color:#1652DC;border-bottom-color:#1652DC}
 .adp-pane{display:none}
-.adp-body[data-tab="price"] .adp-pane[data-t="price"],.adp-body[data-tab="info"] .adp-pane[data-t="info"],.adp-body[data-tab="fac"] .adp-pane[data-t="fac"],.adp-body[data-tab="cmp"] .adp-pane[data-t="cmp"]{display:block}
+.adp-body[data-tab="price"] .adp-pane[data-t="price"],.adp-body[data-tab="info"] .adp-pane[data-t="info"],.adp-body[data-tab="loc"] .adp-pane[data-t="loc"],.adp-body[data-tab="cmp"] .adp-pane[data-t="cmp"]{display:block}
+.loc-h{font-size:13.5px;font-weight:800;margin:16px 0 4px}.loc-h:first-child{margin-top:0}
+.loc-r{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid #f1f3f5;font-size:14px;text-decoration:none;color:#1a1a1a}.loc-r b{flex:1;min-width:0;font-weight:700;word-break:keep-all}.loc-r em{font-style:normal;font-weight:800;color:#1243B8;white-space:nowrap}.loc-r i{font-style:normal;font-size:12px;color:#5B6470;white-space:nowrap;background:#F1F5FE;border-radius:6px;padding:4px 7px}
+.loc-d{width:9px;height:9px;border-radius:50%;flex:none}
+.adp-h.fac{display:block!important}
 .adp-h{display:none;font-size:14px;font-weight:800;margin:20px 0 9px;padding-top:15px;border-top:1px solid var(--border)}
 .adp-tel{display:flex;align-items:center;gap:12px;border:2px solid #1652DC;border-radius:11px;padding:10px 12px;color:#1652DC;font-size:21px;font-weight:800;text-decoration:none;margin-bottom:6px}
 .adp-tel span{background:#1652DC;color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:7px;text-align:center;line-height:1.3;white-space:nowrap}
@@ -185,8 +189,8 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
 .cmpt{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px}.cmpt th{background:#F1F5FE;color:#5B6470;font-size:11.5px;font-weight:600;padding:7px 5px;text-align:right}.cmpt td{padding:9px 5px;border-bottom:1px solid #f1f3f5;text-align:right;vertical-align:top}
 .cmpt th:first-child,.cmpt td:first-child{text-align:left}.cmpt td:not(:first-child){white-space:nowrap}.cmpt small{display:block;color:#8A94A3;font-size:11px;font-weight:400}.cmpt tr.go{cursor:pointer}.cmpt tr.go:hover{background:#F8FAFF}.cmpt tr.go td:first-child{color:#1243B8;font-weight:700}.cmpt tr.me{background:#FFFBEA;font-weight:700}
 @media(max-width:768px){
-  .adp-tabs button[data-t="fac"],.adp-tabs button[data-t="cmp"]{display:none}
-  .adp-body[data-tab="info"] .adp-pane[data-t="fac"],.adp-body[data-tab="info"] .adp-pane[data-t="cmp"]{display:block}
+  .adp-tabs button[data-t="cmp"]{display:none}
+  .adp-body[data-tab="info"] .adp-pane[data-t="cmp"]{display:block}
   .adp-body[data-tab="info"] .adp-h{display:block}
   .adp-tabs button{font-size:14.5px}
 }
@@ -679,11 +683,11 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
         <div class="adp-tt"><span class="adp-name" id="adp-name"></span><span class="adp-type" id="adp-type"></span></div>
         <button class="adp-close" onclick="closeAptDetail()">✕</button>
       </div>
-      <!-- 정보를 종류별로 나눈다 (2027-01-03). 휴대폰은 시세·단지정보 두 개만: 나머지는 단지정보 아래에 이어서 나온다 -->
+      <!-- 정보를 종류별로 나눈다 (2027-01-02). 주차·시설은 단지정보 안에. 휴대폰은 시세·단지정보·학교·교통 세 개: 비교는 단지정보 아래에 이어서 나온다 -->
       <div class="adp-tabs" id="adp-tabs">
         <button data-t="price" class="on" onclick="adpTab('price')">시세</button>
         <button data-t="info" onclick="adpTab('info')">단지정보</button>
-        <button data-t="fac" onclick="adpTab('fac')">주차·시설</button>
+        <button data-t="loc" onclick="adpTab('loc')">학교·교통</button>
         <button data-t="cmp" onclick="adpTab('cmp')">단지 비교</button>
       </div>
       <div class="adp-body" data-tab="price">
@@ -773,11 +777,13 @@ body:has(#apt-detail-panel.open) .map-top-bar{left:468px}
           <div id="adp-tel"></div>
           <div class="adp-info-grid" id="adp-info-grid"></div>
           <div id="adp-mgmt"></div>
+          <div class="adp-h fac">주차·시설</div>
+          <div class="adp-info-grid" id="adp-fac-grid"></div>
         </div>
 
-        <div class="adp-pane" data-t="fac">
-          <div class="adp-h">주차·시설</div>
-          <div class="adp-info-grid" id="adp-fac-grid"></div>
+        <div class="adp-pane" data-t="loc">
+          <div id="adp-subway"></div>
+          <div id="adp-school" style="margin-top:18px"></div>
         </div>
 
         <div class="adp-pane" data-t="cmp">
@@ -2449,7 +2455,7 @@ function loadQuick(code){
 var adpCur='price', adpNearCode='';
 function adpIsMobile(){ return window.matchMedia('(max-width:768px)').matches; }
 function adpTab(t){
-  if(adpIsMobile()&&(t==='fac'||t==='cmp')) t='info';
+  if(adpIsMobile()&&t==='cmp') t='info';
   adpCur=t;
   var b=document.querySelector('#apt-detail-panel .adp-body'); if(!b) return;
   if(b.getAttribute('data-tab')!==t) b.scrollTop=0;
@@ -2458,6 +2464,39 @@ function adpTab(t){
   ge('apt-detail-panel').classList.toggle('tall',t!=='price');
   if(t==='price'&&typeof tradeChart!=='undefined'&&tradeChart) setTimeout(function(){ try{tradeChart.resize();}catch(e){} },30);
   if(t==='cmp'||(t==='info'&&adpIsMobile())) loadNear();
+  if(t==='loc') loadLoc();
+}
+// ── 학교·교통: 그 탭을 볼 때만 계산한다. 거리는 모두 직선거리 ──
+//  학교 = split_output/coords_school.json, 지하철역 = 카카오 장소 검색(그때그때 보여주기만 하고 저장하지 않는다. 카카오는 저장을 허용하지 않음)
+var ADP_POS=null, adpLocKey='';
+function locDist(a,b){ var k=Math.cos(a.lat*Math.PI/180); return Math.round(Math.hypot((a.lat-b.lat)*111195,(a.lng-b.lng)*111195*k)); }
+function locTxt(m){ return m<1000?m+'m':(m/1000).toFixed(1)+'km'; }
+function locRow(p,x,m,clr){
+  var c=function(t){return encodeURIComponent(String(t||'').replace(/[,\/]/g,' '));}, t=String(x.name||'').replace(/[<>&"]/g,'');
+  return '<a class="loc-r" target="_blank" rel="noopener" href="https://map.kakao.com/link/from/'+c(p.name)+','+p.lat+','+p.lng+'/to/'+c(x.name)+','+x.lat+','+x.lng+'"><span class="loc-d" style="background:'+clr+'"></span><b>'+t+'</b><em>'+locTxt(m)+'</em><i>길찾기</i></a>';
+}
+function loadLoc(){
+  var p=ADP_POS; if(!p||!p.lat||adpLocKey===p.key) return; adpLocKey=p.key;
+  var sub=ge('adp-subway'), sch=ge('adp-school');
+  sub.innerHTML=''; sch.innerHTML='';
+  (schoolData.length?Promise.resolve():loadSchools()).then(function(){
+    if(adpLocKey!==p.key) return;
+    var h='';
+    [['elementary','초등학교'],['middle','중학교'],['high','고등학교']].forEach(function(k){
+      var L=schoolData.filter(function(x){return x.type===k[0]&&Math.abs(x.lat-p.lat)<.05&&Math.abs(x.lng-p.lng)<.06;}).map(function(x){return [x,locDist(p,x)];}).filter(function(x){return x[1]<=5000;}).sort(function(a,b){return a[1]-b[1];}).slice(0,3);
+      h+='<div class="loc-h">가까운 '+k[1]+'</div>'+(L.length?L.map(function(x){return locRow(p,x[0],x[1],SCHOOL_COLOR[k[0]]||'#666');}).join(''):'<div style="font-size:13px;color:var(--text3);padding:8px 2px">5km 안에 없습니다</div>');
+    });
+    sch.innerHTML=h+'<div class="fac-n" style="margin-top:9px">직선거리입니다. 걸어가는 거리는 길찾기로 확인하세요. 배정 학교는 가까운 학교와 다를 수 있으니 교육청에 확인하셔야 합니다.</div>';
+  });
+  try{
+    new kakao.maps.services.Places().categorySearch('SW8',function(d,st){
+      if(adpLocKey!==p.key) return;
+      var ok=st===kakao.maps.services.Status.OK, none=st===kakao.maps.services.Status.ZERO_RESULT;
+      if(!ok&&!none) return;
+      var L=ok?d.map(function(x){var o={name:x.place_name,lat:+x.y,lng:+x.x};return [o,locDist(p,o)];}).sort(function(a,b){return a[1]-b[1];}).slice(0,3):[];
+      sub.innerHTML='<div class="loc-h">가까운 지하철·전철역</div>'+(L.length?L.map(function(x){return locRow(p,x[0],x[1],'#1652DC');}).join(''):'<div style="font-size:13px;color:var(--text3);padding:8px 2px">5km 안에 없습니다</div>');
+    },{location:new kakao.maps.LatLng(p.lat,p.lng),radius:5000,sort:kakao.maps.services.SortBy.DISTANCE});
+  }catch(e){}
 }
 // ── 단지정보(전화번호·관리비) · 주차·시설 · 비교 — 작은 조각 파일 하나로 (/_d/apt/N.json) ──
 var ADP_ONE=null;
@@ -2475,7 +2514,7 @@ function loadAptMore(code){
     ADP_ONE=a;
     var inf=a.inf||{}, tel=adpTelFmt(inf.tel), fax=adpTelFmt(inf.fax);
     ge('adp-tel').innerHTML=(tel?'<a class="adp-tel" href="tel:'+tel.replace(/-/g,'')+'"><span>관리사무소<br>관리실</span>'+tel+'</a>':'')+(fax?'<div class="adp-fax">팩스 '+fax+'</div>':'');
-    renderFacility(a.det); renderRank(a);
+    renderFacility(a.det,a); renderRank(a);
     if(adpCur==='cmp'||(adpCur==='info'&&adpIsMobile())) loadNear();
     fetch('/api/apt?type=mgmtcost&code='+encodeURIComponent(code)+'&units='+(parseInt(a.units)||0)).then(function(r){return r.ok?r.json():null;}).then(function(m){
       if(!m||m.empty||!m.perHousehold||!QK||QK.code!==code) return;
@@ -2483,11 +2522,13 @@ function loadAptMore(code){
     }).catch(function(){});
   });
 }
-function renderFacility(d){
+function renderFacility(d,a){
   var g=ge('adp-fac-grid'), h=''; d=d||{};
   var N=function(v){return Number(v).toLocaleString();}, tot=(d.g||0)+(d.u||0);
   var row=function(l,v){return '<div class="adp-info-item"><div class="adp-info-label">'+l+'</div><div class="adp-info-val">'+v+'</div></div>';};
-  if(tot) h+=row('주차 자리',[d.u?'지하 '+N(d.u):'',d.g?'지상 '+N(d.g):''].filter(Boolean).join(' · ')+'대');
+  var all=tot||parseInt(a&&a.totalPark)||0, un=parseInt(a&&a.units)||0, sm=function(t){return '<div style="font-size:11px;font-weight:400;color:var(--text3)">'+t+'</div>';};
+  if(all) h+=row('주차 자리',N(all)+'대'+(tot?sm([d.u?'지하 '+N(d.u):'',d.g?'지상 '+N(d.g):''].filter(Boolean).join(' · ')):''));
+  if(all&&un) h+=row('세대당 주차',(all/un).toFixed(2)+'대');
   if(d.r) h+=row('등록된 차',N(d.r)+'대'+(tot?'<div style="font-size:11px;font-weight:400;color:var(--text3)">주차 자리 100개당 '+Math.round(d.r/tot*100)+'대</div>':''));
   if(d.v) h+=row('전기차 충전기',N(d.v)+'기'+(d.vf?' (급속 '+N(d.vf)+')':'')+(d.vo?'<div style="font-size:11px;font-weight:400;color:var(--text3)">외부인도 이용 가능</div>':''));
   if(d.e) h+=row(d.es?'승강기(승객용)':'승강기',N(d.e)+'대');
@@ -2547,9 +2588,7 @@ function openAptDetail(d){
     infoRow('현관구조',d.entrance)+
     '<div class="adp-info-item"><div class="adp-info-label">분양형태</div><div class="adp-info-val" id="adp-sale">'+(d.saleType||'-')+'</div></div>'+
     infoRow('시공사',d.builder)+
-    infoRow('총 주차대수',d.totalPark?d.totalPark.toLocaleString()+'대':'')+
-    infoRow('세대당 주차',(function(){var u=parseInt(String(d.units).replace(/[^0-9]/g,''))||0;return (d.totalPark&&u)?(d.totalPark/u).toFixed(2)+'대':'';})())+
-    infoRow('면적타입',fmtArea(d.areaBreak))+
+    (fmtArea(d.areaBreak)?infoRow('면적타입',fmtArea(d.areaBreak)):'')+
     '<div class="adp-info-item"><div class="adp-info-label">용적률</div><div class="adp-info-val" id="adp-far">-</div></div>'+
     '<div class="adp-info-item"><div class="adp-info-label">건폐율</div><div class="adp-info-val" id="adp-bcr">-</div></div>';
 
@@ -2626,6 +2665,7 @@ function openAptDetail(d){
     if(feR&&teR){feR.value=String(fromY);teR.value=String(nowY);updateDualRangeUI();}
     loadTradeChart(d.code, jibunForTrade, builtYear);
   }
+  ADP_POS={key:(d.code||'')+'|'+d.lat+','+d.lng,lat:+d.lat,lng:+d.lng,name:d.name}; adpLocKey='';
   loadQuick(d.code||''); loadAptMore(d.code||''); adpTab(adpCur);
 }
 

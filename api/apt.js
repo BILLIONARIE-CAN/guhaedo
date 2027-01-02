@@ -1,25 +1,27 @@
 // ===== 공용관리비 온디맨드 (원래 api/mgmtcost.js — Hobby 12함수 한도 때문에 apt.js에 통합) =====
 //   /api/apt?type=mgmtcost&code=KAPT_CODE&units=세대수
 const MGMT_KEY  = ((process.env.DATA_KEY || '').trim() || '8dfbbd6dc2fff98040507b95b9688bc24cbdfb35e253494d734a697d4658f1cf');
-const MGMT_BASE = 'https://apis.data.go.kr/1613000/AptCmnuseManageCostServiceV2';
+// ⚠️ 2027-01-02: 나라 쪽이 V2 를 없애고 V3 로 바꿨는데(2026-09) 우리는 V2 로 묻고 있었다. 실패를 '관리비 0원' 으로 저장해서 11월 하순부터 거의 모든 단지의 관리비가 사라졌다.
+//    → 실패와 '자료 없음'(03)을 반드시 구분하고, 실패는 저장하지 않는다. 안 나오면 응답의 why 를 볼 것.
+const MGMT_BASE = 'https://apis.data.go.kr/1613000/AptCmnuseManageCostServiceV3';
 const MGMT_OPS = [
-  ['getHsmpLaborCostInfoV2',              '인건비'],
-  ['getHsmpOfcrkCostInfoV2',              '제사무비'],
-  ['getHsmpTaxdueInfoV2',                 '제세공과금'],
-  ['getHsmpClothingCostInfoV2',           '피복비'],
-  ['getHsmpEduTraingCostInfoV2',          '교육훈련비'],
-  ['getHsmpVhcleMntncCostInfoV2',         '차량유지비'],
-  ['getHsmpEtcCostInfoV2',                '그밖의 부대비용'],
-  ['getHsmpCleaningCostInfoV2',           '청소비'],
-  ['getHsmpGuardCostInfoV2',              '경비비'],
-  ['getHsmpDisinfectionCostInfoV2',       '소독비'],
-  ['getHsmpElevatorMntncCostInfoV2',      '승강기 유지비'],
-  ['getHsmpHomeNetworkMntncCostInfoV2',   '홈네트워크 유지비'],
-  ['getHsmpRepairsCostInfoV2',            '수선비'],
-  ['getHsmpFacilityMntncCostInfoV2',      '시설유지비'],
-  ['getHsmpSafetyCheckUpCostInfoV2',      '안전점검비'],
-  ['getHsmpDisasterPreventionCostInfoV2', '재해예방비'],
-  ['getHsmpConsignManageFeeInfoV2',       '위탁관리 수수료'],
+  ['getHsmpLaborCostInfoV3',              '인건비'],
+  ['getHsmpOfcrkCostInfoV3',              '제사무비'],
+  ['getHsmpTaxdueInfoV3',                 '제세공과금'],
+  ['getHsmpClothingCostInfoV3',           '피복비'],
+  ['getHsmpEduTraingCostInfoV3',          '교육훈련비'],
+  ['getHsmpVhcleMntncCostInfoV3',         '차량유지비'],
+  ['getHsmpEtcCostInfoV3',                '그밖의 부대비용'],
+  ['getHsmpCleaningCostInfoV3',           '청소비'],
+  ['getHsmpGuardCostInfoV3',              '경비비'],
+  ['getHsmpDisinfectionCostInfoV3',       '소독비'],
+  ['getHsmpElevatorMntncCostInfoV3',      '승강기 유지비'],
+  ['getHsmpHomeNetworkMntncCostInfoV3',   '홈네트워크 유지비'],
+  ['getHsmpRepairsCostInfoV3',            '수선비'],
+  ['getHsmpFacilityMntncCostInfoV3',      '시설유지비'],
+  ['getHsmpSafetyCheckUpCostInfoV3',      '안전점검비'],
+  ['getHsmpDisasterPreventionCostInfoV3', '재해예방비'],
+  ['getHsmpConsignManageFeeInfoV3',       '위탁관리 수수료'],
 ];
 function mgmtHeaders() {
   const k = process.env.SUPABASE_KEY;
@@ -34,8 +36,7 @@ async function mgmtReadCache(code) {
     const rows = await r.json();
     if (!Array.isArray(rows) || !rows.length) return null;
     const row = rows[0];
-    if (Date.now() - new Date(row.fetched_at).getTime() > 30 * 86400000) return null;
-    return row;
+    return row.total > 0 ? row : null;   // 0원으로 저장된 것은 실패였을 수 있어 믿지 않는다
   } catch (e) { return null; }
 }
 async function mgmtWriteCache(code, ym, total, per, detail) {
@@ -69,27 +70,33 @@ function mgmtSumItem(item) {
 async function mgmtFetchOp(op, code, ym, probe) {
   const url = `${MGMT_BASE}/${op}?serviceKey=${encodeURIComponent(MGMT_KEY)}&kaptCode=${code}&searchDate=${ym}&_type=json`;
   const tries = probe ? 1 : 2;          // 프로브(findYm)는 1회, 본 수집은 2회
-  const to    = probe ? 4000 : 6000;    // 타임아웃 완화(과도한 지연 방지)
+  const to    = probe ? 5000 : 6000;
+  let why = '';
   for (let attempt = 0; attempt < tries; attempt++) {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(to) });
-      const j = JSON.parse(await r.text());
-      const rc = j && j.response && j.response.header && j.response.header.resultCode;
-      if (rc === '00') return { amount: mgmtSumItem(j.response.body && j.response.body.item), ok: true };
+      const t = await r.text();
+      let j = null; try { j = JSON.parse(t); } catch (e) {}
+      const h = j && j.response && j.response.header, rc = h && h.resultCode;
+      if (rc === '00' || rc === '000') return { amount: mgmtSumItem(j.response.body && j.response.body.item), ok: true };
       if (rc === '03') return { amount: 0, ok: true }; // NODATA = 정상(해당 항목 없음)
-    } catch (e) { /* 재시도 */ }
+      const m = h || (j && j.OpenAPI_ServiceResponse && j.OpenAPI_ServiceResponse.cmmMsgHeader) || {};
+      why = (r.status + ' ' + (m.resultMsg || m.returnAuthMsg || m.errMsg || (t.match(/<(?:returnAuthMsg|errMsg)>([^<]*)/) || [])[1] || t.replace(/<[^>]+>/g, ' ').trim().slice(0, 60))).slice(0, 90);
+    } catch (e) { why = String(e && e.name || e).slice(0, 40); }
     if (attempt < tries - 1) await new Promise(r => setTimeout(r, 300));
   }
-  return { amount: 0, ok: false }; // 실패 → 부분값(캐시엔 안 굳힘)
+  return { amount: 0, ok: false, why }; // 실패 → 부분값(캐시엔 안 굳힘)
 }
 async function mgmtFindYm(code) {
-  const now = new Date();
-  for (let back = 2; back <= 8; back++) {
+  const now = new Date(); let fails = 0, why = '';
+  for (let back = 2; back <= 7; back++) {
     const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
     const ym = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`;
-    if ((await mgmtFetchOp('getHsmpCleaningCostInfoV2', code, ym, true)).amount > 0) return ym;
+    const r = await mgmtFetchOp('getHsmpCleaningCostInfoV3', code, ym, true);
+    if (r.amount > 0) return { ym };
+    if (!r.ok) { why = r.why; if (++fails >= 2) break; }   // 두 번 실패하면 한도만 태우므로 그만
   }
-  return null;
+  return { ym: null, failed: fails > 0, why };
 }
 // 응답: 기본 JSON. ?format=html 이면 헬스체크(web_fetch)가 읽을 수 있게 간단 HTML로.
 function mgmtRespond(req, res, obj) {
@@ -110,10 +117,19 @@ async function handleMgmtCost(req, res) {
   const code = req.query.code;
   const units = parseInt(req.query.units) || 0;
   if (!code) return res.status(400).json({ error: 'code 필요' });
-  const cached = await mgmtReadCache(code);
-  if (cached) return mgmtRespond(req, res, { cached: true, ym: cached.ym, total: cached.total, perHousehold: cached.per_hshld, detail: cached.detail || [], units, empty: !cached.total });
-  const ym = await mgmtFindYm(code);
-  if (!ym) { await mgmtWriteCache(code, '', 0, 0, []); return mgmtRespond(req, res, { ym: null, total: 0, perHousehold: 0, detail: [], units, empty: true }); }
+  const keep = sec => res.setHeader('Cache-Control', `public, max-age=3600, s-maxage=${sec}`);   // 같은 단지는 서버 저장분을 그대로 (나라 쪽 하루 한도 보호)
+  const now = new Date(), old = new Date(now.getFullYear(), now.getMonth() - 6, 1), oldYm = old.getFullYear() * 100 + old.getMonth() + 1;
+  const row = await mgmtReadCache(code);
+  const fromRow = () => mgmtRespond(req, res, { cached: true, ym: row.ym, total: row.total, perHousehold: units > 0 ? Math.round(row.total / units) : row.per_hshld, detail: row.detail || [], units, empty: false });
+  if (row && Number(row.ym) >= oldYm) { keep(604800); return fromRow(); }
+  const f = await mgmtFindYm(code);
+  if (!f.ym) {
+    if (row) { keep(f.failed ? 3600 : 604800); return fromRow(); }
+    keep(f.failed ? 600 : 604800);
+    if (!f.failed) await mgmtWriteCache(code, '', 0, 0, []);
+    return mgmtRespond(req, res, { ym: null, total: 0, perHousehold: 0, detail: [], units, empty: true, why: f.failed ? f.why : 'nodata' });
+  }
+  const ym = f.ym;
   const results = await Promise.all(MGMT_OPS.map(async ([op, label]) => {
     const r = await mgmtFetchOp(op, code, ym);
     return { label, amount: r.amount, ok: r.ok };
@@ -122,8 +138,10 @@ async function handleMgmtCost(req, res) {
   const total = results.reduce((s, x) => s + x.amount, 0);
   const detail = results.filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
   const per = units > 0 ? Math.round(total / units) : 0;
-  if (allOk) await mgmtWriteCache(code, ym, total, per, detail); // 부분값(일부 항목 실패)은 캐시에 굳히지 않음 → 다음 조회 때 재시도
-  return mgmtRespond(req, res, { cached: false, ym, total, perHousehold: per, detail, units, empty: total === 0, partial: !allOk });
+  if (!allOk && row) { keep(3600); return fromRow(); }   // 일부 항목만 받은 합계는 실제보다 낮다
+  keep(allOk ? 2592000 : 600);
+  if (allOk) await mgmtWriteCache(code, ym, total, per, detail);
+  return mgmtRespond(req, res, { cached: false, ym, total, perHousehold: allOk ? per : 0, detail, units, empty: !allOk || total === 0, partial: !allOk });
 }
 
 // 매물 브리핑 짧은링크 뷰 — DB에서 데이터 읽어 OG(카톡 미리보기) 카드 생성 후 렌더로 리다이렉트
